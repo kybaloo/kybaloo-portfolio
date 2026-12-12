@@ -4,12 +4,11 @@ import fr from '../../messages/fr.json';
 import en from '../../messages/en.json';
 
 describe('routage i18n', () => {
-  it('sert le français par défaut et toujours avec préfixe', () => {
-    expect(routing.locales).toEqual(['fr', 'en']);
-    expect(routing.defaultLocale).toBe('fr');
-    // `localePrefix` accepts either the short string form or the verbose
-    // `{mode: ...}` object; normalise before comparing so the test doesn't
-    // depend on which shape `defineRouting` happens to preserve.
+  it('sert l’anglais par défaut et toujours avec préfixe', () => {
+    expect(routing.locales).toEqual(['en', 'fr']);
+    expect(routing.defaultLocale).toBe('en');
+    // `localePrefix` accepte la forme courte ou l'objet `{mode}` : on
+    // normalise pour ne pas dépendre de ce que `defineRouting` conserve.
     const localePrefix = routing.localePrefix;
     const prefix =
       localePrefix == null
@@ -20,20 +19,8 @@ describe('routage i18n', () => {
     expect(prefix).toBe('always');
   });
 
-  it('localise les slugs des pages de contenu', () => {
-    const p = routing.pathnames as Record<string, unknown>;
-    expect(p['/work']).toEqual({fr: '/travaux', en: '/work'});
-    expect(p['/work/[slug]']).toEqual({fr: '/travaux/[slug]', en: '/work/[slug]'});
-    expect(p['/about']).toEqual({fr: '/parcours', en: '/about'});
-    expect(p['/writing']).toEqual({fr: '/ecrits', en: '/writing'});
-    expect(p['/writing/[slug]']).toEqual({fr: '/ecrits/[slug]', en: '/writing/[slug]'});
-  });
-
-  it('partage le même slug quand il fonctionne dans les deux langues', () => {
-    const p = routing.pathnames as Record<string, unknown>;
-    expect(p['/']).toBe('/');
-    expect(p['/expertise']).toBe('/expertise');
-    expect(p['/contact']).toBe('/contact');
+  it('garde les mêmes chemins dans les deux langues (aucun pathnames)', () => {
+    expect('pathnames' in routing && routing.pathnames).toBeFalsy();
   });
 });
 
@@ -50,6 +37,11 @@ describe('messages', () => {
         .map(([k]) => k)
         .sort();
     expect(keys(fr)).toEqual(keys(en));
+  });
+
+  it('ne garde pas de clé de navigation sans usage', () => {
+    expect('writing' in en.nav).toBe(false);
+    expect('writing' in fr.nav).toBe(false);
   });
 
   it('ne laisse aucune valeur vide dans les deux langues', () => {

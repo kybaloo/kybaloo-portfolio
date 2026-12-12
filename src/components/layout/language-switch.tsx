@@ -1,18 +1,15 @@
 'use client';
 
 import {useTranslations} from 'next-intl';
-import {useParams} from 'next/navigation';
+import {useSearchParams} from 'next/navigation';
+import {Suspense} from 'react';
 import {Link, usePathname} from '@/i18n/navigation';
 import {routing} from '@/i18n/routing';
 
-export function LanguageSwitch({current}: {current: string}) {
+function Links({current, search}: {current: string; search: string}) {
   const t = useTranslations('language');
-  // Chemin interne, sans préfixe de langue : réutilisable pour l'autre locale.
+  // Chemin sans préfixe de langue : le même dans l'autre langue.
   const pathname = usePathname();
-  // Requis dès qu'une route dynamique (ex. /work/[slug]) figure dans
-  // `routing.pathnames` : Link exige alors {pathname, params}, pas une
-  // simple chaîne. Voir la doc next-intl sur la navigation typée.
-  const params = useParams();
 
   return (
     <nav aria-label={t('label')} className="flex items-center gap-1">
@@ -24,11 +21,7 @@ export function LanguageSwitch({current}: {current: string}) {
             </span>
           )}
           <Link
-            // @ts-expect-error -- TypeScript vérifie que seuls des `params`
-            // connus sont utilisés avec un `pathname` donné. Les deux
-            // correspondent toujours pour la route courante, la
-            // vérification est donc sans risque ici.
-            href={{pathname, params}}
+            href={`${pathname}${search}`}
             locale={locale}
             hrefLang={locale}
             aria-current={locale === current ? 'true' : undefined}
@@ -43,5 +36,20 @@ export function LanguageSwitch({current}: {current: string}) {
         </span>
       ))}
     </nav>
+  );
+}
+
+function WithSearch({current}: {current: string}) {
+  const query = useSearchParams().toString();
+  return <Links current={current} search={query ? `?${query}` : ''} />;
+}
+
+export function LanguageSwitch({current}: {current: string}) {
+  // `useSearchParams` rend la page dynamique sans Suspense : en attendant,
+  // le sélecteur sert déjà la page courante, sans la chaîne de requête.
+  return (
+    <Suspense fallback={<Links current={current} search="" />}>
+      <WithSearch current={current} />
+    </Suspense>
   );
 }

@@ -40,9 +40,10 @@ export async function generateMetadata({
     creator: SITE.name,
     alternates: {
       canonical: getPathname({href: '/', locale}),
-      languages: Object.fromEntries(
-        routing.locales.map((l) => [l, getPathname({href: '/', locale: l})]),
-      ),
+      languages: {
+        ...Object.fromEntries(routing.locales.map((l) => [l, getPathname({href: '/', locale: l})])),
+        'x-default': getPathname({href: '/', locale: routing.defaultLocale}),
+      },
     },
     openGraph: {
       title: t('title'),

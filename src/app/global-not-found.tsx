@@ -19,13 +19,13 @@ export default function GlobalNotFound() {
     <html lang={routing.defaultLocale} className={fontVariables}>
       <body className="flex min-h-screen flex-col items-center justify-center gap-3 bg-paper px-6 text-center text-ink">
         <p className="font-mono text-xs tracking-widest text-muted uppercase">404</p>
-        <h1 className="font-serif text-3xl">Page introuvable</h1>
+        <h1 className="font-serif text-3xl">Page not found</h1>
         <Link
           href="/"
           locale={routing.defaultLocale}
           className="mt-3 inline-block text-accent underline underline-offset-4"
         >
-          Accueil
+          Home
         </Link>
       </body>
     </html>

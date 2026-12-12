@@ -14,9 +14,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: href === '/' ? 'weekly' : 'monthly',
       priority: href === '/' ? 1.0 : 0.8,
       alternates: {
-        languages: Object.fromEntries(
-          routing.locales.map((l) => [l, `${siteUrl}${getPathname({href, locale: l})}`]),
-        ),
+        languages: {
+          ...Object.fromEntries(
+            routing.locales.map((l) => [l, `${siteUrl}${getPathname({href, locale: l})}`]),
+          ),
+          'x-default': `${siteUrl}${getPathname({href, locale: routing.defaultLocale})}`,
+        },
       },
     })),
   );
