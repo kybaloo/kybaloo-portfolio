@@ -40,7 +40,7 @@ export function WorkIndex() {
         <ul className={styles.list}>
           {getFeaturedProjects().map(({slug, name, tagline, cover}) => (
             <li key={slug}>
-              {/* Tâche 11 : retirer `prefetch` quand /work/<slug> existe. D'ici là,
+              {/* Tâche 13 : retirer `prefetch` quand /work/<slug> existe. D'ici là,
                   chaque ligne vue demanderait une page 404 et l'écrirait en console. */}
               <Link href={`/work/${slug}`} prefetch={false} className={styles.project}>
                 <h3>{name}</h3>

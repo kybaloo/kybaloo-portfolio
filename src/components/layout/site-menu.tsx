@@ -84,7 +84,11 @@ export function SiteMenu() {
       {/* Sans JavaScript, il ne servirait à rien : le pied de page a les mêmes liens. */}
       <DialogTrigger
         render={
-          <Button variant="ivory" size="sm" className="max-[360px]:ml-auto noscript:hidden" />
+          <Button
+            variant="ivory"
+            size="sm"
+            className="@max-[20rem]:ml-auto @max-[15rem]:px-[18px] noscript:hidden"
+          />
         }
       >
         {t('menu')}

@@ -39,9 +39,23 @@ html:has(.panel) [data-passage] {
 }
 
 .top {
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+/* Texte agrandi sur un téléphone : mêmes réglages que la barre. Le nom passe sur deux
+   lignes et les marges du bouton cessent de grossir, sinon Fermer sort de l'écran. */
+@container (width < 17rem) {
+  .top .name {
+    font-size: var(--text-base);
+    line-height: 1.1;
+  }
+
+  .top button {
+    padding-inline: 14px;
+  }
 }
 
 .name {

@@ -6,7 +6,10 @@ import {useLayoutEffect} from 'react';
  * `js` : JavaScript est là, la scène d'accueil peut réserver sa hauteur.
  * `scene-off` : elle ne démarrera pas, la page reste immobile et complète.
  *
- * Tâche 9 : retirer `scene-off` d'ici. La scène la posera elle-même en cas d'échec.
+ * Tâche 9 : ne retirer `scene-off` d'ici qu'en ajoutant le délai de 4 s qui la repose
+ * quand la scène n'arrive pas. Sans ce délai, « Beyond » et les domaines resteraient
+ * cachés dans une piste de 480svh. Il doit partir du script ci-dessous : si aucun
+ * fichier n'arrive, aucun composant ne s'exécute.
  */
 const FLAGS = ['js', 'scene-off'];
 

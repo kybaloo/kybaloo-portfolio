@@ -15,7 +15,7 @@ export function Career() {
   const jobs = getCareer();
   if (jobs.length === 0) return null;
 
-  const since = jobs.at(-1)!.from.slice(0, 4);
+  const since = String(Math.min(...jobs.map(({from}) => Number(from.slice(0, 4)))));
 
   return (
     <section className={styles.career}>
@@ -30,7 +30,7 @@ export function Career() {
       <ol className={styles.jobs}>
         {jobs.map(({company, from, to, role, facts}) => (
           <li
-            key={company}
+            key={`${company} ${from}`}
             data-thread="job"
             data-current={to ? undefined : ''}
             className={cn(run.columns, styles.job)}

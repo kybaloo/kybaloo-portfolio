@@ -1,4 +1,4 @@
-import {expect, test, type Page} from '@playwright/test';
+import {expect, test, type Locator, type Page} from '@playwright/test';
 
 const LOCALES = ['en', 'fr'] as const;
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920];
@@ -55,10 +55,14 @@ function watchErrors(page: Page) {
 async function expectComplete(page: Page, locale: 'en' | 'fr') {
   const title = page.getByRole('heading', {level: 1});
   await expect(title).toHaveAccessibleName(TITLE[locale]);
-  await expect(title.locator('[data-line]')).toHaveCount(4);
-  for (const ink of await title.locator('[data-ink]').all()) await expect(ink).toBeVisible();
-  for (const image of await ribbons(page).all()) await expect(image).toBeVisible();
+  // Compter d'abord : `.all()` ne parcourt rien, sans erreur, quand rien ne correspond.
+  const [lines, inks, fills] = ['line', 'ink', 'fill'].map((name) =>
+    title.locator(`[data-${name}]`),
+  ) as [Locator, Locator, Locator];
+  for (const parts of [lines, inks, fills]) await expect(parts).toHaveCount(4);
   await expect(ribbons(page)).toHaveCount(2);
+  for (const ink of await inks.all()) await expect(ink).toBeVisible();
+  for (const image of await ribbons(page).all()) await expect(image).toBeVisible();
   for (const name of Object.values(DOMAINS)) {
     await expect(page.getByRole('link', {name: name[locale]})).toBeVisible();
   }
@@ -66,7 +70,7 @@ async function expectComplete(page: Page, locale: 'en' | 'fr') {
     await expect(heading).toBeVisible();
   }
   // L'ouverture est finie : le plein couvre chaque ligne.
-  for (const fill of await title.locator('[data-fill]').all()) {
+  for (const fill of await fills.all()) {
     await expect(fill).toHaveCSS('clip-path', 'none');
   }
 }
@@ -89,7 +93,6 @@ test.describe('mouvement réduit', () => {
 
   test('rien n’est épinglé ni animé', async ({page}) => {
     await page.goto('/en');
-    await hydrated(page);
     // Le réglage du visiteur suffit, même si la scène pouvait démarrer.
     await armScene(page);
     await expectComplete(page, 'en');
@@ -103,6 +106,8 @@ test.describe('mouvement réduit', () => {
           .map((el) => el.outerHTML.slice(0, 80)),
       );
     expect(pinned).toEqual([]);
+    // C'est la règle globale `animation: none` de globals.css qui arrête l'ouverture du titre,
+    // aucun style de l'accueil. Si ce test échoue, regarder d'abord si elle a changé.
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   });
 });
@@ -457,17 +462,31 @@ test.describe('contenu', () => {
 
   test('l’index mène à chaque projet, puis à la page Work', async ({page}) => {
     const errors = watchErrors(page);
+    const asked: string[] = [];
+    page.on('request', (request) => asked.push(new URL(request.url()).pathname));
+    // Sans les liens de la barre : seul « See all projects » mène alors à /en/work.
+    await page.setViewportSize({width: 1000, height: 900});
     await page.goto('/en');
     expect(
       await projects(page).evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
     ).toEqual(['smartloan', 'univ-check', 'issuesync', 'expo-mit'].map((s) => `/en/work/${s}`));
-    await expect(page.getByRole('link', {name: 'See all projects'})).toHaveAttribute(
-      'href',
-      '/en/work',
+    const all = page.getByRole('link', {name: 'See all projects'});
+    await expect(all).toHaveAttribute('href', '/en/work');
+
+    // Aucune de ces adresses n'est demandée à l'avance. Le lien qui les suit sert de témoin :
+    // sa page arrive, donc Next.js a fini de regarder les liens montrés avant lui.
+    await hydrated(page);
+    expect(asked).not.toContain('/en/work');
+    const witness = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === '/en/work',
     );
-    // Aucune de ces adresses n'est demandée à l'avance.
-    await page.locator('#work').scrollIntoViewIfNeeded();
-    await page.waitForLoadState('networkidle');
+    for (const row of await projects(page).all()) {
+      await row.scrollIntoViewIfNeeded();
+      await expect(row).toBeInViewport();
+    }
+    await all.scrollIntoViewIfNeeded();
+    await (await witness).finished();
+    expect(asked.filter((path) => path.startsWith('/en/work/'))).toEqual([]);
     expect(errors).toEqual([]);
   });
 
@@ -563,7 +582,20 @@ test.describe('images des projets', () => {
     await page.locator('#work').scrollIntoViewIfNeeded();
     await expect(images(page)).toHaveCount(4);
     for (const image of await images(page).all()) await expect(image).toBeHidden();
-    await page.waitForLoadState('networkidle');
+    // Une image témoin, paresseuse elle aussi mais visible : quand elle est là, le navigateur
+    // a fait son choix pour toutes celles de l'index.
+    await page.locator('#work ul').evaluate(
+      (list) =>
+        new Promise((resolve, reject) => {
+          const witness = new Image(40, 40);
+          witness.loading = 'lazy';
+          witness.onload = resolve;
+          witness.onerror = reject;
+          witness.src = '/fil/about.svg?temoin';
+          list.append(witness);
+          witness.scrollIntoView({block: 'center'});
+        }),
+    );
     expect(loaded).toEqual([]);
   });
 

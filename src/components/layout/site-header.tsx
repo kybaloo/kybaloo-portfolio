@@ -10,7 +10,14 @@ import {NavLink} from './nav-link';
 import {SiteMenu} from './site-menu';
 import {useCompact} from './use-compact';
 
-/** Barre posée sur la page : seuls ses éléments prennent les clics. */
+/**
+ * Barre posée sur la page : seuls ses éléments prennent les clics.
+ *
+ * Elle s'adapte à sa largeur comptée en `rem`, donc aussi à la taille de texte du
+ * visiteur : sous 58rem les liens laissent la place à Menu, sous 20 la langue part
+ * dans le menu, et sous 15, que seul un texte agrandi atteint, le nom passe sur deux
+ * lignes et les marges, en px, cessent de grossir.
+ */
 export function SiteHeader() {
   const t = useTranslations('nav');
   const compact = useCompact();
@@ -24,19 +31,23 @@ export function SiteHeader() {
     // Sans JavaScript, elle ne peut pas se réduire : elle reste en haut de la page.
     <header
       data-passage="bar"
-      className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center gap-3.5 px-gutter py-4 text-sm/[1.6] *:pointer-events-auto md:gap-6 noscript:absolute"
+      className="@container pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center gap-[14px] px-gutter py-[16px] text-sm/[1.6] *:pointer-events-auto md:gap-6 noscript:absolute"
     >
       <Link
         href="/"
         className={cn(
-          'inline-flex min-h-11 items-center rounded-full font-display text-base font-semibold tracking-[-0.01em] whitespace-nowrap md:text-[1.125rem]',
-          compact && '-mx-3 bg-background px-3 md:-mx-4 md:px-4',
+          'inline-flex min-h-11 items-center rounded-full font-display text-base font-semibold tracking-[-0.01em] whitespace-nowrap md:text-[1.125rem] @max-[15rem]:leading-[1.1] @max-[15rem]:whitespace-normal',
+          compact &&
+            '-mx-3 bg-background px-3 md:-mx-4 md:px-4 @max-[15rem]:-mx-[10px] @max-[15rem]:rounded-[20px] @max-[15rem]:px-[10px]',
         )}
       >
         {SITE.name}
       </Link>
 
-      <nav aria-label={t('primaryLabel')} className={cn('mx-auto hidden gap-1 lg:flex', fold)}>
+      <nav
+        aria-label={t('primaryLabel')}
+        className={cn('mx-auto hidden gap-1 lg:@min-[58rem]:flex', fold)}
+      >
         {NAV.map(({href, key}) => (
           <NavLink
             key={href}
@@ -56,12 +67,20 @@ export function SiteHeader() {
       </nav>
 
       <span
-        className={cn('hidden whitespace-nowrap text-muted-foreground tabular-nums lg:block', fold)}
+        className={cn(
+          'hidden whitespace-nowrap text-muted-foreground tabular-nums lg:@min-[58rem]:block',
+          fold,
+        )}
       >
         <LomeClock />
       </span>
 
-      <div className={cn('ml-auto max-[360px]:hidden lg:ml-0 max-md:[&_a]:px-2.25', fold)}>
+      <div
+        className={cn(
+          'ml-auto @max-[20rem]:hidden lg:@min-[58rem]:ml-0 max-md:[&_a]:px-2.25',
+          fold,
+        )}
+      >
         <LanguageSwitch />
       </div>
 

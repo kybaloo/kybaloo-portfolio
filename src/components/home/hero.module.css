@@ -186,7 +186,7 @@
     --size: calc(var(--scale) * min(15.6vw, 13.5svh));
 
     justify-content: flex-start;
-    padding-top: 17svh;
+    padding-top: max(17svh, 4rem); /* sous la barre, texte agrandi compris */
     padding-bottom: 32px;
   }
 
@@ -228,7 +228,7 @@
   .hero {
     --size: calc(var(--scale) * min(15.6vw, 13.5svh, (100svh - 64px - 147px) / 3.56));
 
-    padding-top: 64px;
+    padding-top: 4rem;
     padding-bottom: 12px;
   }
 

@@ -1,6 +1,7 @@
-import {expect, test, type Page} from '@playwright/test';
+import {expect, test, type Locator, type Page} from '@playwright/test';
 
 const bar = (page: Page) => page.getByRole('banner');
+const html = (page: Page) => page.locator('html');
 const menuButton = (page: Page) => bar(page).getByRole('button', {name: 'Menu'});
 const barLinks = (page: Page) => bar(page).getByRole('navigation').getByRole('link');
 
@@ -13,6 +14,10 @@ async function scrollTo(page: Page, y: number) {
   await page.evaluate((top) => window.scrollTo(0, top), y);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
 }
+
+/** Taille du texte choisie par le visiteur, en % : les `rem` suivent, pas les largeurs. */
+const enlargeText = (page: Page, percent: number) =>
+  html(page).evaluate((el, size) => (el.style.fontSize = size), `${percent}%`);
 
 test.describe('barre', () => {
   test('1199 px : les liens laissent la place au bouton Menu', async ({page}) => {
@@ -52,21 +57,72 @@ test.describe('barre', () => {
   for (const locale of ['en', 'fr']) {
     test(`rien ne se touche ni ne sort de l’écran (${locale})`, async ({page}) => {
       await page.goto(`/${locale}/work`);
-      await expect(bar(page).getByText(/\d\d:\d\d/)).toBeAttached();
-      for (const width of [320, 359, 360, 375, 819, 820, 1024, 1199, 1200, 1440, 1920]) {
-        await page.setViewportSize({width, height: 900});
-        const edges = await bar(page).evaluate((header) =>
-          [...header.children]
-            .filter((child) => child.checkVisibility())
-            .map((child) => child.getBoundingClientRect())
-            .flatMap(({left, right}) => [left, right]),
-        );
-        expect(edges.length, `${width} px`).toBeGreaterThanOrEqual(4);
-        expect([0, ...edges, width], `${width} px`).toEqual(
-          [0, ...edges, width].sort((a, b) => a - b),
-        );
+      await hydrated(page);
+      for (const zoom of [100, 110, 125, 150, 200]) {
+        await enlargeText(page, zoom);
+        for (const width of [320, 359, 360, 375, 480, 819, 820, 1024, 1199, 1200, 1440, 1920]) {
+          await page.setViewportSize({width, height: 900});
+          const edges = await bar(page).evaluate((header) =>
+            [...header.children]
+              .filter((child) => child.checkVisibility())
+              .map((child) => child.getBoundingClientRect())
+              .flatMap(({left, right}) => [left, right]),
+          );
+          const label = `${width} px, texte à ${zoom} %`;
+          expect.soft(edges.length, label).toBeGreaterThanOrEqual(4);
+          expect
+            .soft([0, ...edges, width], label)
+            .toEqual([0, ...edges, width].sort((a, b) => a - b));
+        }
       }
     });
+
+    for (const path of ['', '/work']) {
+      test(`320 px, texte à 200 % : Menu et Fermer restent là (/${locale}${path})`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({width: 320, height: 640});
+        await page.goto(`/${locale}${path}`);
+        await hydrated(page);
+        await enlargeText(page, 200);
+        await page.evaluate(() => document.fonts.ready);
+
+        /** Le bouton tient à l'écran, assez haut pour le doigt, sans toucher le nom. */
+        const expectReachable = async (button: Locator, name: Locator) => {
+          const box = (await button.boundingBox())!;
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width).toBeLessThanOrEqual(320);
+          expect(box.y).toBeGreaterThanOrEqual(0);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          const beside = (await name.boundingBox())!;
+          expect(beside.x).toBeGreaterThanOrEqual(0);
+          expect(beside.x + beside.width).toBeLessThanOrEqual(box.x);
+        };
+        const name = bar(page).getByRole('link', {name: 'Florentin Tchangai'});
+        await expectReachable(menuButton(page), name);
+        // La barre ne couvre pas le titre de la page.
+        const title = (await page.getByRole('heading', {level: 1}).boundingBox())!;
+        const {y, height} = (await menuButton(page).boundingBox())!;
+        expect(title.y).toBeGreaterThanOrEqual(y + height);
+
+        // Réduite au défilement, son fond s'élargit : il ne passe pas sous le bouton.
+        await scrollTo(page, 400);
+        await expectReachable(menuButton(page), name);
+
+        await menuButton(page).click();
+        const panel = page.getByRole('dialog', {name: 'Menu'});
+        const close = panel.getByRole('button', {name: /Close|Fermer/});
+        await expectReachable(close, panel.getByText('Florentin Tchangai', {exact: true}));
+        // Les langues ont quitté la barre : elles sont ici.
+        for (const language of ['English', 'Français']) {
+          const link = panel.getByRole('link', {name: language});
+          await link.scrollIntoViewIfNeeded();
+          await expect(link).toBeInViewport({ratio: 0.99}); // au pixel près
+        }
+        await close.click();
+        await expect(panel).toBeHidden();
+      });
+    }
   }
 
   test('après 60 px, il ne reste que le nom et Menu', async ({page}) => {
@@ -247,6 +303,15 @@ test.describe('menu', () => {
       .toBeGreaterThan(0);
   }
 
+  /** Part du rideau descendue, de 0 à 100 ; 0 si le panneau n'est plus là. */
+  const shownShare = (page: Page) =>
+    page.evaluate(() => {
+      const dialog = document.querySelector('[role="dialog"]');
+      if (!dialog) return 0;
+      const [, , bottom = '0'] = getComputedStyle(dialog).clipPath.match(/[\d.]+(?=%|px)/g) ?? [];
+      return 100 - Number(bottom);
+    });
+
   type Step = 'Escape' | 'Menu' | {link: string};
   type Frame = {
     /** Le geste fait juste après ce relevé, s'il y en a un. */
@@ -263,12 +328,12 @@ test.describe('menu', () => {
    * Joue des gestes et relève le menu à chaque image, le tout dans la page : un
    * aller-retour avec Playwright durerait plus longtemps que le mouvement.
    * `at` compte en ms depuis le début du mouvement que le geste précédent a
-   * lancé. Le film s'arrête quand le dernier mouvement est fini : une page peut
-   * tarder à arriver, et le rideau l'attend.
+   * lancé. Le film s'arrête quand le dernier mouvement est fini ou, avec `gone`,
+   * quand le panneau a disparu : une page peut tarder bien plus qu'un mouvement.
    */
-  const film = (page: Page, steps: [at: number, step: Step][]) =>
+  const film = (page: Page, steps: [at: number, step: Step][], until: 'still' | 'gone' = 'still') =>
     page.evaluate(
-      (steps) =>
+      ([steps, until]) =>
         new Promise<Frame[]>((resolve) => {
           const act = (step: Step) => {
             if (step === 'Escape') {
@@ -313,12 +378,14 @@ test.describe('menu', () => {
               moving = false;
               still = 0;
             }
-            if (steps.length > 0 || !moving || still < 20) requestAnimationFrame(tick);
+            const filming =
+              until === 'gone' ? dialog !== null : steps.length > 0 || !moving || still < 20;
+            if (filming) requestAnimationFrame(tick);
             else resolve(frames);
           };
           tick();
         }),
-      steps,
+      [steps, until] as const,
     );
 
   test('Échap pendant l’ouverture repart de la position visible', async ({page}) => {
@@ -398,13 +465,30 @@ test.describe('menu', () => {
   });
 
   test('un lien du menu change de page puis referme le rideau', async ({page}) => {
+    // La page demandée n'arrive qu'une fois le signal donné, quelle que soit la machine.
+    let deliver = () => {};
+    const delivered = new Promise<void>((resolve) => (deliver = resolve));
+    let asked = () => {};
+    const request = new Promise<void>((resolve) => (asked = resolve));
+    await page.route(/\/en\/about(\?|$)/, async (route) => {
+      asked();
+      await delivered;
+      await route.continue();
+    });
     await watchPassages(page);
     await page.goto('/en/work');
     await scrollTo(page, 500);
     await openMenu(page);
 
-    const frames = await film(page, [[0, {link: 'About'}]]);
-    const lifting = frames.filter(({shown}) => shown < 99.5);
+    const filmed = film(page, [[0, {link: 'About'}]], 'gone');
+    await request;
+    // Bien plus long que tous les mouvements du rideau : s'il n'attendait pas, il serait levé.
+    await page.waitForTimeout(800);
+    expect(await shownShare(page)).toBe(100);
+    await expect(page.locator('h1')).toHaveText('Work');
+    deliver();
+
+    const lifting = (await filmed).filter(({shown}) => shown < 99.5);
     expect(lifting.length).toBeGreaterThan(2);
     // Sous le rideau, c'est déjà la nouvelle page.
     expect(new Set(lifting.map(({title}) => title))).toEqual(new Set(['About']));
