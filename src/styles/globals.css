@@ -210,14 +210,6 @@
   view-transition-name: now;
 }
 
-/* Pour ces types, la page ne se fond pas : nommés, la barre et le fil seraient
-   dessinés par-dessus le rideau du menu ou la couverture de l'étude. Ne pas
-   remplacer par un `:has([style*=…])` : il fait revoir les styles de toute la
-   page à chaque image d'une animation (13 ms mesurées). */
-html:active-view-transition-type(menu, etude) :is([data-passage='bar'], [data-passage='now']) {
-  view-transition-name: none;
-}
-
 ::view-transition {
   pointer-events: none; /* sinon les clics se perdent pendant le passage */
 }

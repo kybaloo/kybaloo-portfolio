@@ -24,6 +24,13 @@ html:has(.panel[data-open][data-scrollbar]) {
   background-color: var(--secondary);
 }
 
+/* Les images d'un passage se dessinent au-dessus de tout. Si la page demandée
+   avant d'ouvrir le menu arrive maintenant, elle change sans passage : le rideau
+   se lève pour la découvrir. `!important` passe devant le `style` de React. */
+html:has(.panel) [data-passage] {
+  view-transition-name: none !important;
+}
+
 .inner {
   display: grid;
   grid-template-rows: auto 1fr auto;

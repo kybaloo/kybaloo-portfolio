@@ -3,7 +3,7 @@
 import {Dialog as DialogPrimitive} from '@base-ui/react/dialog';
 import {cn} from 'cn';
 import {useLocale, useTranslations} from 'next-intl';
-import {useEffect, useState, type CSSProperties} from 'react';
+import {useEffect, useState, type CSSProperties, type MouseEvent} from 'react';
 import {Button, buttonVariants} from '@/components/ui/button';
 import {Dialog, DialogClose, DialogPortal, DialogTrigger} from '@/components/ui/dialog';
 import {usePathname} from '@/i18n/navigation';
@@ -69,6 +69,15 @@ export function SiteMenu() {
   };
   const footLink = buttonVariants({variant: 'link'});
 
+  // Dès qu'il se ferme, le panneau n'écoute plus : le second clic d'un double clic
+  // déplacerait le focus ou changerait encore de page. Il garde ces clics pour lui,
+  // sinon ils iraient à la page qu'il couvre encore.
+  const ignoreWhenClosing = (event: MouseEvent) => {
+    if (phase === 'open') return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
   return (
     // `trap-focus` : le verrou du défilement est dans la feuille de style.
     <Dialog open={phase === 'open'} onOpenChange={onOpenChange} modal="trap-focus">
@@ -86,6 +95,8 @@ export function SiteMenu() {
           aria-label={t('menu')}
           data-scrollbar={scrollbar || undefined}
           finalFocus={phase !== 'lifted'}
+          onMouseDownCapture={ignoreWhenClosing}
+          onClickCapture={ignoreWhenClosing}
           className={cn(styles.panel, phase === 'lifted' && styles.lifted, 'on-forest')}
         >
           <div className={styles.inner}>
