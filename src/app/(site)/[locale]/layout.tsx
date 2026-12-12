@@ -32,7 +32,6 @@ export async function generateMetadata({
   params: Promise<{locale: string}>;
 }): Promise<Metadata> {
   const {locale} = await params;
-  if (!hasLocale(routing.locales, locale)) notFound();
 
   const t = await getTranslations({locale, namespace: 'meta'});
 
@@ -76,6 +75,8 @@ export default async function LocaleLayout({
   params: Promise<{locale: string}>;
 }) {
   const {locale} = await params;
+  // Jamais vrai, puisque `dynamicParams` refuse déjà les autres valeurs. Next.js
+  // type le paramètre en `string` : ce test en fait une `Locale` pour TypeScript.
   if (!hasLocale(routing.locales, locale)) notFound();
 
   // Indispensable pour que les pages restent rendues statiquement.

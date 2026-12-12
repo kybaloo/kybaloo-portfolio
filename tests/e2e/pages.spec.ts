@@ -49,7 +49,11 @@ for (const path of PAGES) {
       });
       page.on('pageerror', (error) => errors.push(error.message));
 
-      await page.goto(urlOf(locale, path));
+      const response = await page.goto(urlOf(locale, path));
+      // La page 404 a la barre, un seul `h1` et passe axe : un chemin mal écrit
+      // dans PAGES doit échouer ici, pas sur un détail.
+      expect(response?.status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await hydrated(page);
       await revealOverflow(page);
       expect.soft(await page.locator('h1').count()).toBe(1);
