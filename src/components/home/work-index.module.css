@@ -33,13 +33,16 @@
   line-height: 1.45;
 }
 
-/* Avec une souris, l'image suivra le curseur. Au doigt, elle est dans la ligne. */
 .shot {
+  overflow: hidden;
+  background-color: var(--shot);
+}
+
+/* Avec une souris, l'image suit le curseur. Au doigt, elle est dans la ligne. */
+.inRow {
   display: none;
   grid-column: 2;
   aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background-color: var(--shot);
 }
 
 .shot img {
@@ -59,7 +62,7 @@
 }
 
 @media (hover: none), (pointer: coarse) {
-  .shot {
+  .inRow {
     display: block;
   }
 }
@@ -70,7 +73,7 @@
     gap: 10px;
   }
 
-  .shot {
+  .inRow {
     display: block;
     grid-column: 1;
     margin-top: 8px;

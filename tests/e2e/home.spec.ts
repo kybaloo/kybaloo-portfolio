@@ -1,5 +1,18 @@
 import {expect, test, type Locator, type Page} from '@playwright/test';
-import {canvases, html, openHome, ribbons, sceneReady, scrollStory, stage, track} from './scene';
+import {
+  canvases,
+  countCalls,
+  countListeners,
+  countObservers,
+  html,
+  openHome,
+  ribbons,
+  sceneReady,
+  scrollStory,
+  stage,
+  track,
+  watchConsole,
+} from './scene';
 
 const LOCALES = ['en', 'fr'] as const;
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920];
@@ -62,6 +75,98 @@ async function expectComplete(page: Page, locale: 'en' | 'fr') {
   }
 }
 
+/**
+ * Boîtes du texte lui-même, ligne par ligne. Les capitales montent à 0,7 cadratin au-dessus
+ * de la ligne de base, et les boîtes de ligne des polices vont bien plus haut et plus bas.
+ */
+const textBoxes = (page: Page, selector: string) =>
+  page.locator(selector).evaluateAll((roots) =>
+    roots.flatMap((root) => {
+      const boxes = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const parent = node.parentElement!;
+        if (!node.textContent!.trim() || !parent.checkVisibility()) continue;
+        const size = parseFloat(getComputedStyle(parent).fontSize);
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const {left, right, top, bottom} of range.getClientRects()) {
+          const middle = (top + bottom) / 2;
+          boxes.push({
+            text: node.textContent!,
+            left,
+            right,
+            top: middle - size * 0.36,
+            bottom: middle + size * 0.5,
+            baseline: middle + size * 0.36,
+          });
+        }
+      }
+      return boxes;
+    }),
+  );
+
+/** Les tracés du fil, et ses nœuds. */
+const threads = (page: Page) => page.locator('[data-thread="run"] > svg path');
+const nodes = (page: Page) => page.locator('[data-thread="run"] > svg circle');
+
+type Clip = {x: number; y: number; width: number; height: number};
+
+/**
+ * Ce que le fil allume à l'écran dans ce cadre : les lignes et les colonnes, en pixels, où
+ * l'on voit au moins un point vert. L'ivoire des lettres ne compte pas.
+ */
+async function lit(page: Page, clip: Clip) {
+  const image = await page.screenshot({clip});
+  return page.evaluate(
+    async (data) => {
+      const bitmap = await createImageBitmap(await (await fetch(data)).blob());
+      const {width, height} = bitmap;
+      const context = new OffscreenCanvas(width, height).getContext('2d')!;
+      context.drawImage(bitmap, 0, 0);
+      const pixels = context.getImageData(0, 0, width, height).data;
+      const [rows, columns] = [new Set<number>(), new Set<number>()];
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const at = (y * width + x) * 4;
+          if (pixels[at + 1]! - pixels[at]! < 24) continue;
+          rows.add(y);
+          columns.add(x);
+        }
+      }
+      return {rows: [...rows].sort((a, b) => a - b), columns: [...columns].sort((a, b) => a - b)};
+    },
+    `data:image/png;base64,${image.toString('base64')}`,
+  );
+}
+
+/** L'adresse est soulignée sur toute sa longueur, au bas de son propre cadre. */
+async function expectUnderlined(page: Page, label: string) {
+  const mail = page.locator('[data-thread="mail"]');
+  await mail.evaluate((el) =>
+    scrollBy({top: el.getBoundingClientRect().top - innerHeight / 4, behavior: 'instant'}),
+  );
+  const box = (await mail.boundingBox())!;
+  const text = await textBoxes(page, '[data-thread="mail"]');
+  const left = Math.min(...text.map((line) => line.left));
+  const right = Math.max(...text.map((line) => line.right));
+  expect(left, label).toBeCloseTo(box.x, 0);
+  // Sur une ligne, le texte et le cadre du lien ont la même largeur.
+  if (box.height < 100 && new Set(text.map(({top}) => Math.round(top))).size === 1) {
+    expect(right, label).toBeCloseTo(box.x + box.width, 0);
+  }
+  const clip = {
+    x: Math.ceil(left),
+    y: Math.round(box.y + box.height) - 5,
+    width: Math.floor(right) - Math.ceil(left),
+    height: 5,
+  };
+  await expect
+    .poll(async () => (await lit(page, clip)).columns.length / clip.width, {message: label})
+    .toBeGreaterThan(0.99);
+}
+
 test.describe('sans JavaScript', () => {
   test.use({javaScriptEnabled: false});
 
@@ -71,6 +176,7 @@ test.describe('sans JavaScript', () => {
       await expectComplete(page, locale);
       await expect(html(page)).not.toHaveClass(/\bjs\b/);
       await expect(stage(page)).toHaveCSS('position', 'static');
+      await expect(threads(page)).toHaveCount(0);
     });
   }
 });
@@ -201,38 +307,6 @@ test.describe('titre', () => {
           left: Math.min(...boxes.map(({left}) => left)),
           right: Math.max(...boxes.map(({right}) => right)),
         };
-      }),
-    );
-
-  /**
-   * Boîtes du texte lui-même, ligne par ligne. Les capitales montent à 0,7 cadratin au-dessus
-   * de la ligne de base, et les boîtes de ligne des polices vont bien plus haut et plus bas.
-   */
-  const textBoxes = (page: Page, selector: string) =>
-    page.locator(selector).evaluateAll((roots) =>
-      roots.flatMap((root) => {
-        const boxes = [];
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) {
-          const node = walker.currentNode;
-          const parent = node.parentElement!;
-          if (!node.textContent!.trim() || !parent.checkVisibility()) continue;
-          const size = parseFloat(getComputedStyle(parent).fontSize);
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          for (const {left, right, top, bottom} of range.getClientRects()) {
-            const middle = (top + bottom) / 2;
-            boxes.push({
-              text: node.textContent!,
-              left,
-              right,
-              top: middle - size * 0.36,
-              bottom: middle + size * 0.5,
-              baseline: middle + size * 0.36,
-            });
-          }
-        }
-        return boxes;
       }),
     );
 
@@ -558,7 +632,7 @@ test.describe('images des projets', () => {
     }
   });
 
-  test('avec une souris, aucune image n’est affichée ni téléchargée', async ({page}) => {
+  test('avec une souris, aucune image n’est affichée ni téléchargée d’avance', async ({page}) => {
     const loaded: string[] = [];
     page.on('request', (request) => {
       if (/_next\/image|-motif/.test(request.url())) loaded.push(request.url());
@@ -588,7 +662,6 @@ test.describe('images des projets', () => {
   test.describe('tablette tactile', () => {
     test.use({hasTouch: true, isMobile: true, viewport: {width: 1180, height: 820}});
 
-    // Sans souris, l'image qui suit le curseur (tâche 10) n'existera pas.
     test('l’image est là aussi', async ({page}) => {
       await page.goto('/en');
       await expect(images(page)).toHaveCount(4);
@@ -596,6 +669,530 @@ test.describe('images des projets', () => {
         await image.scrollIntoViewIfNeeded();
         await expect(image).toBeVisible();
       }
+    });
+  });
+});
+
+test.describe('un seul fil, de la méthode au contact', () => {
+  /** Amène la pointe 110 px sous le haut de ce poste : assez loin de son nœud. */
+  const scrollToJob = (page: Page, index: number) =>
+    page
+      .locator('[data-thread="job"]')
+      .nth(index)
+      .evaluate((el) =>
+        scrollBy({
+          top: el.getBoundingClientRect().top + 110 - innerHeight * 0.74,
+          behavior: 'instant',
+        }),
+      );
+
+  /** Le plus bas point vert du couloir, là où rien d'autre ne passe : la pointe. */
+  async function expectTip(page: Page, label: string) {
+    const {height} = page.viewportSize()!;
+    const x = await nodes(page)
+      .first()
+      .evaluate((el) => {
+        const {left, width} = el.getBoundingClientRect();
+        return Math.round(left + width / 2);
+      });
+    const off = async () => {
+      const {rows} = await lit(page, {x: x - 12, y: 0, width: 24, height});
+      return Math.abs((rows.at(-1) ?? -Infinity) + 1 - height * 0.74);
+    };
+    await expect.poll(off, {message: label}).toBeLessThanOrEqual(4);
+    await page.waitForTimeout(200);
+    expect(await off(), `${label}, puis immobile`).toBeLessThanOrEqual(4);
+  }
+
+  for (const [width, height] of [
+    [1440, 900],
+    [375, 812],
+  ] as const) {
+    test(`${width} px : la pointe reste à 74 % de l’écran, dans les deux sens`, async ({page}) => {
+      const messages = watchConsole(page);
+      await page.setViewportSize({width, height});
+      await openHome(page, '/en');
+      for (const index of [1, 4, 2]) {
+        await scrollToJob(page, index);
+        await expectTip(page, `poste ${index + 1}`);
+        // Les nœuds déjà passés sont allumés, les autres non, dans les deux sens aussi.
+        for (const [at, node] of (await nodes(page).all()).entries()) {
+          await expect(node).toHaveCSS('opacity', at <= index ? '1' : '0');
+        }
+      }
+      expect(messages).toEqual([]);
+    });
+  }
+
+  test('un nœud par poste, plein pour un poste en cours', async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    await openHome(page, '/en');
+    await scrollToJob(page, 5);
+    const jobs = page.locator('[data-thread="job"]');
+    await expect(nodes(page)).toHaveCount(6);
+    for (const [index, node] of (await nodes(page).all()).entries()) {
+      const current = (await jobs.nth(index).getAttribute('data-current')) !== null;
+      await expect(node).toHaveCSS('fill', current ? 'rgb(108, 195, 162)' : 'rgb(16, 21, 18)');
+      await expect(node).toHaveCSS('opacity', '1');
+      const name = (await jobs.nth(index).getByRole('heading').boundingBox())!;
+      const {y, height} = (await node.boundingBox())!;
+      expect(Math.abs(y + height / 2 - (name.y + name.height / 2))).toBeLessThan(12);
+    }
+  });
+
+  test('tourner le téléphone : la pointe et le trait restent à leur place', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await openHome(page, '/fr');
+    await scrollToJob(page, 2);
+    await expectTip(page, 'debout');
+    for (const [width, height] of [
+      [844, 390],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({width, height});
+      const label = `${width} x ${height}`;
+      await scrollToJob(page, 2);
+      await expectTip(page, label);
+      await expectUnderlined(page, label);
+    }
+  });
+
+  test('il suit la page qui change de taille sans que l’écran ne change', async ({page}) => {
+    const messages = watchConsole(page);
+    await page.setViewportSize({width: 1440, height: 900});
+    await openHome(page, '/en');
+    await expectUnderlined(page, 'au départ');
+    // Le texte du visiteur grandit : les postes descendent, l'adresse aussi.
+    for (const size of ['200%', '']) {
+      await html(page).evaluate((el, value) => (el.style.fontSize = value), size);
+      await scrollToJob(page, 3);
+      await expectTip(page, `texte ${size || 'normal'}`);
+      await expectUnderlined(page, `texte ${size || 'normal'}`);
+    }
+    // L'adresse seule change de largeur : le conteneur, lui, garde sa taille.
+    const mail = page.locator('[data-thread="mail"]');
+    await mail.evaluate((el) => (el.style.letterSpacing = '-0.09em'));
+    await expectUnderlined(page, 'adresse plus étroite');
+    // Une autre langue refait toute la page.
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.getByRole('banner').getByRole('link', {name: 'Français'}).click();
+    await expect(html(page)).toHaveAttribute('lang', 'fr');
+    await sceneReady(page);
+    await scrollToJob(page, 1);
+    await expectTip(page, 'en français');
+    await expectUnderlined(page, 'en français');
+    expect(messages).toEqual([]);
+  });
+
+  for (const width of [375, 1440]) {
+    test(`${width} px : dans le nœud non plus, rien n’est dessiné sous la pointe`, async ({
+      page,
+    }) => {
+      const height = 900;
+      await page.setViewportSize({width, height});
+      await openHome(page, '/en', {scene: false});
+      await page
+        .locator('[data-thread="step"]')
+        .nth(1)
+        .evaluate((el) =>
+          scrollBy({top: el.getBoundingClientRect().top - innerHeight * 0.5, behavior: 'instant'}),
+        );
+      await expect.poll(() => threads(page).count()).toBeGreaterThan(400);
+      await page.waitForTimeout(1200); // le temps que la pointe s'arrête
+      const {x} = (await nodes(page).first().boundingBox())!;
+      const reach = width < 820 ? 16 : 110;
+      const clip = {x: x + 12 - reach, width: 2 * reach, height: 100};
+      expect((await lit(page, {...clip, y: 500})).rows.length).toBe(100);
+      // Un fil du nœud descend un peu plus bas que la pointe, de moins de 100 px.
+      const below = {...clip, y: height * 0.74 + 100, height: height * 0.26 - 100};
+      expect((await lit(page, below)).rows).toEqual([]);
+    });
+  }
+
+  // Passé 2450 px de haut environ, la page finit avant que l'adresse n'atteigne la pointe.
+  for (const [width, height] of [
+    [1440, 3000],
+    [800, 3000],
+  ] as const) {
+    test(`${width} x ${height} : au bout de la page, le trait est fini`, async ({page}) => {
+      await page.setViewportSize({width, height});
+      await openHome(page, '/en');
+      await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+      await expectUnderlined(page, 'bas de page');
+    });
+  }
+
+  test('arrêté, il ne demande plus aucune image', async ({page}) => {
+    const calls = await countCalls(page);
+    await page.setViewportSize({width: 1440, height: 900});
+    // Sans la scène, dont l'horloge tourne aussi.
+    await openHome(page, '/en', {scene: false});
+    await scrollToJob(page, 1);
+    await expectTip(page, 'poste 2');
+    const {frames} = await calls(async () => {
+      await scrollToJob(page, 2);
+      await expectTip(page, 'poste 3');
+    });
+    expect(frames).toBeGreaterThan(5);
+    expect(await calls(() => page.waitForTimeout(500))).toEqual({scrolls: 0, frames: 0});
+  });
+
+  test('il n’est que dessin : ni lu, ni cliquable, ni cause de débordement', async ({page}) => {
+    await openHome(page, '/en', {scene: false});
+    await scrollToJob(page, 2);
+    await expect.poll(() => threads(page).count()).toBeGreaterThan(400);
+    const svg = page.locator('[data-thread="run"] > svg');
+    await expect(svg).toHaveAttribute('aria-hidden', 'true');
+    await expect(svg).toHaveCSS('pointer-events', 'none');
+    await page.addStyleTag({content: 'html, body { overflow-x: visible !important; }'});
+    for (const width of WIDTHS) {
+      await page.setViewportSize({width, height: 900});
+      expect
+        .soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+        .toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('quitter la page en plein mouvement ne laisse rien derrière', async ({page}) => {
+    const listeners = await countListeners(page);
+    const observers = await countObservers(page);
+    const calls = await countCalls(page);
+    await page.setViewportSize({width: 1440, height: 900});
+    await page.goto('/en/work');
+    await hydrated(page);
+    const alone = await observers();
+
+    const left = [];
+    for (let trip = 0; trip < 3; trip++) {
+      await page.getByRole('banner').getByRole('link', {name: 'Home'}).click();
+      await expect(page).toHaveURL(/\/en$/);
+      await sceneReady(page);
+      await scrollToJob(page, 4);
+      await expectTip(page, 'poste 5');
+      expect(await observers()).toBeGreaterThan(alone);
+      // La souris est sur un projet, l'image la rejoint encore, et la page change.
+      const row = projects(page).nth(trip);
+      await row.scrollIntoViewIfNeeded();
+      const {x, y} = (await row.boundingBox())!;
+      await page.mouse.move(x + 200, y + 20);
+      await expect(page.locator('#work [data-peek] img')).toHaveCount(4);
+      await page.mouse.move(x + 500, y + 24);
+      const all = page.getByRole('link', {name: 'See all projects'});
+      await all.evaluate((el: HTMLElement) => el.click());
+      await expect(page).toHaveURL(/\/en\/work$/);
+      await expect(page.locator('[data-thread]')).toHaveCount(0);
+      await page.mouse.move(700, 400);
+      await page.waitForLoadState('networkidle');
+      expect(await observers()).toBe(alone);
+      expect(await calls(() => page.waitForTimeout(400))).toEqual({scrolls: 0, frames: 0});
+      left.push(await listeners());
+      await page.evaluate(() => scrollTo(0, 0));
+    }
+    expect(left[2]).toEqual(left[0]);
+  });
+
+  test.describe('mouvement réduit', () => {
+    test.use({contextOptions: {reducedMotion: 'reduce'}});
+
+    /** Tronçons incomplets ou nœuds éteints. */
+    const missing = (page: Page) =>
+      page.locator('[data-thread="run"] > svg').evaluate(
+        (svg) =>
+          [...svg.querySelectorAll('path, circle')].filter((el) => {
+            const {strokeDasharray, display, opacity} = getComputedStyle(el);
+            return strokeDasharray !== 'none' || display === 'none' || opacity !== '1';
+          }).length,
+      );
+
+    for (const [width, size] of [
+      [1440, '100%'],
+      [820, '200%'],
+      [375, '200%'],
+    ] as const) {
+      test(`${width} px, texte ${size} : des lettres arrivées tard, même dessin qu’à neuf`, async ({
+        page,
+      }) => {
+        let release = () => {};
+        const held = new Promise<void>((resolve) => (release = resolve));
+        await page.route('**/*.woff2', async (route) => {
+          await held;
+          await route.continue();
+        });
+        await page.setViewportSize({width, height: 900});
+        await page.goto('/en', {waitUntil: 'commit'});
+        await hydrated(page);
+        await html(page).evaluate((el, value) => (el.style.fontSize = value), size);
+        const drawing = () =>
+          page
+            .locator('[data-thread="run"] > svg')
+            .evaluate((el) =>
+              [...el.querySelectorAll('path')].map((path) => path.getAttribute('d')).join(),
+            );
+        await expect.poll(async () => (await drawing()).length).toBeGreaterThan(1000);
+        await page.waitForTimeout(200);
+        const early = await drawing();
+        release();
+        await page.evaluate(() => document.fonts.ready);
+        await expect.poll(drawing).not.toBe(early);
+        await page.waitForTimeout(200);
+        const late = await drawing();
+        // Changer ce réglage deux fois refait tout le dessin.
+        await page.emulateMedia({reducedMotion: 'no-preference'});
+        await page.emulateMedia({reducedMotion: 'reduce'});
+        await page.waitForTimeout(200);
+        expect((await drawing()) === late).toBe(true);
+      });
+    }
+
+    test('tout est dessiné, et rien ne suit le défilement', async ({page}) => {
+      const calls = await countCalls(page);
+      await page.setViewportSize({width: 1440, height: 900});
+      await page.goto('/en');
+      await hydrated(page);
+      await expect(threads(page)).toHaveCount(745);
+      await expect(nodes(page)).toHaveCount(6);
+      expect(await missing(page)).toBe(0);
+      const {frames} = await calls(async () => {
+        for (const index of [1, 4, 2]) {
+          await scrollToJob(page, index);
+          await page.waitForTimeout(150);
+        }
+      });
+      expect(frames).toBe(0);
+      expect(await missing(page)).toBe(0);
+      await expectUnderlined(page, 'complet');
+
+      // Le réglage change en route : il se remet à suivre, puis redevient complet.
+      await page.emulateMedia({reducedMotion: 'no-preference'});
+      await sceneReady(page);
+      await scrollToJob(page, 2);
+      await expectTip(page, 'animé');
+      await page.emulateMedia({reducedMotion: 'reduce'});
+      await expect.poll(() => missing(page)).toBe(0);
+    });
+
+    for (const locale of LOCALES) {
+      test(`il ne passe sur aucun texte à lire (${locale})`, async ({page}) => {
+        test.setTimeout(90_000);
+        await page.goto(`/${locale}`);
+        await hydrated(page);
+        for (const size of ['100%', '200%']) {
+          await html(page).evaluate((el, value) => (el.style.fontSize = value), size);
+          for (const width of [320, 375, 819, 820, 1024, 1200, 1440, 1920]) {
+            await page.setViewportSize({width, height: 900});
+            const label = `${width} px, texte ${size}`;
+            // Les grands titres, eux, sont tissés : le fil passe derrière leurs lettres.
+            const read = async (selector: string, margin: number) =>
+              (await textBoxes(page, `[data-thread="run"] ${selector}`)).map((box) => ({
+                ...box,
+                margin,
+              }));
+            const texts = [
+              ...(await read(':is(h3, p, li li, a:not([data-thread]))', width < 820 ? 3 : 12)),
+              ...(await read('[data-thread="mail"]', 3)), // le trait la souligne de près
+            ];
+            expect(texts.length, label).toBeGreaterThan(30);
+            const crossed = await page
+              .locator('[data-thread="run"] > svg')
+              .evaluate((svg, boxes) => {
+                const {left, top} = svg.getBoundingClientRect();
+                const found = new Set<string>();
+                for (const path of svg.querySelectorAll('path')) {
+                  const length = path.getTotalLength();
+                  for (let at = 0; at <= length; at += 3) {
+                    const point = path.getPointAtLength(at);
+                    const [x, y] = [point.x + left, point.y + top];
+                    for (const box of boxes) {
+                      if (
+                        x > box.left - box.margin &&
+                        x < box.right + box.margin &&
+                        y > box.top - box.margin &&
+                        y < box.bottom + box.margin
+                      ) {
+                        found.add(box.text);
+                      }
+                    }
+                  }
+                }
+                return [...found];
+              }, texts);
+            expect.soft(crossed, label).toEqual([]);
+          }
+        }
+      });
+    }
+  });
+});
+
+test.describe('image près du curseur', () => {
+  const peek = (page: Page) => page.locator('#work [data-peek]');
+  const images = (page: Page) => peek(page).locator('img');
+
+  /** L'adresse de l'image du dessus. */
+  const shown = (page: Page) =>
+    peek(page).evaluate((el) => {
+      const layer = (shot: Element) => Number(getComputedStyle(shot).zIndex) || 0;
+      const visible = [...el.children].filter(
+        (shot) => getComputedStyle(shot).visibility === 'visible',
+      );
+      const top = visible.sort((a, b) => layer(b) - layer(a))[0];
+      return top?.querySelector('img')?.currentSrc ?? '';
+    });
+
+  /** Amène cette ligne à l'écran si elle n'y est pas, puis en donne un point. */
+  async function pointOn(page: Page, index: number) {
+    await projects(page).nth(index).scrollIntoViewIfNeeded();
+    const box = (await projects(page).nth(index).boundingBox())!;
+    return {x: box.x + 160, y: Math.round(box.y + box.height / 2)};
+  }
+
+  async function open(page: Page, path = '/en') {
+    await openHome(page, path);
+    await page.locator('#work ul').evaluate((el) => el.scrollIntoView({block: 'center'}));
+  }
+
+  /** Elle est à droite du curseur, centrée sur lui, sans sortir de l'écran. */
+  async function expectBeside(page: Page, {x, y}: {x: number; y: number}) {
+    const {width, height} = page.viewportSize()!;
+    await expect
+      .poll(async () => {
+        const box = (await peek(page).boundingBox())!;
+        const left = Math.min(x + 36, width - box.width - 20);
+        const top = Math.max(20, Math.min(y - box.height / 2, height - box.height - 20));
+        return Math.max(Math.abs(box.x - left), Math.abs(box.y - top));
+      })
+      .toBeLessThan(2);
+  }
+
+  test('elle montre le projet survolé, suit la souris, et s’efface en sortant', async ({page}) => {
+    const messages = watchConsole(page);
+    const asked: string[] = [];
+    page.on('request', (request) => {
+      if (/_next\/image|-motif/.test(request.url())) asked.push(request.url());
+    });
+    await page.setViewportSize({width: 1440, height: 900});
+    await open(page);
+    await expect(peek(page)).toHaveCount(0);
+    expect(asked).toEqual([]);
+
+    const first = await pointOn(page, 0);
+    await page.mouse.move(first.x, first.y);
+    await expect(peek(page)).toHaveAttribute('aria-hidden', 'true');
+    await expect(peek(page)).toHaveCSS('opacity', '1');
+    await expectBeside(page, first);
+    await expect.poll(() => shown(page)).toMatch(/smartloan-motif/);
+
+    // Elle suit, et le lien reste cliquable dessous.
+    await page.mouse.move(first.x + 300, first.y + 6, {steps: 4});
+    await expectBeside(page, {x: first.x + 300, y: first.y + 6});
+    await expect(peek(page)).toHaveCSS('pointer-events', 'none');
+
+    const third = await pointOn(page, 2);
+    await page.mouse.move(third.x, third.y);
+    await expect.poll(() => shown(page)).toMatch(/_next\/image\?url=.*issuesync/);
+    await expectBeside(page, third);
+    // Seule l'image demandée se découvre ; revenir sur la première la découvrira de nouveau.
+    await expect(peek(page).locator('[data-top]')).toHaveCount(1);
+    for (const image of await images(page).all()) {
+      await expect
+        .poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth))
+        .toBeGreaterThan(0);
+    }
+
+    // Au bord droit, elle reste entière à l'écran.
+    const {width} = page.viewportSize()!;
+    await page.mouse.move(width - 80, third.y);
+    await expectBeside(page, {x: width - 80, y: third.y});
+
+    await page.mouse.move(width / 2, 10);
+    await expect(peek(page)).toHaveCSS('opacity', '0');
+    expect(messages).toEqual([]);
+  });
+
+  test('elle s’efface quand autre chose s’ouvre, et revient au mouvement suivant', async ({
+    page,
+  }) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    await open(page);
+    const point = await pointOn(page, 1);
+    await page.mouse.move(point.x, point.y);
+    await expect(peek(page)).toHaveCSS('opacity', '1');
+    await page.evaluate(() => dispatchEvent(new Event('cursor-peek:hide')));
+    await expect(peek(page)).toHaveCSS('opacity', '0');
+    await page.mouse.move(point.x + 30, point.y);
+    await expect(peek(page)).toHaveCSS('opacity', '1');
+  });
+
+  test('la page défile sous la souris : l’image change avec la ligne', async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    await open(page);
+    const [second, third] = [await pointOn(page, 1), await pointOn(page, 2)];
+    await page.mouse.move(second.x, second.y);
+    await expect.poll(() => shown(page)).toMatch(/univ-check-motif/);
+    await page.evaluate((top) => scrollBy({top, behavior: 'instant'}), third.y - second.y);
+    await expect.poll(() => shown(page)).toMatch(/issuesync/);
+    await page.evaluate(() => scrollBy({top: 900, behavior: 'instant'}));
+    await expect(peek(page)).toHaveCSS('opacity', '0');
+  });
+
+  test('sous 820 px, l’image est déjà dans la ligne : rien ne suit la souris', async ({page}) => {
+    await page.setViewportSize({width: 800, height: 900});
+    await open(page);
+    const point = await pointOn(page, 0);
+    await page.mouse.move(point.x, point.y);
+    await page.mouse.move(point.x + 20, point.y);
+    await page.waitForTimeout(300);
+    expect(
+      await projects(page)
+        .first()
+        .evaluate((el) => el.matches(':hover')),
+    ).toBe(true);
+    await expect(peek(page)).toHaveCount(0);
+  });
+
+  test.describe('tablette tactile', () => {
+    test.use({hasTouch: true, isMobile: true, viewport: {width: 1180, height: 820}});
+
+    test('elle n’existe pas, et rien n’est téléchargé deux fois', async ({page}) => {
+      const asked: string[] = [];
+      page.on('request', (request) => {
+        if (/_next\/image|-motif/.test(request.url())) asked.push(request.url());
+      });
+      await open(page);
+      for (const row of await projects(page).all()) {
+        await row.scrollIntoViewIfNeeded();
+        for (const type of ['pointerover', 'pointermove']) {
+          await row.dispatchEvent(type, {bubbles: true, pointerType: 'touch', clientX: 300});
+        }
+        const image = row.locator('img');
+        await expect
+          .poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth))
+          .toBeGreaterThan(0);
+      }
+      await expect(peek(page)).toHaveCount(0);
+      expect(asked).toHaveLength(4);
+    });
+  });
+
+  test.describe('mouvement réduit', () => {
+    test.use({contextOptions: {reducedMotion: 'reduce'}});
+
+    test('elle se pose près du curseur, et ne le suit pas', async ({page}) => {
+      await page.setViewportSize({width: 1440, height: 900});
+      await page.goto('/en');
+      await hydrated(page);
+      await page.locator('#work ul').evaluate((el) => el.scrollIntoView({block: 'center'}));
+      const first = await pointOn(page, 0);
+      await page.mouse.move(first.x, first.y);
+      await expect(peek(page)).toHaveCSS('opacity', '1');
+      await expectBeside(page, first);
+      await page.mouse.move(first.x + 300, first.y);
+      await page.waitForTimeout(300);
+      await expectBeside(page, first);
+      const second = await pointOn(page, 1);
+      await page.mouse.move(second.x + 300, second.y);
+      await expectBeside(page, {x: second.x + 300, y: second.y});
+      await expect.poll(() => shown(page)).toMatch(/univ-check/);
     });
   });
 });
@@ -691,6 +1288,9 @@ test.describe('version publique @public', () => {
       // Le fil garde ce qu'il relie.
       await expect(page.locator('[data-thread="step"]')).toHaveCount(5);
       await expect(page.locator('[data-thread="mail"]')).toHaveCount(1);
+      await page.setViewportSize({width: 1440, height: 900});
+      await expectUnderlined(page, 'sans aucun poste');
+      await expect(nodes(page)).toHaveCount(0);
 
       await page.addStyleTag({content: 'html, body { overflow-x: visible !important; }'});
       for (const width of WIDTHS) {

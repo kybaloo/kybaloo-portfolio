@@ -145,6 +145,53 @@ export async function countListeners(page: Page) {
     });
 }
 
+/** Compte les déplacements de page et les images demandés par du code pendant `work`. */
+export async function countCalls(page: Page) {
+  type Calls = {calls: {scrolls: number; frames: number}};
+  await page.addInitScript(() => {
+    const calls = {scrolls: 0, frames: 0};
+    Object.assign(window, {calls});
+    for (const name of ['scrollTo', 'scrollBy', 'scroll'] as const) {
+      const original = window[name] as (...args: unknown[]) => void;
+      window[name] = (...args: unknown[]) => {
+        calls.scrolls++;
+        original.apply(window, args);
+      };
+    }
+    const original = window.requestAnimationFrame;
+    window.requestAnimationFrame = (callback) => {
+      calls.frames++;
+      return original.call(window, callback);
+    };
+  });
+  return async (work: () => Promise<unknown>) => {
+    const read = () => page.evaluate(() => ({...(window as unknown as Calls).calls}));
+    const before = await read();
+    await work();
+    const after = await read();
+    return {scrolls: after.scrolls - before.scrolls, frames: after.frames - before.frames};
+  };
+}
+
+/** Compte les `ResizeObserver` qui observent encore quelque chose. */
+export async function countObservers(page: Page) {
+  await page.addInitScript(() => {
+    const observing = new Set<ResizeObserver>();
+    Object.assign(window, {observing});
+    const {observe, disconnect} = ResizeObserver.prototype;
+    ResizeObserver.prototype.observe = function (...args) {
+      observing.add(this);
+      observe.apply(this, args);
+    };
+    ResizeObserver.prototype.disconnect = function () {
+      observing.delete(this);
+      disconnect.call(this);
+    };
+  });
+  return () =>
+    page.evaluate(() => (window as unknown as {observing: Set<ResizeObserver>}).observing.size);
+}
+
 /** L'accueil avec sa scène, ou sans elle quand son fichier est refusé. */
 export async function openHome(page: Page, path: string, {scene = true} = {}) {
   if (!scene) await routeSceneFile(page, (route) => route.abort());

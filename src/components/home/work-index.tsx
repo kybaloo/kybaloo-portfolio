@@ -7,20 +7,34 @@ import type {Project} from '@/content/types';
 import {RibbonImage} from '@/fil/ribbon-image';
 import {Link} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
+import {CursorPeek} from '@/modules/projects/cursor-peek';
 import styles from './work-index.module.css';
 
-/** Image décorative : le nom et la phrase disent déjà tout. Sans capture, le motif du projet. */
-function Shot({slug, cover}: Pick<Project, 'slug' | 'cover'>) {
+/**
+ * Image décorative : le nom et la phrase disent déjà tout. Sans capture, le motif du projet.
+ * `row` : dans sa ligne, sans souris. `peek` : près du curseur. Paresseuse dans les deux cas :
+ * sinon React la demande dès l'arrivée de la page, même si rien ne la montre.
+ */
+function Shot({slug, cover, place}: Pick<Project, 'slug' | 'cover'> & {place: 'row' | 'peek'}) {
+  const className = cn(styles.shot, place === 'row' && styles.inRow);
   if (!cover) {
     return (
-      <span className={styles.shot}>
+      <span className={className}>
         <RibbonImage name={`${slug}-motif`} />
       </span>
     );
   }
   return (
-    <span className={cn(styles.shot, styles.duotone)}>
-      <Image src={cover.image} alt="" sizes="(max-width: 819px) calc(100vw - 40px), 34vw" />
+    <span className={cn(className, styles.duotone)}>
+      <Image
+        src={cover.image}
+        alt=""
+        sizes={
+          place === 'row'
+            ? '(max-width: 819px) calc(100vw - 40px), 34vw'
+            : '(min-width: 1467px) 440px, 30vw'
+        }
+      />
     </span>
   );
 }
@@ -29,6 +43,7 @@ function Shot({slug, cover}: Pick<Project, 'slug' | 'cover'>) {
 export function WorkIndex() {
   const t = useTranslations('home.work');
   const locale = useLocale() as Locale;
+  const projects = getFeaturedProjects();
 
   return (
     <section id="work" className={cn(styles.work, 'on-forest')}>
@@ -37,19 +52,25 @@ export function WorkIndex() {
           {t.rich('title', {em: (chunks) => <em>{chunks}</em>})}
         </h2>
 
-        <ul className={styles.list}>
-          {getFeaturedProjects().map(({slug, name, tagline, cover}) => (
-            <li key={slug}>
-              {/* Tâche 13 : retirer `prefetch` quand /work/<slug> existe. D'ici là,
-                  chaque ligne vue demanderait une page 404 et l'écrirait en console. */}
-              <Link href={`/work/${slug}`} prefetch={false} className={styles.project}>
-                <h3>{name}</h3>
-                <p>{tagline[locale]}</p>
-                <Shot slug={slug} cover={cover} />
-              </Link>
-            </li>
+        <CursorPeek
+          shots={projects.map(({slug, cover}) => (
+            <Shot key={slug} slug={slug} cover={cover} place="peek" />
           ))}
-        </ul>
+        >
+          <ul className={styles.list}>
+            {projects.map(({slug, name, tagline, cover}) => (
+              <li key={slug}>
+                {/* Tâche 13 : retirer `prefetch` quand /work/<slug> existe. D'ici là,
+                    chaque ligne vue demanderait une page 404 et l'écrirait en console. */}
+                <Link href={`/work/${slug}`} prefetch={false} className={styles.project}>
+                  <h3>{name}</h3>
+                  <p>{tagline[locale]}</p>
+                  <Shot slug={slug} cover={cover} place="row" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </CursorPeek>
 
         <Link
           href="/work"

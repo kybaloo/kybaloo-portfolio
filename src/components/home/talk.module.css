@@ -15,7 +15,7 @@
   line-height: 1.5;
 }
 
-/* Le trait, sous l'adresse, est celui du fil (tâche 10). */
+/* Le trait, sous l'adresse, est celui du fil (run-thread.tsx). */
 .mail {
   display: inline-flex;
   align-items: flex-end;
@@ -39,6 +39,11 @@
 @media (min-width: 820px) {
   .title {
     font-size: min(10.4vw, 9.375rem);
+  }
+
+  /* La colonne des noms (run.module.css) : le fil descend juste après. */
+  .text {
+    max-width: min(66ch, calc((100% - 48px) / 2));
   }
 
   .line:nth-child(2) {

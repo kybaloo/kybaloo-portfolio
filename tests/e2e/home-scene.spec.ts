@@ -1,6 +1,7 @@
 import {expect, test, type Page} from '@playwright/test';
 import {
   canvases,
+  countCalls,
   countContexts,
   countListeners,
   expectOpacity,
@@ -36,34 +37,6 @@ async function leaveForAbout(page: Page) {
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.waitForLoadState('networkidle');
-}
-
-/** Compte les déplacements de page et les images demandés par du code pendant `work`. */
-async function countCalls(page: Page) {
-  type Calls = {calls: {scrolls: number; frames: number}};
-  await page.addInitScript(() => {
-    const calls = {scrolls: 0, frames: 0};
-    Object.assign(window, {calls});
-    for (const name of ['scrollTo', 'scrollBy', 'scroll'] as const) {
-      const original = window[name] as (...args: unknown[]) => void;
-      window[name] = (...args: unknown[]) => {
-        calls.scrolls++;
-        original.apply(window, args);
-      };
-    }
-    const original = window.requestAnimationFrame;
-    window.requestAnimationFrame = (callback) => {
-      calls.frames++;
-      return original.call(window, callback);
-    };
-  });
-  return async (work: () => Promise<unknown>) => {
-    const read = () => page.evaluate(() => ({...(window as unknown as Calls).calls}));
-    const before = await read();
-    await work();
-    const after = await read();
-    return {scrolls: after.scrolls - before.scrolls, frames: after.frames - before.frames};
-  };
 }
 
 test.describe('la scène tient pendant toute la visite', () => {
@@ -793,6 +766,9 @@ test.describe('chargement', () => {
           await scrollStory(page, percent);
           await page.waitForTimeout(300);
         }
+        // Puis le fil, jusqu'au bas de la page.
+        await page.locator('[data-thread="mail"]').scrollIntoViewIfNeeded();
+        await page.waitForTimeout(300);
         const shifts = await page.evaluate(
           () => (window as unknown as {shifts: {total: number; page: string[]}}).shifts,
         );
