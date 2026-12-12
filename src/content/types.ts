@@ -61,6 +61,9 @@ export interface Domain {
   problem: Localized;
   action: Localized;
   tools: Localized<string[]>;
-  /** Où je l'ai fait : le `slug` d'un projet, ou une phrase. */
-  seen: {project?: string; text?: Localized}[];
+  /**
+   * Où je l'ai fait. Chaque exemple désigne un projet par son `slug` ou un poste
+   * par le nom exact de son entreprise : s'il est en brouillon, l'exemple est masqué.
+   */
+  seen: {project?: string; company?: string; text?: Localized}[];
 }

@@ -3,7 +3,7 @@ import {JOBS} from '@/content/career';
 import {DOMAINS} from '@/content/domains';
 import {PROJECTS} from '@/content/projects';
 import type {Domain, Job, Project} from '@/content/types';
-import {contentErrors} from '@/content/validate';
+import {contentErrors, domainErrors} from '@/content/validate';
 
 // `prebuild` lance ce fichier : il vérifie des règles, jamais l'état du jour.
 // Publier un projet ou un poste ne doit pas arrêter la construction.
@@ -131,6 +131,39 @@ describe('règles des projets', () => {
   });
 });
 
+describe('règles des exemples de domaine', () => {
+  const check = (example: Domain['seen'][number]) =>
+    domainErrors([{...domain, seen: [example]}], [valid], [job]);
+
+  it('accepte un projet ou une entreprise connus, même en brouillon', () => {
+    expect(check({project: 'issuesync'})).toEqual([]);
+    expect(check({company: 'Alpha', text: text('Reports')})).toEqual([]);
+    const drafts = [{...valid, status: 'draft' as const}];
+    expect(domainErrors([{...domain, seen: [{project: 'issuesync'}]}], drafts, [])).toEqual([]);
+  });
+
+  it('refuse un exemple sans projet ni entreprise', () => {
+    expect(check({text: text('Reports, Alpha')})).toEqual([
+      'software : exemple sans « project » ni « company »',
+    ]);
+  });
+
+  it('refuse un projet ou une entreprise inconnus, à la lettre près', () => {
+    expect(check({project: 'IssueSync'})).toEqual(['software : projet « IssueSync » inconnu']);
+    expect(check({company: 'alpha'})).toEqual(['software : entreprise « alpha » inconnue']);
+    expect(check({project: 'issuesync', company: ''})).toEqual([
+      'software : entreprise «  » inconnue',
+    ]);
+  });
+
+  it('arrêtent le chargement du contenu, donc la construction', async () => {
+    const domains = [{...domain, seen: [{company: 'Alfa'}]}];
+    await expect(load('sans', {jobs: [job], domains})).rejects.toThrow(
+      'software : entreprise « Alfa » inconnue',
+    );
+  });
+});
+
 describe('contenu du site', () => {
   it('respecte les règles des projets', () => {
     expect(contentErrors(PROJECTS)).toEqual([]);
@@ -162,18 +195,8 @@ describe('contenu du site', () => {
     ]);
   });
 
-  it('ne cite dans les domaines que des projets qui existent', () => {
-    const slugs = PROJECTS.map(({slug}) => slug);
-    const cited = DOMAINS.flatMap(({seen}) => seen.flatMap(({project}) => project ?? []));
-    expect(cited.filter((slug) => !slugs.includes(slug))).toEqual([]);
-  });
-
-  it('nomme un projet ou une entreprise connus dans chaque exemple en toutes lettres', () => {
-    const known = [...PROJECTS.map(({name}) => name), ...JOBS.map(({company}) => company)];
-    const phrases = DOMAINS.flatMap(({seen}) =>
-      seen.flatMap(({text}) => Object.values(text ?? {})),
-    );
-    expect(phrases.filter((phrase) => !known.some((name) => phrase.includes(name)))).toEqual([]);
+  it('relie chaque exemple de domaine à un projet ou une entreprise connus', () => {
+    expect(domainErrors(DOMAINS, PROJECTS, JOBS)).toEqual([]);
   });
 
   it('peut passer du serveur à un composant client', () => {
@@ -257,9 +280,10 @@ describe('lecture des domaines', () => {
         seen: [
           {project: 'ouvert'},
           {project: 'secret'},
-          {text: text('Reports, Alpha', 'Rapports, Alpha')},
-          {text: text('Reports, Beta', 'Rapports, Beta')},
-          {text: text('A module of Secret', 'Un module de Secret')},
+          {company: 'Alpha', text: text('Reports')},
+          // Le nom n'est pas dans la phrase : seule la clé compte.
+          {company: 'Beta', text: text('Reports')},
+          {project: 'ouvert', company: 'Beta'},
         ],
       },
     ],
@@ -267,10 +291,7 @@ describe('lecture des domaines', () => {
 
   it('retire un exemple qui cite un projet ou un poste en brouillon', async () => {
     const [first] = (await load('sans', content)).getDomains();
-    expect(first?.seen).toEqual([
-      {project: 'ouvert'},
-      {text: text('Reports, Alpha', 'Rapports, Alpha')},
-    ]);
+    expect(first?.seen).toEqual([{project: 'ouvert'}, {company: 'Alpha', text: text('Reports')}]);
   });
 
   it('garde tous les exemples quand les brouillons sont demandés', async () => {

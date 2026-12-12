@@ -1,6 +1,5 @@
 // Importé par un composant client, ce module enverrait les brouillons au navigateur.
 import 'server-only';
-import {routing} from '@/i18n/routing';
 import {JOBS} from './career';
 import {DOMAINS} from './domains';
 import {PROJECTS} from './projects';
@@ -12,9 +11,9 @@ import {
   type Project,
   type Status,
 } from './types';
-import {contentErrors} from './validate';
+import {contentErrors, domainErrors} from './validate';
 
-const errors = contentErrors(PROJECTS);
+const errors = [...contentErrors(PROJECTS), ...domainErrors(DOMAINS, PROJECTS, JOBS)];
 if (errors.length > 0) throw new Error(`Contenu à corriger :\n${errors.join('\n')}`);
 
 /** Vrai en développement, sur un aperçu Vercel ou avec `SHOW_DRAFTS=1`. Jamais en production. */
@@ -60,15 +59,13 @@ export function getCareer(): Job[] {
   return JOBS.filter(isVisible).sort((a, b) => b.from.localeCompare(a.from));
 }
 
-/** Les cinq domaines, sans les exemples qui citent un projet ou une entreprise en brouillon. */
+/** Les cinq domaines, sans les exemples dont le projet ou le poste est en brouillon. */
 export function getDomains(): Domain[] {
-  const hidden = [
-    ...PROJECTS.filter((project) => !isVisible(project)).map(({name}) => name),
-    ...JOBS.filter((job) => !isVisible(job)).map(({company}) => company),
-  ];
-  const isShown = ({project, text}: Domain['seen'][number]) =>
-    (!project || getProject(project)) &&
-    !hidden.some((name) => routing.locales.some((locale) => text?.[locale].includes(name)));
+  const slugs = new Set(getProjects().map(({slug}) => slug));
+  const companies = new Set(getCareer().map(({company}) => company));
+  const isShown = ({project, company}: Domain['seen'][number]) =>
+    (project === undefined || slugs.has(project)) &&
+    (company === undefined || companies.has(company));
 
   return DOMAINS.map((domain) => ({...domain, seen: domain.seen.filter(isShown)}));
 }

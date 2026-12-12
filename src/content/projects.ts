@@ -52,6 +52,8 @@ export const PROJECTS: Project[] = [
       en: 'A command line tool and Node.js library that lists GitHub issues and copies them from one repository to another.',
       fr: 'Un outil en ligne de commande et une bibliothèque Node.js qui listent les issues GitHub et les copient d’un dépôt à un autre.',
     },
+    // À confirmer : est-ce bien ce problème qui t'a poussé à écrire l'outil ? Le texte
+    // est une proposition de Claude, tirée du README. Relis-le avant la mise en ligne.
     problem: {
       en: 'Moving issues between repositories by hand loses their labels and their discussion.',
       fr: 'Déplacer des issues à la main fait perdre leurs labels et leur discussion.',

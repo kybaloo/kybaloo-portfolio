@@ -1,12 +1,13 @@
 import type {Domain} from './types';
 
+// À confirmer pour les cinq domaines : `problem`, `action` et `tools`. Les textes
+// sont une proposition de Claude : disent-ils bien ce que tu fais, avec tes mots ?
+// Les outils viennent des CV et des projets : as-tu vraiment utilisé chacun d'eux ?
+// Ils sont publiés parce que tu as validé la page ; relis-les avant la mise en ligne.
+
 /** Des noms d'outils, identiques dans les deux langues. */
 const same = (tools: string[]): Domain['tools'] => ({en: tools, fr: tools});
 
-/**
- * Textes validés sur maquette. Un exemple (`seen`) nomme toujours son projet ou
- * son entreprise : c'est à ce nom que `getDomains` reconnaît un brouillon.
- */
 export const DOMAINS: Domain[] = [
   {
     id: 'strategy',
@@ -27,6 +28,7 @@ export const DOMAINS: Domain[] = [
     // À confirmer : as-tu d'autres missions de ce type ?
     seen: [
       {
+        company: 'Ecobank Transnational',
         text: {
           en: 'Support for credit portfolio decisions, Ecobank Transnational',
           fr: 'Appui aux décisions sur les portefeuilles de crédit, Ecobank Transnational',
@@ -105,6 +107,7 @@ export const DOMAINS: Domain[] = [
     tools: same(['SQL Server', 'VBA', 'Excel', '.NET']),
     seen: [
       {
+        company: 'Ecobank Transnational',
         text: {
           en: 'Loan portfolio risk indicators, Ecobank Transnational',
           fr: 'Indicateurs de risque des portefeuilles de prêts, Ecobank Transnational',

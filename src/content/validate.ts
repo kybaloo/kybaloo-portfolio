@@ -1,5 +1,5 @@
 import {routing} from '@/i18n/routing';
-import type {Localized, Project} from './types';
+import type {Domain, Job, Localized, Project} from './types';
 
 const FEATURED_NEEDS = ['problem', 'solution', 'role'] as const;
 
@@ -44,4 +44,26 @@ export function contentErrors(projects: Project[]): string[] {
 
     return errors.map((error) => `${slug} : ${error}`);
   });
+}
+
+/** Les exemples de domaine qui ne désignent rien de connu : un brouillon y passerait inaperçu. */
+export function domainErrors(domains: Domain[], projects: Project[], jobs: Job[]): string[] {
+  const slugs = new Set(projects.map(({slug}) => slug));
+  const companies = new Set(jobs.map(({company}) => company));
+
+  return domains.flatMap(({id, seen}) =>
+    seen.flatMap(({project, company}) => {
+      const errors: string[] = [];
+      if (project === undefined && company === undefined) {
+        errors.push('exemple sans « project » ni « company »');
+      }
+      if (project !== undefined && !slugs.has(project)) {
+        errors.push(`projet « ${project} » inconnu`);
+      }
+      if (company !== undefined && !companies.has(company)) {
+        errors.push(`entreprise « ${company} » inconnue`);
+      }
+      return errors.map((error) => `${id} : ${error}`);
+    }),
+  );
 }
