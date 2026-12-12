@@ -1,9 +1,8 @@
 import {defineConfig, devices} from '@playwright/test';
 
-// Secret factice, lu par les tests (dans les workers) et par le serveur lancé
-// plus bas : sans lui, les tests du mode brouillon échouent en 500.
-process.env.SANITY_PREVIEW_SECRET ??= 'secret-factice-pour-les-tests';
-
+// `npm run test:e2e` (scripts/e2e.mjs) construit le site, lance le serveur et
+// donne son adresse. Seul, `npx playwright test` vise un serveur déjà lancé ou,
+// avec PLAYWRIGHT_BASE_URL, un aperçu Vercel.
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -28,17 +27,4 @@ export default defineConfig({
       use: {...devices['Desktop Chrome'], channel: process.env.CI ? undefined : 'chrome'},
     },
   ],
-  // Pas de serveur à démarrer si l'on teste une URL d'aperçu Vercel.
-  webServer: process.env.PLAYWRIGHT_BASE_URL
-    ? undefined
-    : {
-        command: process.env.CI ? 'npm start' : 'npm run build && npm start',
-        url: 'http://localhost:3000',
-        reuseExistingServer: !process.env.CI,
-        timeout: 120_000,
-        env: {
-          SHOW_DRAFTS: '1',
-          SANITY_PREVIEW_SECRET: process.env.SANITY_PREVIEW_SECRET,
-        },
-      },
 });

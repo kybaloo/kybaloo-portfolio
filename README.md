@@ -60,7 +60,7 @@ Vercel's `VERCEL_PROJECT_PRODUCTION_URL` in production, then to
 | `npm run format:check`     | Check formatting without writing (used in CI)         |
 | `npm test`                 | Unit tests (Vitest)                                   |
 | `npm run test:watch`       | Unit tests, watch mode                                |
-| `npm run test:e2e`         | End-to-end tests (Playwright)                         |
+| `npm run test:e2e`         | End-to-end tests, with drafts then as published       |
 | `npm run validate:archive` | Verify the archived content in `docs/content-archive` |
 
 ## Project layout
@@ -76,6 +76,7 @@ src/
   components/
     layout/              Header, footer, skip link, language switch
     ui/                  shadcn components (Base UI), restyled
+  content/               Projects, career and domains, checked before every build
   i18n/                  next-intl routing, navigation, request config
   lib/                   Site metadata, legacy redirects
   fonts/                 Newsreader display cut and its license

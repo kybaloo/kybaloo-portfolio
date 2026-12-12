@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "vitest run tests/unit/content.test.ts tests/unit/routing.test.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -16,7 +17,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/e2e.mjs",
     "validate:archive": "node scripts/validate-archive.mjs",
     "import:archive": "node --env-file=.env.local scripts/import-archive.mjs",
     "import:archive:dry": "node scripts/import-archive.mjs --dry-run",
