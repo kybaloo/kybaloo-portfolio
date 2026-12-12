@@ -16,7 +16,7 @@ function Links({current, search}: {current: string; search: string}) {
       {routing.locales.map((locale, index) => (
         <span key={locale} className="flex items-center gap-1">
           {index > 0 && (
-            <span aria-hidden className="text-muted">
+            <span aria-hidden className="text-muted-foreground">
               /
             </span>
           )}
@@ -27,8 +27,8 @@ function Links({current, search}: {current: string; search: string}) {
             aria-current={locale === current ? 'true' : undefined}
             className={
               locale === current
-                ? 'font-mono text-xs tracking-widest text-accent uppercase'
-                : 'font-mono text-xs tracking-widest text-muted uppercase hover:text-ink'
+                ? 'font-mono text-xs tracking-widest text-primary uppercase'
+                : 'font-mono text-xs tracking-widest text-muted-foreground uppercase hover:text-foreground'
             }
           >
             {locale}

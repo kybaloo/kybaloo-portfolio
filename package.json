@@ -26,10 +26,13 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@sanity/document-internationalization": "^6.2.35",
     "@sanity/image-url": "^2.1.1",
     "@sanity/language-filter": "^5.0.18",
     "@sanity/vision": "^6.12.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
     "next": "16.3.4",
     "next-intl": "^4.14.2",
     "next-sanity": "^13.3.4",
@@ -55,6 +58,7 @@
     "lint-staged": "^15.5.0",
     "prettier": "^3.4.2",
     "prettier-plugin-tailwindcss": "^0.6.11",
+    "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^5",
     "vitest": "^3.0.0"

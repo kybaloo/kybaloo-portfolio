@@ -74,9 +74,11 @@ src/
     sitemap.ts          sitemap.xml
   components/
     layout/              Header, footer, skip link, language switch
+    ui/                  shadcn components (Base UI), restyled
   i18n/                  next-intl routing, navigation, request config
   lib/                   Site metadata, legacy redirects
-  styles/globals.css     Tailwind v4 tokens (light/dark color roles)
+  fonts/                 Newsreader display cut and its license
+  styles/globals.css     Tailwind v4 tokens: the single, dark palette
 messages/
   fr.json, en.json        Translated strings — kept in sync, same keys in both files
 docs/

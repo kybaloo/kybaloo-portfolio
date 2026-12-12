@@ -1,4 +1,4 @@
-import type {Metadata} from 'next';
+import type {Metadata, Viewport} from 'next';
 import {NextIntlClientProvider, hasLocale} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {VisualEditing} from 'next-sanity/visual-editing';
@@ -7,6 +7,7 @@ import {notFound} from 'next/navigation';
 import {SiteFooter} from '@/components/layout/site-footer';
 import {SiteHeader} from '@/components/layout/site-header';
 import {SkipLink} from '@/components/layout/skip-link';
+import {PALETTE} from '@/fil/palette';
 import {getPathname} from '@/i18n/navigation';
 import {routing} from '@/i18n/routing';
 import {fontVariables} from '@/lib/fonts';
@@ -14,6 +15,8 @@ import {getPersonJsonLd, getWebSiteJsonLd} from '@/lib/json-ld';
 import {SITE, siteUrl} from '@/lib/site';
 import {SanityLive} from '@/sanity/lib/live';
 import '@/styles/globals.css';
+
+export const viewport: Viewport = {themeColor: PALETTE.background, colorScheme: 'dark'};
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({locale}));
@@ -77,7 +80,7 @@ export default async function LocaleLayout({
   const {isEnabled: isDraft} = await draftMode();
 
   return (
-    <html lang={locale} className={fontVariables} suppressHydrationWarning>
+    <html lang={locale} className={fontVariables}>
       <head>
         <script
           type="application/ld+json"
@@ -88,7 +91,7 @@ export default async function LocaleLayout({
           dangerouslySetInnerHTML={{__html: JSON.stringify(getWebSiteJsonLd())}}
         />
       </head>
-      <body className="bg-grid-dots flex min-h-screen flex-col bg-paper text-ink">
+      <body className="flex min-h-svh flex-col">
         <NextIntlClientProvider>
           <SkipLink />
           <SiteHeader />

@@ -2,7 +2,7 @@
 export function PendingPage({title}: {title: string}) {
   return (
     <div className="mx-auto max-w-5xl px-6 py-24">
-      <h1 className="font-serif text-3xl">{title}</h1>
+      <h1 className="text-3xl">{title}</h1>
     </div>
   );
 }

@@ -1,101 +1,210 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source('..'); /* src/ seulement : les maquettes et les plans de docs/ n'en sont pas */
 
-/* Mode sombre piloté par la classe `.dark`, pas par la
-   préférence système : l'utilisateur doit pouvoir choisir. */
-@custom-variant dark (&:where(.dark, .dark *));
-
-@theme {
-  /* ---- Familles ---- */
-  --font-serif: var(--font-newsreader), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-
-  /* ---- Échelle typographique, ratio 1.25 ancré sur 16px ---- */
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.563rem;
-  --text-2xl: 1.953rem;
-  --text-3xl: 2.441rem;
-  --text-4xl: 3.052rem;
-  --text-5xl: 3.815rem;
-
-  /* ---- Espacement : uniquement des multiples de 4px ---- */
-  --spacing: 0.25rem;
-
-  /* ---- Rayons discrets : une direction éditoriale n'a pas de gros arrondis ---- */
-  --radius-sm: 3px;
-  --radius-md: 5px;
-  --radius-lg: 8px;
-
-  /* ---- Rôles de couleur, mode clair ----
-     Aucun composant n'écrit d'hexadécimal : tout passe par ces rôles. */
-  --color-paper: #f6f7f4;
-  --color-ink: #111512;
-  --color-muted: #828a84;
-  --color-line: #e3e6e1;
-  --color-accent: #1f5140;
-  --color-highlight: #d9a441;
-  --color-highlight-ink: #111512;
+/* Au doigt, un survol resterait collé après l'appui : il est réservé à la souris. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
 }
 
-/* ---- Mêmes rôles, valeurs sombres ---- */
-.dark {
-  --color-paper: #0f1211;
-  --color-ink: #e7eae6;
-  --color-muted: #767e79;
-  --color-line: #1f2422;
-  --color-accent: #6cc3a2;
-  --color-highlight: #d9a441;
-  --color-highlight-ink: #0f1211;
+/* ---------- Palette Forest Digital ----------
+   Seule source des couleurs du site, qui n'existe qu'en sombre. Les noms sont
+   ceux de shadcn ; aucun composant n'écrit de valeur. */
+:root {
+  --background: #101512;
+  --foreground: #e9e8e0;
+  --ivory-light: #ffffff; /* survol d'un aplat ivoire, et d'un lien sur la forêt */
+
+  /* Trois surfaces, jamais d'ombre */
+  --card: #171f1a;
+  --card-foreground: var(--foreground);
+  --popover: #202b24;
+  --popover-foreground: var(--foreground);
+  --muted: var(--popover);
+  --muted-foreground: #a2ada5; /* interdit sur la forêt : contraste 3,9 */
+  --accent: var(--popover);
+  --accent-foreground: var(--foreground);
+
+  --primary: #6cc3a2; /* menthe ; interdite en texte courant sur la forêt */
+  --primary-foreground: var(--background);
+  --mint-light: #9fe3c8;
+
+  --secondary: #1f5140; /* forêt */
+  --secondary-foreground: var(--foreground);
+  --on-forest: rgb(233 232 224 / 0.86); /* texte secondaire sur la forêt */
+  --line-forest: rgb(233 232 224 / 0.24); /* filet sur la forêt */
+
+  --border: #29352d; /* décoratif : contraste trop faible pour un contour utile */
+  --input: #6b7b71;
+  --ring: #d6ff58;
+  --destructive: #ff9c82;
+  --overlay: rgb(8 12 10 / 0.62); /* voile derrière un panneau */
+
+  --radius: 4px;
+}
+
+@theme inline {
+  /* Pas de palette Tailwind : `bg-red-500` ne produit rien. */
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ivory-light: var(--ivory-light);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-mint-light: var(--mint-light);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-on-forest: var(--on-forest);
+  --color-line-forest: var(--line-forest);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-overlay: var(--overlay);
+
+  --radius-*: initial;
+  --radius-md: var(--radius);
+}
+
+/* `static` : ces variables servent aussi aux fichiers `.module.css`, que
+   Tailwind compile à part et ne compterait pas comme des usages. */
+@theme static {
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-plex), ui-monospace, monospace;
+
+  /* Échelle de la conception sous les noms de Tailwind : `cn` prendrait un nom
+     inventé (`text-intro`) pour une couleur et le retirerait. */
+  --text-*: initial;
+  --text-xs: 0.8125rem; /* 13 px, le minimum */
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem; /* 15 px, petits libellés */
+  --text-sm--line-height: 1.45;
+  --text-base: 1.0625rem; /* 17 px, texte */
+  --text-base--line-height: 1.6;
+  --text-lg: clamp(1.125rem, 1.5vw, 1.4375rem); /* introduction, 18 à 23 px */
+  --text-lg--line-height: 1.5;
+  --text-xl: clamp(1.5rem, 2.4vw, 2.25rem); /* titre 3, 24 à 36 px */
+  --text-xl--line-height: 1.1;
+  --text-xl--letter-spacing: -0.025em;
+  --text-xl--font-weight: 700;
+  --text-2xl: clamp(2rem, 4.4vw, 4rem); /* titre 2, 32 à 64 px */
+  --text-2xl--line-height: 1;
+  --text-2xl--letter-spacing: -0.035em;
+  --text-2xl--font-weight: 700;
+  --text-3xl: clamp(2.75rem, 6.1vw, 5.5rem); /* titre de page, 44 à 88 px */
+  --text-3xl--line-height: 0.95;
+  --text-3xl--letter-spacing: -0.04em;
+  --text-3xl--font-weight: 800;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --breakpoint-*: initial;
+  --breakpoint-md: 820px;
+  --breakpoint-lg: 1200px;
+
+  /* De 4 à 48 px, l'échelle de Tailwind suffit (`gap-2`, `p-6`). Au-delà : */
+  --spacing-gutter: clamp(20px, 4vw, 72px);
+  --spacing-block: 72px;
+  --spacing-section: 112px;
+  --spacing-section-lg: 168px;
+  --container-page: 1440px;
+
+  --shadow-*: initial;
+}
+
+@theme {
+  --animate-pull: pull 1.1s var(--ease-out) infinite alternate;
+
+  @keyframes pull {
+    from {
+      transform: scaleX(0.2);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* Surface forêt. Les liens `Button` reconnaissent cette classe et y tendent un
+   fil ivoire, la menthe s'y détachant mal. */
+@utility on-forest {
+  background-color: var(--secondary);
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    color-scheme: light;
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
   }
 
-  html.dark {
+  html {
     color-scheme: dark;
+    background-color: var(--background);
+    scroll-padding-top: 96px;
   }
 
   body {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
-    font-family: var(--font-sans);
+    position: relative; /* le voile d'un dialogue en a besoin sur iOS 26 */
+    overflow-x: clip;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-synthesis-weight: none; /* Newsreader n'existe qu'en 300 : pas de faux gras */
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Focus visible sur tout élément interactif — exigence d'accessibilité. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 66ch;
+    text-wrap: pretty;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
   }
+}
 
-  /* Grille de points pour la texture d'espace de travail (Workspace Canvas) */
-  .bg-grid-dots {
-    background-image: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23000000' fill-opacity='0.06'/%3E%3C/svg%3E");
-    background-size: 24px 24px;
+@media (max-width: 819px) {
+  :root {
+    --spacing-block: 48px;
+    --spacing-section: 72px;
+    --spacing-section-lg: 112px;
   }
+}
 
-  .dark .bg-grid-dots,
-  .dark.bg-grid-dots {
-    background-image: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23ffffff' fill-opacity='0.07'/%3E%3C/svg%3E");
-    background-size: 24px 24px;
-  }
-
-  /* Aucune animation n'est déclarée dans ce projet, mais une transition de
-     thème reste possible : la couper pour qui la refuse. */
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+/* Mouvement réduit : les déplacements disparaissent, les fondus et les couleurs restent. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-property: opacity, color, background-color !important;
+    animation: none !important;
   }
 }

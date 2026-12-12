@@ -1,7 +1,12 @@
+import type {Viewport} from 'next';
+import {buttonVariants} from '@/components/ui/button';
+import {PALETTE} from '@/fil/palette';
 import {Link} from '@/i18n/navigation';
 import {routing} from '@/i18n/routing';
 import {fontVariables} from '@/lib/fonts';
 import '@/styles/globals.css';
+
+export const viewport: Viewport = {themeColor: PALETTE.background, colorScheme: 'dark'};
 
 // Racine dédiée (convention `global-not-found`, activée par
 // `experimental.globalNotFound` dans next.config.ts) pour les 404 qui
@@ -17,14 +22,9 @@ import '@/styles/globals.css';
 export default function GlobalNotFound() {
   return (
     <html lang={routing.defaultLocale} className={fontVariables}>
-      <body className="flex min-h-screen flex-col items-center justify-center gap-3 bg-paper px-6 text-center text-ink">
-        <p className="font-mono text-xs tracking-widest text-muted uppercase">404</p>
-        <h1 className="font-serif text-3xl">Page not found</h1>
-        <Link
-          href="/"
-          locale={routing.defaultLocale}
-          className="mt-3 inline-block text-accent underline underline-offset-4"
-        >
+      <body className="flex min-h-svh flex-col items-center justify-center gap-6 px-6 text-center">
+        <h1 className="text-3xl">Page not found</h1>
+        <Link href="/" locale={routing.defaultLocale} className={buttonVariants({variant: 'link'})}>
           Home
         </Link>
       </body>
