@@ -7,11 +7,11 @@ import {notFound} from 'next/navigation';
 import {SiteFooter} from '@/components/layout/site-footer';
 import {SiteHeader} from '@/components/layout/site-header';
 import {SkipLink} from '@/components/layout/skip-link';
-import {ThemeProvider} from '@/components/theme-provider';
 import {getPathname} from '@/i18n/navigation';
 import {routing} from '@/i18n/routing';
 import {fontVariables} from '@/lib/fonts';
-import {siteUrl} from '@/lib/site';
+import {getPersonJsonLd, getWebSiteJsonLd} from '@/lib/json-ld';
+import {SITE, siteUrl} from '@/lib/site';
 import {SanityLive} from '@/sanity/lib/live';
 import '@/styles/globals.css';
 
@@ -36,8 +36,8 @@ export async function generateMetadata({
       template: '%s — Florentin Tchangai',
     },
     description: t('description'),
-    authors: [{name: 'Florentin Tchangai', url: siteUrl}],
-    creator: 'Florentin Tchangai',
+    authors: [{name: SITE.name, url: siteUrl}],
+    creator: SITE.name,
     alternates: {
       canonical: getPathname({href: '/', locale}),
       languages: Object.fromEntries(
@@ -48,23 +48,14 @@ export async function generateMetadata({
       title: t('title'),
       description: t('description'),
       url: `${siteUrl}${getPathname({href: '/', locale})}`,
-      siteName: 'Florentin Tchangai',
+      siteName: SITE.name,
       locale: locale === 'fr' ? 'fr_FR' : 'en_US',
       type: 'website',
-      images: [
-        {
-          url: `${siteUrl}/about-me.png`,
-          width: 1200,
-          height: 630,
-          alt: 'Florentin Tchangai — Technology Architect',
-        },
-      ],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: 'summary',
       title: t('title'),
       description: t('description'),
-      images: [`${siteUrl}/about-me.png`],
     },
   };
 }
@@ -89,51 +80,22 @@ export default async function LocaleLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'Person',
-              name: 'Florentin Tchangai',
-              jobTitle: 'Technology Architect',
-              url: siteUrl,
-              image: `${siteUrl}/about-me.png`,
-              sameAs: [
-                'https://github.com/kybaloo',
-                'https://linkedin.com/in/kybaloo',
-                'https://www.npmjs.com/~kybaloo',
-              ],
-            }),
-          }}
+          dangerouslySetInnerHTML={{__html: JSON.stringify(getPersonJsonLd(locale))}}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'WebSite',
-              name: 'Florentin Tchangai — Portfolio',
-              url: siteUrl,
-              inLanguage: ['fr', 'en'],
-            }),
-          }}
+          dangerouslySetInnerHTML={{__html: JSON.stringify(getWebSiteJsonLd())}}
         />
       </head>
       <body className="bg-grid-dots flex min-h-screen flex-col bg-paper text-ink">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <NextIntlClientProvider>
-            <SkipLink />
-            <SiteHeader />
-            <main id="main" className="flex-1">
-              {children}
-            </main>
-            <SiteFooter />
-          </NextIntlClientProvider>
-        </ThemeProvider>
+        <NextIntlClientProvider>
+          <SkipLink />
+          <SiteHeader />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+        </NextIntlClientProvider>
         {isDraft && (
           <>
             {/*

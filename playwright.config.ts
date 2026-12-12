@@ -1,5 +1,9 @@
 import {defineConfig, devices} from '@playwright/test';
 
+// Secret factice, lu par les tests (dans les workers) et par le serveur lancé
+// plus bas : sans lui, les tests du mode brouillon échouent en 500.
+process.env.SANITY_PREVIEW_SECRET ??= 'secret-factice-pour-les-tests';
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -18,7 +22,12 @@ export default defineConfig({
     // déterministe sans toucher au routage i18n lui-même.
     locale: 'fr-FR',
   },
-  projects: [{name: 'chromium', use: {...devices['Desktop Chrome']}}],
+  projects: [
+    {
+      name: 'chromium',
+      use: {...devices['Desktop Chrome'], channel: process.env.CI ? undefined : 'chrome'},
+    },
+  ],
   // Pas de serveur à démarrer si l'on teste une URL d'aperçu Vercel.
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
@@ -27,5 +36,9 @@ export default defineConfig({
         url: 'http://localhost:3000',
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,
+        env: {
+          SHOW_DRAFTS: '1',
+          SANITY_PREVIEW_SECRET: process.env.SANITY_PREVIEW_SECRET,
+        },
       },
 });

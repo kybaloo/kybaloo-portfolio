@@ -1,13 +1,11 @@
 import {useLocale, useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import {LanguageSwitch} from './language-switch';
-import {ThemeToggle} from './theme-toggle';
 
 const LINKS = [
   {href: '/expertise', key: 'expertise'},
   {href: '/work', key: 'work'},
   {href: '/about', key: 'about'},
-  {href: '/writing', key: 'writing'},
   {href: '/contact', key: 'contact'},
 ] as const;
 
@@ -67,7 +65,6 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-2 border-l border-line pl-3">
             <LanguageSwitch current={locale} />
-            <ThemeToggle />
           </div>
         </div>
       </div>

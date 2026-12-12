@@ -1,10 +1,13 @@
 export const SITE = {
   name: 'Florentin Tchangai',
-  role: 'Technology Architect',
+  role: {
+    en: 'Software engineer and solution architect',
+    fr: 'Ingénieur logiciel et architecte de solutions',
+  },
   location: 'Lomé, Togo',
   github: 'https://github.com/kybaloo',
   linkedin: 'https://linkedin.com/in/kybaloo',
-  twitter: 'https://x.com/kybaloo',
+  npm: 'https://www.npmjs.com/~kybaloo',
   email: 'tchangaiflorentin6@gmail.com',
 } as const;
 

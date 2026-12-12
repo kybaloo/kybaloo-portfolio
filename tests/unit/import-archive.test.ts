@@ -127,8 +127,8 @@ describe('singletons profile et settings', () => {
 
   it('donne aux réglages un titre et une description qui portent le positionnement', () => {
     const settings = documentById('settings');
-    expect(i18nValue(settings.title, 'fr')).toMatch(/Architecte technologique/);
-    expect(i18nValue(settings.title, 'en')).toMatch(/Technology Architect/);
+    expect(i18nValue(settings.title, 'fr')).toMatch(/architecte de solutions/);
+    expect(i18nValue(settings.title, 'en')).toMatch(/solution architect/);
     expect(i18nValue(settings.description, 'fr')).toBeTruthy();
     expect(i18nValue(settings.description, 'en')).toBeTruthy();
   });

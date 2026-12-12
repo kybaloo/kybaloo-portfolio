@@ -48,12 +48,6 @@ test('le sélecteur de langue mène à la version anglaise', async ({page}) => {
   await expect(page).toHaveURL(/\/en$/);
 });
 
-test('la bascule de thème ajoute la classe dark', async ({page}) => {
-  await page.goto('/fr');
-  await page.getByRole('button', {name: 'Changer de thème'}).click();
-  await expect(page.locator('html')).toHaveClass(/dark/);
-});
-
 test('le lien d’évitement mène au contenu principal', async ({page}) => {
   await page.goto('/fr');
   await page.keyboard.press('Tab');

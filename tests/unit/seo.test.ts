@@ -1,12 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import robots from '@/app/robots';
-import {
-  getPersonJsonLd,
-  getWebSiteJsonLd,
-  getProjectJsonLd,
-  getBreadcrumbJsonLd,
-} from '@/lib/json-ld';
-import {PROJECTS} from '@/lib/projects-data';
+import {getPersonJsonLd, getWebSiteJsonLd, getBreadcrumbJsonLd} from '@/lib/json-ld';
 
 describe('robots.ts', () => {
   it('génère un fichier robots.txt interdisant /studio et /api/', () => {
@@ -21,10 +15,15 @@ describe('JSON-LD structured data', () => {
     const person = getPersonJsonLd();
     expect(person['@type']).toBe('Person');
     expect(person.name).toBe('Florentin Tchangai');
-    expect(person.jobTitle).toBe('Technology Architect');
+    expect(person.jobTitle).toBe('Software engineer and solution architect');
+    expect(getPersonJsonLd('fr').jobTitle).toBe('Ingénieur logiciel et architecte de solutions');
     expect(person.sameAs).toContain('https://github.com/kybaloo');
-    expect(person.worksFor.name).toContain('Ecobank');
-    expect(person.alumniOf[0]?.name).toContain('ESGIS');
+  });
+
+  it('ne contient que nom, titre, ville et liens', () => {
+    expect(Object.keys(getPersonJsonLd()).sort()).toEqual(
+      ['@context', '@type', 'address', 'jobTitle', 'name', 'sameAs', 'url'].sort(),
+    );
   });
 
   it('génère le schéma WebSite', () => {
@@ -32,14 +31,6 @@ describe('JSON-LD structured data', () => {
     expect(site['@type']).toBe('WebSite');
     expect(site.inLanguage).toEqual(['fr', 'en']);
     expect(site.author.name).toBe('Florentin Tchangai');
-  });
-
-  it('génère le schéma SoftwareSourceCode pour un projet', () => {
-    const project = PROJECTS[0]!;
-    const jsonLd = getProjectJsonLd(project, 'fr');
-    expect(jsonLd['@type']).toBe('SoftwareSourceCode');
-    expect(jsonLd.name).toBe(project.title);
-    expect(jsonLd.programmingLanguage).toEqual(project.stack);
   });
 
   it('génère le schéma BreadcrumbList', () => {
