@@ -158,3 +158,14 @@ test('une adresse inconnue sans langue mène à la page 404 traduite', async ({p
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.getByRole('heading', {name: 'Page introuvable'})).toBeVisible();
 });
+
+test('le fil est servi en SVG, avec les en-têtes de sécurité, et un nom inconnu répond 404', async ({
+  request,
+}) => {
+  const ok = await request.get('/fil/accueil-avant.svg');
+  expect(ok.status()).toBe(200);
+  expect(ok.headers()['content-type']).toBe('image/svg+xml');
+  expect(ok.headers()['x-content-type-options']).toBe('nosniff');
+  expect((await ok.text()).startsWith('<svg ')).toBe(true);
+  expect((await request.get('/fil/inconnu.svg')).status()).toBe(404);
+});

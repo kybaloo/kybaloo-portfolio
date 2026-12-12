@@ -103,6 +103,18 @@ describe('palette', () => {
   it('donne son fond à la barre du navigateur', () => {
     expect(PALETTE.background.toLowerCase()).toBe(token('background').toLowerCase());
   });
+
+  it.each([
+    ['forest', 'secondary'],
+    ['mint', 'primary'],
+    ['mintLight', 'mint-light'],
+  ] as const)('donne au ruban la couleur %s de globals.css', (key, name) => {
+    expect(PALETTE[key].toLowerCase()).toBe(token(name).toLowerCase());
+  });
+
+  it('le cœur du ruban reste une menthe lisible sur le fond', () => {
+    expect(contrast(PALETTE.ribbonCore, token('background'))).toBeGreaterThanOrEqual(3);
+  });
 });
 
 describe('interdits de la conception', () => {
