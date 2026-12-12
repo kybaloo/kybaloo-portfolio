@@ -10,15 +10,139 @@ export const ribbons = (page: Page) => stage(page).locator('img[src^="/fil/accue
 
 /**
  * Détourne le fichier de la scène, et lui seul. Son nom change à chaque construction :
- * il se reconnaît à la bibliothèque d'animation qu'il contient.
+ * il se reconnaît à ce qu'il contient, et qu'aucun autre ne contient.
  */
 export async function routeSceneFile(page: Page, answer: (route: Route) => unknown) {
   await page.route(/\/_next\/static\/.+\.js/, async (route) => {
     const response = await route.fetch();
     const body = await response.text();
-    if (body.includes('ScrollTrigger')) await answer(route);
+    if (body.includes('webglcontextlost')) await answer(route);
     else await route.fulfill({response, body});
   });
+}
+
+/** Retient le fichier de la scène. `asked` : la page l'attend. `deliver` : il est arrivé. */
+export async function holdSceneFile(page: Page) {
+  let [ask, release] = [(_url: string) => {}, () => {}];
+  const asked = new Promise<string>((resolve) => (ask = resolve));
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await routeSceneFile(page, async (route) => {
+    ask(route.request().url());
+    await released;
+    await route.continue();
+  });
+  return {
+    asked,
+    async deliver() {
+      const url = await asked;
+      const arrived = page.waitForEvent('requestfinished', (request) => request.url() === url);
+      release();
+      await arrived;
+    },
+  };
+}
+
+type Contexts = {contexts: Set<WebGL2RenderingContext>};
+
+/** Compte les contextes WebGL 2 de la page, même ceux de canvas déjà retirés. */
+export async function countContexts(page: Page) {
+  await page.addInitScript(() => {
+    const contexts = new Set<WebGL2RenderingContext>();
+    Object.assign(window, {contexts});
+    const original = HTMLCanvasElement.prototype.getContext as (
+      this: HTMLCanvasElement,
+      ...args: unknown[]
+    ) => RenderingContext | null;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      ...args: unknown[]
+    ) {
+      const context = original.apply(this, args);
+      if (context instanceof WebGL2RenderingContext) contexts.add(context);
+      return context;
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  return () =>
+    page.evaluate(() => {
+      const all = [...(window as unknown as Contexts).contexts];
+      return {created: all.length, alive: all.filter((gl) => !gl.isContextLost()).length};
+    });
+}
+
+/** Coupe ou rend les contextes WebGL 2, comme le navigateur le fait de lui-même. */
+export const switchContexts = (page: Page, action: 'loseContext' | 'restoreContext') =>
+  page.evaluate((name) => {
+    const {contexts, losers} = window as unknown as Contexts & {losers?: WEBGL_lose_context[]};
+    // Un contexte coupé ne donne plus ses extensions : elles sont prises avant.
+    const all = losers ?? [...contexts].map((gl) => gl.getExtension('WEBGL_lose_context')!);
+    Object.assign(window, {losers: all});
+    all.forEach((loser) => loser[name]());
+  }, action);
+
+/**
+ * Compte les écoutes encore posées sur la page entière : la fenêtre, le document et les
+ * requêtes de média. Elles survivent à tout ce qui quitte l'écran.
+ */
+export async function countListeners(page: Page) {
+  await page.addInitScript(() => {
+    const live = new Map<EventTarget, Set<string>>();
+    Object.assign(window, {live});
+    const global = (target: EventTarget) =>
+      target === window || target === document || target instanceof MediaQueryList;
+    const ids = new WeakMap<object, number>();
+    let last = 0;
+    const key = (type: string, listener: object, options: unknown) => {
+      if (!ids.has(listener)) ids.set(listener, ++last);
+      const capture =
+        typeof options === 'object' ? (options as AddEventListenerOptions)?.capture : options;
+      return `${type} ${ids.get(listener)} ${Boolean(capture)}`;
+    };
+    const {addEventListener, removeEventListener} = EventTarget.prototype;
+    EventTarget.prototype.addEventListener = function (type, listener, options) {
+      const target = this ?? window;
+      addEventListener.call(target, type, listener, options);
+      if (!listener || !global(target)) return;
+      // Next la pose ou non, selon la vitesse du chargement. Elle ne sert qu'une fois.
+      if (type === 'DOMContentLoaded') return;
+      const name = key(type, listener, options);
+      const names = live.get(target) ?? new Set();
+      live.set(target, names.add(name));
+      const {once, signal} = typeof options === 'object' ? options : {};
+      if (once) addEventListener.call(target, type, () => names.delete(name), options);
+      signal?.addEventListener('abort', () => names.delete(name));
+    };
+    EventTarget.prototype.removeEventListener = function (type, listener, options) {
+      const target = this ?? window;
+      removeEventListener.call(target, type, listener, options);
+      if (listener) live.get(target)?.delete(key(type, listener, options));
+    };
+    // L'ancienne écriture, encore employée par des bibliothèques.
+    MediaQueryList.prototype.addListener = function (listener) {
+      if (listener) this.addEventListener('change', listener);
+    };
+    MediaQueryList.prototype.removeListener = function (listener) {
+      if (listener) this.removeEventListener('change', listener);
+    };
+  });
+  // Par un sélecteur : Playwright pose alors ses propres écoutes avant, et non entre deux mesures.
+  return () =>
+    html(page).evaluate(() => {
+      const counts: Record<string, number> = {};
+      for (const [target, names] of (window as unknown as {live: Map<EventTarget, Set<string>>})
+        .live) {
+        const where =
+          target === window
+            ? 'window'
+            : target === document
+              ? 'document'
+              : (target as MediaQueryList).media;
+        for (const name of names) {
+          const type = `${where} ${name.split(' ')[0]}`;
+          counts[type] = (counts[type] ?? 0) + 1;
+        }
+      }
+      return Object.fromEntries(Object.entries(counts).sort());
+    });
 }
 
 /** L'accueil avec sa scène, ou sans elle quand son fichier est refusé. */

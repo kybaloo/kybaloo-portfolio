@@ -157,6 +157,7 @@ function createLayer(
   layer: 'back' | 'front',
   size: RibbonSize,
   shapes: ReturnType<typeof geometry>,
+  onFailure: (reason: unknown) => void,
 ): Ribbon {
   const canvas = document.createElement('canvas');
   canvas.dataset.layer = layer;
@@ -169,6 +170,8 @@ function createLayer(
   });
   if (!context) throw new Error('Ruban : WebGL 2 absent');
   const gl = context;
+  // Prise maintenant : un contexte perdu ne la donne plus.
+  const loser = gl.getExtension('WEBGL_lose_context');
   const side = layer === 'front' ? 1 : -1;
 
   const build = () => {
@@ -215,15 +218,23 @@ function createLayer(
   // Un téléphone reprend la carte graphique d'un onglet oublié, puis la rend.
   const onLost = (event: Event) => event.preventDefault();
   const onRestored = () => {
-    built = build();
-    resize();
+    try {
+      built = build();
+      resize();
+    } catch (error) {
+      // Reperdu entre-temps, il sera rendu une autre fois.
+      if (!gl.isContextLost()) onFailure(error);
+    }
   };
 
   const destroy = () => {
     canvas.removeEventListener('webglcontextlost', onLost);
     canvas.removeEventListener('webglcontextrestored', onRestored);
     // Sans cela, le navigateur garde la scène en mémoire et coupe le WebGL après une quinzaine.
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    const release = () => loser?.loseContext();
+    // Déjà perdu, il ne se libère pas : ce sera fait si le navigateur le rend.
+    if (gl.isContextLost()) canvas.addEventListener('webglcontextrestored', release, {once: true});
+    else release();
     canvas.remove();
   };
 
@@ -273,15 +284,20 @@ function createLayer(
 
 /**
  * Le ruban : deux canvas de même géométrie, de part et d'autre du titre. Lève une
- * erreur, sans rien laisser derrière lui, si l'appareil ne sait pas le dessiner.
+ * erreur, sans rien laisser derrière lui, si l'appareil ne sait pas le dessiner. Appelle
+ * `onFailure` s'il ne sait plus le refaire, après la perte puis le retour d'un contexte WebGL.
  */
-export function createRibbon(stage: HTMLElement, size: RibbonSize): Ribbon {
+export function createRibbon(
+  stage: HTMLElement,
+  size: RibbonSize,
+  onFailure: (reason: unknown) => void,
+): Ribbon {
   const shapes = geometry(size);
   const layers: Ribbon[] = [];
   const destroy = () => layers.forEach((layer) => layer.destroy());
   try {
     for (const name of ['back', 'front'] as const) {
-      layers.push(createLayer(stage, name, size, shapes));
+      layers.push(createLayer(stage, name, size, shapes, onFailure));
     }
   } catch (error) {
     destroy();

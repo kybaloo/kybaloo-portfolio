@@ -1,5 +1,4 @@
 import gsap from 'gsap';
-import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {createFrameGuard} from './guard';
 import {createRibbon, type RibbonPose, type RibbonSize} from './renderer';
 import {BEATS, createStory} from './timeline';
@@ -17,19 +16,6 @@ const NOWHERE = 9;
 
 /** Un appareil trop lent le reste : la scène suivante reprend à l'allure trouvée. */
 const guard = createFrameGuard();
-
-let registered = false;
-
-/** ScrollTrigger écoute toute la page, et tourne même sans scène : il s'arrête avec elle. */
-function listenToScroll() {
-  if (registered) ScrollTrigger.enable();
-  else gsap.registerPlugin(ScrollTrigger);
-  registered = true;
-  // La scène se remesure elle-même. Sans ce réglage, il remonte la page tout en haut puis
-  // la redescend, à chaque fin de chargement et à chaque changement de taille.
-  ScrollTrigger.config({autoRefreshEvents: 'none'});
-  return () => ScrollTrigger.disable();
-}
 
 /** Défait tout ce que `add` a retenu, en commençant par la fin. */
 function cleanup() {
@@ -72,9 +58,13 @@ function frame(elements: HTMLElement[], stage: HTMLElement) {
 /**
  * Fait vivre la scène d'accueil, et dessine sa première image avant de rendre la main.
  * Renvoie de quoi tout défaire. Si l'appareil ne sait pas la dessiner, lève une erreur
- * et laisse la page comme elle l'a trouvée.
+ * et laisse la page comme elle l'a trouvée. S'il ne le sait plus en cours de visite, défait
+ * tout, puis appelle `onFailure`.
  */
-export function mountHomeScene(track: HTMLElement): () => void {
+export function mountHomeScene(
+  track: HTMLElement,
+  onFailure: (reason: unknown) => void,
+): () => void {
   const undo = cleanup();
   const stage = track.querySelector<HTMLElement>('[data-scene="stage"]')!;
   const rows = [...stage.querySelectorAll('[data-row]')];
@@ -98,7 +88,10 @@ export function mountHomeScene(track: HTMLElement): () => void {
     calm: {pocket: 1, beyond: 0},
   };
 
-  const ribbon = createRibbon(stage, phone.matches ? SIZES.phone : SIZES.desktop);
+  const ribbon = createRibbon(stage, phone.matches ? SIZES.phone : SIZES.desktop, (reason) => {
+    undo.run();
+    onFailure(reason);
+  });
   undo.add(ribbon.destroy);
 
   /** La taille de la scène quand elle a été mesurée. Elle vaut 100svh : la barre d'adresse
@@ -120,7 +113,9 @@ export function mountHomeScene(track: HTMLElement): () => void {
     measure();
     ribbon.draw(pose, false);
     ribbon.verify();
-    undo.add(listenToScroll());
+    // L'horloge de GSAP tournerait encore deux secondes sans rien à animer. Elle repart
+    // d'elle-même à l'animation suivante.
+    undo.add(() => gsap.ticker.sleep());
     // Tout ce que GSAP crée dans `play`, styles compris, part avec ce contexte.
     const context = gsap.context(() => {});
     undo.add(() => context.revert());
@@ -141,40 +136,56 @@ export function mountHomeScene(track: HTMLElement): () => void {
   function play() {
     // ---------- Le récit, au fil du défilement ----------
     const story = createStory(stage, pose);
-    const trigger = ScrollTrigger.create({
-      animation: story,
-      trigger: track,
-      start: 'top top',
-      end: () => `+=${track.offsetHeight - stage.offsetHeight}`,
-      scrub: phone.matches ? 0.4 : 0.6,
+    const length = () => track.offsetHeight - stage.offsetHeight;
+    /** Où en est la page : de 0 à 1 dans le récit, au-delà quand il est passé. */
+    const where = () => -track.getBoundingClientRect().top / length();
+    const target = () => gsap.utils.clamp(0, 1, where());
+
+    // Le récit rejoint la page en douceur. Le défilement, lui, reste celui du navigateur.
+    const follow = gsap.quickTo(story, 'totalProgress', {
+      duration: phone.matches ? 0.4 : 0.6,
+      ease: 'expo',
     });
-    /** Finit le lissage : le récit est tout de suite là où en est la page. */
-    const catchUp = () => trigger.getTween().progress(1);
-    // GSAP remettrait sa première mesure à l'image suivante, et tout ce qui suit la lit.
-    trigger.refresh();
-    catchUp();
+    /** Sans lissage : le récit est tout de suite là où en est la page. */
+    const settle = () => {
+      follow.tween.pause();
+      story.totalProgress(target());
+    };
+    settle();
+
+    let place = where();
+    listen(window, 'scroll', () => {
+      // Quand l'écran tourne, le navigateur déplace la page avant que la scène ne se
+      // remesure : la place d'avant est retenue, celle-là non.
+      if (resized()) return;
+      place = where();
+      follow(target(), story.totalProgress());
+    });
 
     /** Amène la page à cette part du récit, de 0 à 1. */
     const go = (share: number) => {
-      scrollTo({top: trigger.start + share * (trigger.end - trigger.start), behavior: 'instant'});
-      ScrollTrigger.update();
-      catchUp();
+      const start = scrollY + track.getBoundingClientRect().top;
+      scrollTo({top: start + share * length(), behavior: 'instant'});
+      settle();
     };
 
     // Le clavier atteint un lien d'un temps caché : la scène y va, sans lissage, pour que
-    // le focus se voie. À la souris, le lien cliqué est déjà là.
+    // le focus se voie. Caché là où va le récit, et non là où il en est : en plein lissage,
+    // un lien encore visible est déjà en train de partir. À la souris, le lien cliqué est là.
     const reveal = (focused: Element | null) => {
       const name = focused?.closest<HTMLElement>('[data-scene]')?.dataset.scene;
       if (name !== 'pocket' && name !== 'domains') return;
+      if (!focused!.matches(':focus-visible')) return;
       const {from, to, at} = BEATS[name];
-      const hidden = story.time() < from || story.time() > to;
-      if (hidden && focused!.matches(':focus-visible')) go(at / story.duration());
+      const time = target() * story.duration();
+      if (time < from || time > to) go(at / story.duration());
+      else settle();
     };
     listen<FocusEvent>(stage, 'focusin', ({target}) => reveal(target as Element));
     reveal(document.activeElement);
 
     // Le ruban naît avec le titre. Qui revient plus bas dans le récit le trouve déjà là.
-    if (trigger.progress > 0.25) pose.birth = 1;
+    if (target() > 0.25) pose.birth = 1;
     else gsap.to(pose, {birth: 1, duration: 2, ease: 'power2.inOut'});
 
     // ---------- Le dessin ----------
@@ -210,20 +221,11 @@ export function mountHomeScene(track: HTMLElement): () => void {
     undo.add(() => watcher.disconnect());
 
     // ---------- L'écran change de taille ----------
-    // Quand l'écran tourne, le navigateur déplace la page avant que la scène ne se remesure :
-    // la place d'avant est retenue, celle-là non.
-    let place = 0;
-    const keepPlace = () => {
-      if (!resized()) place = (scrollY - trigger.start) / (trigger.end - trigger.start);
-    };
-    keepPlace();
-    listen(window, 'scroll', keepPlace);
-
     const resizer = new ResizeObserver(() => {
       if (!resized()) return;
       measure();
-      trigger.refresh();
       if (place > 0 && place <= 1) go(place);
+      else settle();
       drawn = '';
       render();
     });

@@ -1,7 +1,10 @@
 import {expect, test, type Page} from '@playwright/test';
 import {
   canvases,
+  countContexts,
+  countListeners,
   expectOpacity,
+  holdSceneFile,
   html,
   openHome,
   ribbons,
@@ -9,6 +12,7 @@ import {
   sceneReady,
   scrollStory,
   stage,
+  switchContexts,
   track,
   watchConsole,
 } from './scene';
@@ -25,47 +29,103 @@ async function showDomains(page: Page) {
   await expectOpacity(page, LAST_DOMAIN, 1);
 }
 
+/** Par le menu du téléphone : la page change sans que le document ne change. */
+async function leaveForAbout(page: Page) {
+  await page.getByRole('banner').getByRole('button', {name: 'Menu'}).click();
+  await page.getByRole('dialog').getByRole('link', {name: 'About'}).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.waitForLoadState('networkidle');
+}
+
+/** Compte les déplacements de page et les images demandés par du code pendant `work`. */
+async function countCalls(page: Page) {
+  type Calls = {calls: {scrolls: number; frames: number}};
+  await page.addInitScript(() => {
+    const calls = {scrolls: 0, frames: 0};
+    Object.assign(window, {calls});
+    for (const name of ['scrollTo', 'scrollBy', 'scroll'] as const) {
+      const original = window[name] as (...args: unknown[]) => void;
+      window[name] = (...args: unknown[]) => {
+        calls.scrolls++;
+        original.apply(window, args);
+      };
+    }
+    const original = window.requestAnimationFrame;
+    window.requestAnimationFrame = (callback) => {
+      calls.frames++;
+      return original.call(window, callback);
+    };
+  });
+  return async (work: () => Promise<unknown>) => {
+    const read = () => page.evaluate(() => ({...(window as unknown as Calls).calls}));
+    const before = await read();
+    await work();
+    const after = await read();
+    return {scrolls: after.scrolls - before.scrolls, frames: after.frames - before.frames};
+  };
+}
+
 test.describe('la scène tient pendant toute la visite', () => {
-  test('vingt allers-retours : deux contextes WebGL, pas un de plus', async ({page}) => {
+  test('vingt allers-retours : rien ne s’accumule', async ({page}) => {
     test.setTimeout(180_000); // 72 s sans carte graphique
     const messages = watchConsole(page);
-    await page.addInitScript(() => {
-      const contexts = new Set<WebGL2RenderingContext>();
-      Object.assign(window, {contexts});
-      const original = HTMLCanvasElement.prototype.getContext as (
-        this: HTMLCanvasElement,
-        ...args: unknown[]
-      ) => RenderingContext | null;
-      HTMLCanvasElement.prototype.getContext = function (
-        this: HTMLCanvasElement,
-        ...args: unknown[]
-      ) {
-        const context = original.apply(this, args);
-        if (context instanceof WebGL2RenderingContext) contexts.add(context);
-        return context;
-      } as typeof HTMLCanvasElement.prototype.getContext;
-    });
-    const contexts = () =>
-      page.evaluate(() => {
-        const all = [...(window as unknown as {contexts: Set<WebGL2RenderingContext>}).contexts];
-        return {created: all.length, alive: all.filter((gl) => !gl.isContextLost()).length};
-      });
+    const contexts = await countContexts(page);
+    const listeners = await countListeners(page);
     await page.setViewportSize({width: 1440, height: 900});
     await openHome(page, '/en');
 
     const bar = page.getByRole('banner').getByRole('navigation');
+    const left: Record<string, number>[] = [];
     for (let trip = 1; trip <= 20; trip++) {
       await bar.getByRole('link', {name: 'Work'}).click();
       await expect(page).toHaveURL(/\/en\/work$/);
       await expect(page.locator('canvas')).toHaveCount(0);
       expect((await contexts()).alive).toBe(0);
+      left[trip] = await listeners();
       await bar.getByRole('link', {name: 'Home'}).click();
       await expect(page).toHaveURL(/\/en$/);
       await sceneReady(page);
     }
+    // Le compteur voit bien quelque chose : la page, hors de la scène, écoute la fenêtre.
+    expect(Object.keys(left[2]!).length).toBeGreaterThan(3);
+    expect(left[20]).toEqual(left[2]);
     expect(await contexts()).toEqual({created: 42, alive: 2});
     await showDomains(page);
     expect(messages).toEqual([]);
+  });
+
+  test('après l’accueil, plus rien n’écoute ni ne tourne', async ({page}) => {
+    const listeners = await countListeners(page);
+    const calls = await countCalls(page);
+    await page.setViewportSize({width: 375, height: 812});
+
+    // Ce que la page écoute quand le visiteur y arrive sans être passé par l'accueil.
+    await page.goto('/en/work');
+    await leaveForAbout(page);
+    const before = await listeners();
+
+    await openHome(page, '/en');
+    await showDomains(page);
+    await leaveForAbout(page);
+    expect(await listeners()).toEqual(before);
+
+    // L'horloge de GSAP aussi s'est arrêtée, sans attendre de s'endormir d'elle-même.
+    expect(await calls(() => page.waitForTimeout(500))).toEqual({scrolls: 0, frames: 0});
+  });
+
+  test('après l’accueil, tourner l’écran ne déplace pas la page', async ({page}) => {
+    const calls = await countCalls(page);
+    await page.setViewportSize({width: 375, height: 812});
+    await openHome(page, '/en');
+    await showDomains(page);
+    await leaveForAbout(page);
+    await page.evaluate(() => scrollTo(0, 700));
+    const {scrolls} = await calls(async () => {
+      await page.setViewportSize({width: 812, height: 375});
+      await page.waitForTimeout(1500);
+    });
+    expect(scrolls).toBe(0);
   });
 
   test('changer de langue garde la scène', async ({page}) => {
@@ -112,69 +172,74 @@ test.describe('la scène tient pendant toute la visite', () => {
     });
   }
 
-  test('partir avant qu’elle n’arrive ne l’éteint pas', async ({page}) => {
-    let deliver = () => {};
-    const late = new Promise<void>((resolve) => (deliver = resolve));
-    const asked = new Promise<void>((resolve) => {
-      void routeSceneFile(page, async (route) => {
-        resolve();
-        await late;
-        await route.continue();
-      });
-    });
+  test('partir avant qu’elle n’arrive : rien ne démarre ailleurs, et rien n’est éteint', async ({
+    page,
+  }) => {
+    const contexts = await countContexts(page);
+    const file = await holdSceneFile(page);
     await page.goto('/en');
-    await asked;
+    await file.asked;
     await page.getByRole('banner').getByRole('link', {name: 'About'}).click();
     await expect(page).toHaveURL(/\/about$/);
     // Le délai de 4 s ne court plus : personne n'attend la scène ici.
     await page.waitForTimeout(4500);
-    deliver();
+    await file.deliver();
+    await page.waitForTimeout(500);
+    expect(await contexts()).toEqual({created: 0, alive: 0});
     await page.goBack();
     await sceneReady(page);
   });
 
   test('un contexte WebGL perdu puis rendu redessine le ruban', async ({page}) => {
     const messages = watchConsole(page);
+    const contexts = await countContexts(page);
     await openHome(page, '/en');
+    // Le plus petit des deux canvas : celui de derrière ne doit pas cacher l'autre.
     const drawn = () =>
       page.evaluate(
         () =>
           new Promise<number>((resolve) => {
             // Lu pendant l'image où la scène dessine : ensuite, le navigateur vide le dessin.
             const read = () => {
-              const source = document.querySelector('canvas')!;
-              const copy = new OffscreenCanvas(source.width, source.height).getContext('2d')!;
-              copy.drawImage(source, 0, 0);
-              const {data} = copy.getImageData(0, 0, source.width, source.height);
-              let lit = 0;
-              for (let i = 3; i < data.length; i += 4) if (data[i]! > 8) lit++;
-              resolve(lit);
+              const lit = [...document.querySelectorAll('canvas')].map((source) => {
+                const copy = new OffscreenCanvas(source.width, source.height).getContext('2d')!;
+                copy.drawImage(source, 0, 0);
+                const {data} = copy.getImageData(0, 0, source.width, source.height);
+                return data.filter((value, i) => i % 4 === 3 && value > 8).length;
+              });
+              resolve(Math.min(...lit));
             };
             requestAnimationFrame(() => requestAnimationFrame(read));
           }),
       );
     await expect.poll(drawn).toBeGreaterThan(1000);
-    await canvases(page).evaluateAll((elements) => {
-      const losers = elements.map((el) =>
-        (el as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context'),
-      );
-      Object.assign(window, {losers});
-      losers.forEach((loser) => loser!.loseContext());
-    });
-    const lost = () =>
-      canvases(page).evaluateAll((elements) =>
-        elements.map((el) => (el as HTMLCanvasElement).getContext('webgl2')!.isContextLost()),
-      );
-    await expect.poll(lost).toEqual([true, true]);
-    await page.evaluate(() =>
-      (window as unknown as {losers: WEBGL_lose_context[]}).losers.forEach((loser) =>
-        loser.restoreContext(),
-      ),
-    );
+    await switchContexts(page, 'loseContext');
+    await expect.poll(contexts).toEqual({created: 2, alive: 0});
+    await switchContexts(page, 'restoreContext');
     // Un contexte rendu est vide : ce qui se voit ensuite a été redessiné.
-    await expect.poll(lost).toEqual([false, false]);
+    await expect.poll(contexts).toEqual({created: 2, alive: 2});
     await expect.poll(drawn).toBeGreaterThan(1000);
     expect(messages.filter((text) => !/context lost/i.test(text))).toEqual([]);
+  });
+
+  test('un contexte rendu après le départ est libéré aussitôt', async ({page}) => {
+    const contexts = await countContexts(page);
+    await openHome(page, '/en');
+    await switchContexts(page, 'loseContext');
+    await expect.poll(contexts).toEqual({created: 2, alive: 0});
+    await page.getByRole('banner').getByRole('link', {name: 'About'}).click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(page.locator('canvas')).toHaveCount(0);
+    const restored = page.evaluate(() => {
+      const {contexts: all} = window as unknown as {contexts: Set<WebGL2RenderingContext>};
+      const events = [...all].map(
+        ({canvas}) => new Promise((done) => canvas.addEventListener('webglcontextrestored', done)),
+      );
+      return Promise.all(events).then(() => true);
+    });
+    await switchContexts(page, 'restoreContext');
+    expect(await restored).toBe(true);
+    await expect.poll(contexts).toEqual({created: 2, alive: 0});
   });
 });
 
@@ -220,19 +285,14 @@ test.describe('la scène n’arrive pas', () => {
   });
 
   test('un fichier qui arrive trop tard ne rallume rien', async ({page}) => {
-    let deliver = () => {};
-    const late = new Promise<void>((resolve) => (deliver = resolve));
-    await routeSceneFile(page, async (route) => {
-      await late;
-      await route.continue();
-    });
+    const contexts = await countContexts(page);
+    const file = await holdSceneFile(page);
     await page.goto('/en');
     await expect(html(page)).toHaveClass(/scene-off/, {timeout: 5000});
-    const arrived = page.waitForEvent('requestfinished');
-    deliver();
-    await arrived;
+    await file.deliver();
     await page.waitForTimeout(500);
     await expectStill(page);
+    expect(await contexts()).toEqual({created: 0, alive: 0});
   });
 
   test('le visiteur déjà plus bas reste devant ce qu’il lisait', async ({page}) => {
@@ -245,6 +305,24 @@ test.describe('la scène n’arrive pas', () => {
     expect(await track(page).evaluate((el) => el.clientHeight)).toBeLessThan(height);
     await page.waitForTimeout(200);
     expect(Math.abs((await topOf(page, '#work')) - before)).toBeLessThanOrEqual(2);
+  });
+
+  test('un ruban impossible à reconstruire rend la page immobile', async ({page}) => {
+    const messages = watchConsole(page);
+    const contexts = await countContexts(page);
+    await openHome(page, '/en');
+    await switchContexts(page, 'loseContext');
+    await expect.poll(contexts).toEqual({created: 2, alive: 0});
+    await page.evaluate(() => {
+      const original = WebGL2RenderingContext.prototype.getProgramParameter;
+      WebGL2RenderingContext.prototype.getProgramParameter = function (program, name) {
+        return name === this.LINK_STATUS ? false : original.call(this, program, name);
+      };
+    });
+    await switchContexts(page, 'restoreContext');
+    await expectStill(page);
+    expect((await contexts()).alive).toBe(0);
+    expect(messages.filter((text) => !/context lost/i.test(text))).toEqual([]);
   });
 
   test('sans WebGL2 : deux images, derrière et devant le titre', async ({page}) => {
@@ -534,6 +612,26 @@ test.describe('texte agrandi', () => {
     await expect(page.locator(LAST_DOMAIN)).toBeInViewport({ratio: 1});
   });
 
+  test('trop grand avec les lettres de secours, la scène vient avec les vraies', async ({page}) => {
+    await enlargeText(page, 200);
+    let release = () => {};
+    const fonts = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\.woff2/, async (route) => {
+      await fonts;
+      await route.continue();
+    });
+    await page.setViewportSize({width: 375, height: 667});
+    await page.goto('/en', {waitUntil: 'commit'});
+    await expect(html(page)).toHaveClass(/scene-off/, {timeout: 3000});
+    // Ce que de vraies lettres plus étroites feraient : tout tient, sans que la page ne
+    // change de taille.
+    await html(page).evaluate((el) => (el.style.fontSize = ''));
+    await page.waitForTimeout(300);
+    await expect(canvases(page)).toHaveCount(0);
+    release();
+    await sceneReady(page);
+  });
+
   test('la largeur change : la scène part, puis revient', async ({page}) => {
     await enlargeText(page, 150);
     await page.setViewportSize({width: 1440, height: 900});
@@ -598,20 +696,45 @@ test.describe('clavier et lecteur d’écran', () => {
     await expectOpacity(page, 'h1', 1);
   });
 
+  test('pendant le lissage aussi, le focus se voit, et reste', async ({page}) => {
+    await openHome(page, '/en');
+    await page.getByRole('link', {name: 'Let’s connect'}).focus();
+    await page.keyboard.press('Tab');
+    expect(await focused(page)).toMatchObject({text: NAMES[0], opacity: 1});
+
+    /** Défile, puis passe au lien avant que le récit n'ait bougé d'une image. */
+    const jump = (end: 'top' | 'domains', name: string) =>
+      page.evaluate(
+        ([to, text]) => {
+          const el = document.querySelector('[data-scene="track"]')!;
+          scrollTo(0, to === 'top' ? 0 : (el.clientHeight - innerHeight) * 0.92);
+          const links = [...document.querySelectorAll<HTMLElement>('[data-scene] a')];
+          links.find((link) => link.textContent!.includes(text))!.focus();
+        },
+        [end, name] as const,
+      );
+    const expectSeen = async (text: string) => {
+      expect(await focused(page)).toMatchObject({text, opacity: 1, inside: true});
+      await page.waitForTimeout(900);
+      expect(await focused(page)).toMatchObject({text, opacity: 1, inside: true});
+    };
+    await jump('top', NAMES[1]!); // Début, puis Tab
+    await expectSeen(NAMES[1]!);
+    await jump('domains', 'Let’s connect');
+    await expectSeen('Let’s connect');
+    await jump('domains', NAMES[4]!);
+    await expectSeen(NAMES[4]!);
+  });
+
   test('avant que la scène n’arrive, un domaine atteint se voit aussi', async ({page}) => {
-    let deliver = () => {};
-    const late = new Promise<void>((resolve) => (deliver = resolve));
-    await routeSceneFile(page, async (route) => {
-      await late;
-      await route.continue();
-    });
+    const file = await holdSceneFile(page);
     await page.goto('/en');
     await page.getByRole('link', {name: 'Let’s connect'}).focus();
     await page.keyboard.press('Tab');
     expect(await focused(page)).toEqual({text: NAMES[0], opacity: 1, inside: true});
     await expectOpacity(page, 'h1', 0);
     // La scène arrive : elle s'ouvre au temps où se trouve le focus.
-    deliver();
+    await file.deliver();
     await sceneReady(page);
     expect(await focused(page)).toEqual({text: NAMES[0], opacity: 1, inside: true});
     await expectOpacity(page, LAST_DOMAIN, 1);
@@ -697,8 +820,12 @@ test.describe('chargement', () => {
 });
 
 test.describe('les phrases se lisent sur le ruban', () => {
-  /** Contraste du texte avec le point le plus clair de ce qui passe derrière lui. */
-  async function worstContrast(page: Page, selector: string) {
+  /**
+   * `contrast` : celui du texte avec le point le plus clair de ce qui passe derrière lui.
+   * `ribbon` : ce que le ruban allume ailleurs, en pixels. Sans lui, un bon contraste ne
+   * prouverait rien.
+   */
+  async function measure(page: Page, selector: string) {
     const {boxes, color} = await page.locator(selector).evaluate((el) => {
       const text = document.createRange();
       text.selectNodeContents(el);
@@ -711,10 +838,26 @@ test.describe('les phrases se lisent sur le ruban', () => {
     const style = await page.addStyleTag({content: `${selector} { color: transparent; }`});
     const image = await page.screenshot();
     await style.evaluate((el) => (el as Element).remove());
+    const hidden = await page.addStyleTag({
+      content: `${selector} { color: transparent; } canvas { visibility: hidden; }`,
+    });
+    const bare = await page.screenshot();
+    await hidden.evaluate((el) => (el as Element).remove());
     return page.evaluate(
-      async ({data, boxes, color}) => {
-        const bitmap = await createImageBitmap(await (await fetch(data)).blob());
-        const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+      async ({data, without, boxes, color}) => {
+        const read = async (url: string) => {
+          const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+          const copy = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+          copy.drawImage(bitmap, 0, 0);
+          return copy;
+        };
+        const context = await read(data);
+        const {width: across, height: down} = context.canvas;
+        const [drawn, empty] = [context, await read(without)].map(
+          (copy) => copy.getImageData(0, 0, across, down).data,
+        ) as [Uint8ClampedArray, Uint8ClampedArray];
+        let ribbon = 0;
+        for (let i = 1; i < drawn.length; i += 4) if (drawn[i]! > empty[i]! + 12) ribbon++;
         const luminance = (pixels: Uint8ClampedArray, i: number) => {
           const [r, g, b] = [0, 1, 2].map((n) => {
             const value = pixels[i + n]! / 255;
@@ -722,10 +865,10 @@ test.describe('les phrases se lisent sur le ruban', () => {
           });
           return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
         };
-        context.fillStyle = color;
-        context.fillRect(0, 0, 1, 1);
-        const text = luminance(context.getImageData(0, 0, 1, 1).data, 0);
-        context.drawImage(bitmap, 0, 0);
+        const ink = new OffscreenCanvas(1, 1).getContext('2d')!;
+        ink.fillStyle = color;
+        ink.fillRect(0, 0, 1, 1);
+        const text = luminance(ink.getImageData(0, 0, 1, 1).data, 0);
         let brightest = 0;
         for (const [x, y, width, height] of boxes as [number, number, number, number][]) {
           const {data: pixels} = context.getImageData(x, y, width, height);
@@ -733,9 +876,14 @@ test.describe('les phrases se lisent sur le ruban', () => {
             brightest = Math.max(brightest, luminance(pixels, i));
           }
         }
-        return (text + 0.05) / (brightest + 0.05);
+        return {contrast: (text + 0.05) / (brightest + 0.05), ribbon};
       },
-      {data: `data:image/png;base64,${image.toString('base64')}`, boxes, color},
+      {
+        data: `data:image/png;base64,${image.toString('base64')}`,
+        without: `data:image/png;base64,${bare.toString('base64')}`,
+        boxes,
+        color,
+      },
     );
   }
 
@@ -749,16 +897,19 @@ test.describe('les phrases se lisent sur le ruban', () => {
       await page.setViewportSize({width, height});
       await openHome(page, '/en');
       await page.waitForTimeout(2200);
-      const contrasts = [
-        await worstContrast(page, '[data-scene="pocket"] p'),
-        await worstContrast(page, '[data-scene="pocket"] a:last-child'),
+      const measures = [
+        await measure(page, '[data-scene="pocket"] p'),
+        await measure(page, '[data-scene="pocket"] a:last-child'),
       ];
       for (const percent of [43, 46, 49, 52]) {
         await scrollStory(page, percent);
         await page.waitForTimeout(900);
-        contrasts.push(await worstContrast(page, '[data-scene="beyond"] p'));
+        measures.push(await measure(page, '[data-scene="beyond"] p'));
       }
-      expect(Math.min(...contrasts), contrasts.join(' ')).toBeGreaterThan(7);
+      for (const {contrast, ribbon} of measures) {
+        expect.soft(contrast).toBeGreaterThan(7);
+        expect.soft(ribbon).toBeGreaterThan(2000);
+      }
     });
   }
 });

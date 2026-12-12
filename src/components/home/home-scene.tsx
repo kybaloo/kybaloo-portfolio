@@ -67,6 +67,13 @@ function runScene(track: HTMLElement): () => void {
     flag.settle();
   };
 
+  /** Le visiteur garde une page complète, sans message ; la raison n'aide qu'à développer. */
+  const giveUp = (scene: Run, reason: unknown) => {
+    if (current !== scene) return;
+    if (process.env.NODE_ENV === 'development') console.warn('Scène d’accueil :', reason);
+    flag.fail();
+  };
+
   const start = async () => {
     if (current) return;
     const scene: Run = {};
@@ -79,10 +86,10 @@ function runScene(track: HTMLElement): () => void {
       if (current !== scene || flag.failed) return;
       refit();
       if (current !== scene) return;
-      scene.unmount = mountHomeScene(track);
+      scene.unmount = mountHomeScene(track, (reason) => giveUp(scene, reason));
       flag.settle();
-    } catch {
-      if (current === scene) flag.fail();
+    } catch (reason) {
+      giveUp(scene, reason);
     }
   };
 
@@ -106,9 +113,13 @@ function runScene(track: HTMLElement): () => void {
   };
 
   onResize();
+  // Les lettres de secours, plus larges, peuvent faire refuser une page où les vraies tiennent.
+  let here = true;
+  if (!current) void document.fonts.ready.then(() => here && refit());
   addEventListener('resize', onResize);
   motion.addEventListener('change', refit);
   return () => {
+    here = false;
     removeEventListener('resize', onResize);
     motion.removeEventListener('change', refit);
     stop();
