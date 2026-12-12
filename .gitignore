@@ -61,3 +61,7 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Captures montrant des noms et une adresse : dépôt public, elles restent locales
+docs/design/**/p-univ.webp
+docs/design/**/p-sapientia.webp

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,200..500&display=swap" rel="stylesheet">
+<link rel="expect" href="#fin" blocking="render">
+<script src="fil-pass.js"></script>
+<link rel="stylesheet" href="fil.css">
+<title>IssueSync, étude de cas, maquette « Le fil »</title>
+<style>
+  .cover { position: relative; min-height: 100svh; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: var(--s6); }
+  .cover svg.rib { top: 0; height: 82%; } .cover .wrap, .next .wrap { max-width: none; } .cover .wrap { position: relative; width: 100%; } .cover svg.over { z-index: 2; }
+  .cover h1 { font-size: min(18.6vw, 46svh); font-weight: 800; font-stretch: 104%; letter-spacing: -.055em; line-height: .8; margin-left: -.04em; white-space: nowrap; }
+  .cover .say { display: grid; grid-template-columns: 7fr 5fr; gap: var(--s5); align-items: end; margin: clamp(24px, 5svh, 56px) 0 var(--s6); position: relative; z-index: 3; }
+  .cover .acts { justify-content: flex-end; }
+  .plaque { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: var(--s4) var(--s5); border-top: 1px solid var(--line-forest); padding-top: var(--s4); position: relative; z-index: 3; }
+  .plaque dt { font-size: var(--t-small); color: var(--on-forest); } .plaque dd { margin: 0; font-weight: 500; }
+
+  .part { padding-top: var(--s10); }
+  .twelve { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--s6) var(--s5); }
+  .say-big { font: 700 clamp(30px, 4.6vw, 72px)/1.04 var(--display); letter-spacing: -.035em; max-width: 19ch; text-wrap: balance; }
+  html[lang=fr] .say-big { font-stretch: 92%; }
+  .goals li { padding: 14px 0; border-top: 1px solid var(--line); } .goals li:last-child { border-bottom: 1px solid var(--line); }
+
+  /* Commande annotée */
+  .cmd { background: var(--surface); margin-top: var(--s8); padding-block: var(--s8); }
+  .cmd ol { display: grid; gap: 0; } .cmd li { display: grid; grid-template-columns: 7fr 4fr; gap: 0 var(--s6); align-items: baseline; }
+  .cmd code { font: 400 clamp(15px, 1.9vw, 28px)/2 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; } .cmd li:not(:first-child) code { padding-left: 2ch; }
+  .cmd span { color: var(--muted); font-size: 16px; display: flex; align-items: center; gap: 14px; } .cmd span::before { content: ''; flex: none; width: 48px; border-top: 1px solid var(--mint); }
+  .cmd b { font-weight: 400; color: var(--mint); }
+
+  figure { margin: var(--s7) 0 0; } figure svg { display: block; width: 100%; height: auto; } figcaption { margin-top: var(--s5); color: var(--muted); max-width: 66ch; }
+  .choices { margin-top: var(--s7); } .choices li { display: grid; grid-template-columns: 5fr 3.5fr 3.5fr; gap: var(--s3) var(--s6); padding: var(--s6) 0; border-top: 1px solid var(--line); }
+  .choices h4 { font: 500 15px/1.5 var(--body); color: var(--muted); margin-bottom: 4px; } .choices p { font-size: 17px; }
+  pre { margin-top: var(--s6); padding: var(--s6); background: var(--surface); overflow-x: auto; font: 400 15px/1.75 var(--mono); color: var(--ivory); tab-size: 2; } pre i { font-style: normal; color: var(--muted); } pre b { font-weight: 500; color: var(--mint); }
+  .limits li { display: grid; grid-template-columns: 4fr 8fr; gap: 6px var(--s5); padding: 18px 0; border-top: 1px solid var(--line); } .limits b { font-weight: 600; } .limits p { color: var(--muted); }
+  .install { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s6); margin-top: var(--s6); } .install code { font: 400 clamp(19px, 2.6vw, 38px)/1.3 var(--mono); }
+
+  .next { position: relative; display: block; margin-top: var(--s10); min-height: 62svh; overflow: clip; text-decoration: none; padding-block: var(--s8); }
+  .next .wrap { position: relative; display: grid; align-content: space-between; min-height: calc(62svh - 2 * var(--s8)); } .next svg.rib { top: 0; height: 100%; opacity: .8; }
+  .next b { font: 800 min(15vw, 226px)/.85 var(--display); font-stretch: 104%; letter-spacing: -.055em; transition: transform .5s var(--out); display: block; } .next .intro { color: var(--on-forest); }
+  @media (hover: hover) and (pointer: fine) { .next:hover b { transform: translateX(18px); } }
+  .v { display: none; }
+  @media (max-width: 1199px) { .h { display: none !important; } .v { display: block !important; max-width: 460px; } }
+  @media (max-width: 819px) {
+    .cover h1 { font-size: 16.4vw; } .cover .say, .cmd li, .choices li, .limits li { grid-template-columns: 1fr; } .cover .acts { justify-content: flex-start; } .plaque { grid-template-columns: 1fr 1fr; }
+    .twelve > * { grid-column: 1 / -1 !important; } .cmd li { padding: 10px 0; } .cmd code { line-height: 1.5; } .cmd span { padding-left: 2ch; } .cmd span::before { width: 22px; } pre { margin-inline: calc(-1 * var(--gutter)); padding: 20px var(--gutter); font-size: 13.5px; }
+  }
+</style>
+</head>
+<body data-page="case" class="forest-top">
+<main id="main">
+  <header class="cover on-forest">
+    <svg class="rib" data-rib="IssueSync" data-amp=".27" data-tone="forest"></svg>
+    <div class="wrap"><h1>IssueSync</h1></div>
+    <svg class="rib over" data-rib="IssueSync" data-amp=".27" data-tone="forest" data-front></svg>
+    <div class="wrap">
+      <div class="say"><p class="intro" data-fr="Un outil en ligne de commande et une bibliothèque Node.js qui listent les issues GitHub et les copient d’un dépôt à un autre.">A command line tool and Node.js library that lists GitHub issues and copies them from one repository to another.</p>
+        <div class="acts"><a class="btn" href="https://www.npmjs.com/package/issuesync" target="_blank" rel="noopener" data-fr="Voir sur npm">View on npm</a><a class="tlink" href="https://github.com/kybaloo/issuesync" target="_blank" rel="noopener"><span data-fr="Code sur GitHub">Source on GitHub</span></a></div></div>
+      <dl class="plaque">
+        <div><dt data-fr="Rôle">Role</dt><dd data-fr="Auteur, seul contributeur">Author, only contributor</dd></div>
+        <div><dt data-fr="Publié">Released</dt><dd data-fr="Juin 2025, version 1.0.0">June 2025, version 1.0.0</dd></div>
+        <div><dt data-fr="Licence">Licence</dt><dd data-fr="MIT, open source">MIT, open source</dd></div>
+        <div><dt data-fr="Construit avec">Built with</dt><dd>Node.js, Octokit, yargs</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <section class="part wrap" data-check="À confirmer : contexte et problème sont rédigés par Claude à partir du README. Est-ce bien ce qui t’a poussé à l’écrire ?">
+    <div class="twelve">
+      <p class="intro" style="grid-column: 7 / 13" data-fr="Un dépôt se découpe, fusionne avec un autre ou passe chez un client. Le code suit facilement. Les issues, elles, restent derrière.">A repository gets split, merged into another one, or handed over to a client. The code moves easily. Its issues stay behind.</p>
+      <p class="say-big" style="grid-column: 1 / 13" data-fr="Copiée à la main, une issue perd ses labels et sa discussion. Et plus personne ne sait lesquelles ont déjà été déplacées.">Copied by hand, an issue loses its labels and its discussion. And nobody knows which ones have already moved.</p>
+    </div>
+    <div class="twelve" style="margin-top:var(--s8)">
+      <h2 class="h3" style="grid-column: 1 / 7" data-fr="Ce que l’outil devait faire">What the tool had to do</h2>
+      <ul class="goals" style="grid-column: 7 / 13">
+        <li data-fr="Lister et filtrer les issues d’un dépôt, par état et par label.">List and filter the issues of a repository, by state and by label.</li>
+        <li data-fr="Les copier ailleurs avec leurs labels et leurs commentaires.">Copy them elsewhere with their labels and comments.</li>
+        <li data-fr="Pouvoir être relancé sans tout créer en double.">Run a second time without creating everything twice.</li>
+        <li data-fr="S’utiliser dans un terminal comme dans du code.">Work from a terminal as well as from code.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="wrap twelve"><h2 class="h2" style="grid-column: 1 / 8" data-fr="Une seule commande">One command does it</h2>
+      <p class="soft" style="grid-column: 8 / 13; align-self: end" data-fr="Ici, une équipe partage avec son client les seules issues qui le concernent.">Here, a team shares with its client only the issues that concern them.</p></div>
+    <div class="cmd"><div class="wrap"><ol>
+      <li><code><b>issuesync sync</b></code><span data-fr="Copier, sans toucher à la source">Copy, and leave the source untouched</span></li>
+      <li><code>--source-owner internal --source-repo app</code><span data-fr="D’où viennent les issues">Where the issues are</span></li>
+      <li><code>--target-owner client --target-repo app</code><span data-fr="Où elles vont">Where they go</span></li>
+      <li><code>--labels client-visible</code><span data-fr="Celles-ci seulement">Only these ones</span></li>
+    </ol></div></div>
+  </section>
+
+  <section class="part wrap">
+    <h2 class="h2" data-fr="Une bibliothèque, deux entrées">One library, two ways in</h2>
+    <figure><svg class="h" id="a1" role="img"></svg><svg class="v" id="a2" role="img"></svg>
+      <figcaption data-fr="Le terminal n’a aucune logique à lui : il lit les options, appelle la bibliothèque et affiche le résultat. Tout ce qu’il sait faire, un programme peut le faire aussi.">The terminal holds no logic of its own: it reads the options, calls the library and prints the result. Whatever it can do, a program can do too.</figcaption></figure>
+  </section>
+
+  <section class="part wrap">
+    <h2 class="h2" data-fr="Le trajet d’une issue">What happens to one issue</h2>
+    <figure><svg class="h" id="b1" role="img"></svg><svg class="v" id="b2" role="img"></svg>
+      <figcaption data-fr="La vérification passe avant toute écriture. Une issue déjà présente s’arrête là ; les autres traversent trois étapes, dans cet ordre.">The check comes before any write. An issue that already exists stops there; the others go through three steps, in this order.</figcaption></figure>
+  </section>
+
+  <section class="part wrap">
+    <h2 class="h2" data-fr="Les choix, et leur prix">The choices, and their price</h2>
+    <ol class="choices" data-check="À confirmer : les choix sont lus dans le code. Les raisons sont déduites par Claude, corrige-les si tu pensais à autre chose.">
+      <li><h3 class="h3" data-fr="Le titre sert d’identité">The title is the identity</h3><div><h4 data-fr="Ce que ça apporte">What it gives</h4><p data-fr="Ni base de données, ni fichier d’état. On peut relancer la copie depuis n’importe quelle machine.">No database and no state file. The copy can run again from any machine.</p></div><div><h4 data-fr="Ce que ça coûte">What it costs</h4><p data-fr="Une issue renommée est copiée une seconde fois.">A renamed issue is copied a second time.</p></div></li>
+      <li><h3 class="h3" data-fr="Chaque copie garde son origine">Every copy keeps its origin</h3><div><h4 data-fr="Ce que ça apporte">What it gives</h4><p data-fr="Un lien vers l’issue source en bas de page, et le nom de l’auteur sous chaque commentaire.">A link to the source issue at the bottom, and the author’s name under each comment.</p></div><div><h4 data-fr="Ce que ça coûte">What it costs</h4><p data-fr="La copie appartient au compte qui la crée, pas à l’auteur d’origine.">The copy belongs to the account that creates it, not to the original author.</p></div></li>
+      <li><h3 class="h3" data-fr="Les labels d’abord">Labels come first</h3><div><h4 data-fr="Ce que ça apporte">What it gives</h4><p data-fr="Les labels manquants sont créés avec leur couleur et leur description, puis l’issue arrive déjà classée.">Missing labels are created with their colour and description, so the issue arrives already sorted.</p></div><div><h4 data-fr="Ce que ça coûte">What it costs</h4><p data-fr="Des appels de plus à l’API de GitHub pour chaque issue.">More calls to the GitHub API for each issue.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="part wrap twelve">
+    <div style="grid-column: 1 / 6"><h2 class="h2" data-fr="Dans le code">In the code</h2><p class="soft" style="margin-top:var(--s5)" data-fr="Deux passages tiennent la promesse : ne pas créer de doublon, et ne pas perdre l’origine.">Two passages keep the promise: no duplicates, and no lost origin.</p><p style="margin-top:var(--s4)"><a class="tlink" href="https://github.com/kybaloo/issuesync/blob/master/lib/services/syncService.js" target="_blank" rel="noopener"><span data-fr="Ouvrir le fichier">Open the file</span></a></p></div>
+    <pre style="grid-column: 6 / 13; margin-top:0" tabindex="0" aria-label="syncService.js"><i>// Skip if issue already exists in target (by title)</i>
+if (<b>targetIssuesTitles.includes(issue.title)</b>) {
+  skippedIssues.push(issue);
+  continue;
+}
+
+<i>// …</i>
+
+body: `${issue.body || ""}\n\n---\n
+<b>*Synchronized from ${sourceOwner}/${sourceRepo}#${issue.number}*</b>`,</pre>
+  </section>
+
+  <section class="part wrap">
+    <h2 class="h2" data-fr="Ce qu’il ne fait pas encore">What it does not do yet</h2>
+    <ul class="limits" style="margin-top:var(--s7)" data-check="À décider : ces limites sont vraies (README et code). Les montrer fait honnête, mais c’est ton choix.">
+      <li><b data-fr="Les très gros dépôts">Very large repositories</b><p data-fr="Chaque passage lit les cent premières issues. Au-delà, il faut filtrer par label.">Each run reads the first hundred issues. Beyond that, filter by label.</p></li>
+      <li><b data-fr="L’état des issues">Issue state</b><p data-fr="Une issue fermée arrive ouverte dans le dépôt cible.">A closed issue arrives open in the target repository.</p></li>
+    </ul>
+    <p class="only-notes" style="margin-top:var(--s6)">Partie masquée sur le site : « Ce que j’en ai appris ». À écrire avec toi, deux ou trois phrases suffisent.</p>
+  </section>
+
+  <section class="part wrap">
+    <p class="say-big" data-fr="La version 1.0.0 est sur npm depuis juin 2025.">Version 1.0.0 has been on npm since June 2025.</p>
+    <div class="install"><code id="cmd">npm install -g issuesync</code><button class="btn" id="copy">Copy</button><span class="soft" id="copied" role="status"></span></div>
+  </section>
+
+  <a class="next on-forest" href="#" data-proj="smartloan">
+    <svg class="rib" data-rib="SmartLoan" data-h="520" data-amp=".3" data-tone="forest"></svg>
+    <div class="wrap"><span class="intro" data-fr="Projet suivant : les demandes de prêt du personnel d’Ecobank Togo">Next project: staff loan requests at Ecobank Togo</span><b>SmartLoan</b></div>
+  </a>
+</main>
+<script src="fil.js"></script>
+<script>
+/* Schémas : nœuds nommés, faisceaux de trois fils, un seul trait acide sur la décision */
+function plan(id, w, h, label, nodes, links, notes = []) {
+  const P = (n, s) => ({ r: [n[0] + n[2], n[1] + 39], l: [n[0], n[1] + 39], t: [n[0] + n[2] / 2, n[1]], b: [n[0] + n[2] / 2, n[1] + 78] })[s]; let o = '';
+  for (const [q, [a, sa, b, sb, off = 0]] of links.entries()) for (const k of [-5, 0, 5]) {
+    const [x1, y1] = P(nodes[a], sa), [x2, y2] = P(nodes[b], sb), H = sa === 'r' || sa === 'l', X1 = x1 + (H ? 0 : k + off), Y1 = y1 + (H ? k + off : 0), X2 = x2 + (sb === 'l' || sb === 'r' ? 0 : k), Y2 = y2 + (sb === 'l' || sb === 'r' ? k : 0), mx = (X1 + X2) / 2, my = (Y1 + Y2) / 2;
+    o += `<path data-q="${q}" pathLength="1" d="M${X1} ${Y1}C${H ? `${mx} ${Y1} ${mx} ${Y2}` : `${X1} ${my} ${X2} ${my}`} ${X2} ${Y2}" fill="none" stroke="#6CC3A2" stroke-opacity="${k ? .55 : 1}" stroke-width="1.3"/>`;
+  }
+  for (const k in nodes) { const [x, y, nw, t, s, acid] = nodes[k]; o += `<rect x="${x}" y="${y}" width="${nw}" height="78" fill="#202B24" stroke="${acid ? '#D6FF58' : '#6B7B71'}" stroke-width="${acid ? 2 : 1}"/><text x="${x + nw / 2}" y="${y + (s ? 35 : 45)}" text-anchor="middle" font-family="IBM Plex Mono" font-size="${w < 500 ? 15 : 18}" fill="#E9E8E0">${t}</text>${s ? `<text x="${x + nw / 2}" y="${y + 58}" text-anchor="middle" font-family="IBM Plex Mono" font-size="${w < 500 ? 12.5 : 14.5}" fill="#A2ADA5">${s}</text>` : ''}`; }
+  o += notes.map(([x, y, t]) => `<text x="${x}" y="${y}" font-family="IBM Plex Mono" font-size="${w < 500 ? 13 : 15}" fill="#A2ADA5">${t}</text>`).join('');
+  const e = $('#' + id); e.setAttribute('viewBox', `0 0 ${w} ${h}`); e.setAttribute('aria-label', label); e.innerHTML = o;
+}
+const A = { cli: ['cli.js', L('terminal', 'terminal')], code: [L('your code', 'votre code'), L('CI, web app, editor', 'CI, web, éditeur')], lib: ['lib/index.js', L('3 functions', '3 fonctions')], iss: ['issueService', L('list, labels', 'liste, labels')], syn: ['syncService', L('issues, comments', 'issues, commentaires')], gh: ['github.js', 'Octokit'], api: ['GitHub', L('REST API', 'API REST')] };
+const at = (S, m) => Object.fromEntries(Object.entries(m).map(([k, [x, y, w, acid]]) => [k, [x, y, w, ...S[k], acid]]));
+const la = L('The terminal and your code both call lib/index.js, which uses issueService and syncService. Both go through github.js to reach the GitHub REST API.', 'Le terminal et votre code appellent lib/index.js, qui s’appuie sur issueService et syncService. Les deux passent par github.js pour joindre l’API REST de GitHub.');
+plan('a1', 1400, 320, la, at(A, { cli: [1, 10, 250], code: [1, 232, 250], lib: [350, 121, 230], iss: [680, 10, 250], syn: [680, 232, 250], gh: [1030, 121, 160], api: [1249, 121, 150] }), [['cli', 'r', 'lib', 'l'], ['code', 'r', 'lib', 'l'], ['lib', 'r', 'iss', 'l'], ['lib', 'r', 'syn', 'l'], ['syn', 't', 'iss', 'b'], ['iss', 'r', 'gh', 'l'], ['syn', 'r', 'gh', 'l'], ['gh', 'r', 'api', 'l']]);
+plan('a2', 340, 660, la, at(A, { cli: [1, 2, 150], code: [171, 2, 168], lib: [60, 140, 220], iss: [1, 278, 150], syn: [161, 278, 178], gh: [70, 426, 200], api: [70, 564, 200] }), [['cli', 'b', 'lib', 't'], ['code', 'b', 'lib', 't'], ['lib', 'b', 'iss', 't'], ['lib', 'b', 'syn', 't'], ['iss', 'b', 'gh', 't'], ['syn', 'b', 'gh', 't'], ['gh', 'b', 'api', 't']]);
+const B = { src: [L('source issue', 'issue source'), ''], ask: [L('same title', 'même titre'), L('in the target?', 'dans la cible ?')], skip: [L('skipped', 'ignorée'), L('and reported', 'et signalée')], lab: [L('labels', 'labels'), L('missing ones', 'ceux qui manquent')], iss: [L('new issue', 'nouvelle issue'), L('+ link to source', '+ lien source')], com: [L('comments', 'commentaires'), L('+ author’s name', '+ nom de l’auteur')] };
+const lb = L('For each source issue: if the target already has the same title, it is skipped. Otherwise missing labels are created, then the issue, then its comments.', 'Pour chaque issue source : si la cible contient déjà le même titre, elle est ignorée. Sinon, les labels manquants sont créés, puis l’issue, puis ses commentaires.');
+const no = L('no', 'non'), yes = L('yes', 'oui');
+plan('b1', 1400, 260, lb, at(B, { src: [1, 20, 200], ask: [290, 20, 220, 1], skip: [300, 176, 200], lab: [610, 20, 210], iss: [900, 20, 210], com: [1189, 20, 210] }), [['src', 'r', 'ask', 'l'], ['ask', 'b', 'skip', 't'], ['ask', 'r', 'lab', 'l'], ['lab', 'r', 'iss', 'l'], ['iss', 'r', 'com', 'l']], [[418, 143, yes], [548, 44, no]]);
+plan('b2', 340, 690, lb, at(B, { src: [70, 2, 200], ask: [70, 140, 200, 1], skip: [1, 290, 150], lab: [171, 290, 168], iss: [171, 428, 168], com: [171, 566, 168] }), [['src', 'b', 'ask', 't'], ['ask', 'b', 'skip', 't', -50], ['ask', 'b', 'lab', 't', 50], ['lab', 'b', 'iss', 't'], ['iss', 'b', 'com', 't']], [[52, 258, yes], [262, 258, no]]);
+const trace = s => $$('path', s).forEach(p => settled(play(p, [{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }], { duration: 380, delay: 120 + p.dataset.q * 240, easing: INOUT }), a => a.cancel()));
+if (!still) ['a1', 'a2', 'b1', 'b2'].forEach(id => seen($('#' + id), () => trace($('#' + id)), .35));
+const copy = $('#copy'); copy.textContent = L('Copy', 'Copier');
+copy.onclick = async () => { let ok = true; try { await navigator.clipboard.writeText($('#cmd').textContent); } catch { ok = false; const r = document.createRange(); r.selectNodeContents($('#cmd')); getSelection().removeAllRanges(); getSelection().addRange(r); } $('#copied').textContent = ok ? L('Copied', 'Copié') : L('Selected, press Ctrl + C', 'Sélectionné, appuyez sur Ctrl + C'); setTimeout(() => $('#copied').textContent = '', 2400); };
+</script>
+<i id="fin" hidden></i>
+</body>
+</html>

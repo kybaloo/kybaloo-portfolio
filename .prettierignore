@@ -6,3 +6,5 @@ public
 docs/content-archive
 package-lock.json
 .remember
+docs/design
+.claude

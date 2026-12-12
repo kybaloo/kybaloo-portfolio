@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,200..500&display=swap" rel="stylesheet">
+<link rel="expect" href="#fin" blocking="render">
+<script src="fil-pass.js"></script>
+<link rel="stylesheet" href="fil.css">
+<title>Contact, maquette « Le fil »</title>
+<style>
+  .talk { position: relative; overflow: clip; padding: 148px 0 var(--s10); min-height: 100svh; }
+  .talk > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .talk .wrap { position: relative; display: grid; grid-template-columns: 5.6fr .6fr 5.8fr; grid-template-rows: auto 1fr; row-gap: var(--s6); align-items: start; } .left { grid-row: 1 / span 2; }
+  h1 { font-size: clamp(44px, 6.3vw, 96px); font-weight: 800; font-stretch: 104%; letter-spacing: -.045em; line-height: .9; } h1 span { display: block; } h1 span:nth-child(2) { margin-left: 2.2vw; } h1 span:nth-child(3) { margin-left: 9vw; }
+  h1 em { font-family: var(--serif); font-weight: 300; font-size: 1.12em; line-height: .8; letter-spacing: -.04em; color: var(--mint); } html[lang=fr] h1 { font-stretch: 92%; line-height: .99; }
+  .left .intro { margin: var(--s6) 0 var(--s4); color: var(--muted); max-width: 38ch; } .left .acts { gap: 0 var(--s5); }
+  form { grid-column: 3; display: grid; gap: var(--s6); } form .btn { justify-self: start; }
+  .done { grid-column: 3; display: grid; gap: var(--s5); } .done[hidden] { display: none; } .mock { color: #E0C56E; font-size: 14px; } .mock button { font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; min-height: 44px; cursor: pointer; padding: 0; }
+  .room { height: clamp(200px, 25vw, 330px); }
+  @media (max-width: 819px) { h1 { font-size: 12.2vw; } .talk { padding-top: 116px; } .talk .wrap { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 0; } .left { grid-row: auto; } .done:not([hidden]) { margin-bottom: var(--s6); } form, .done { grid-column: 1; } .room { height: 170px; } }
+</style>
+</head>
+<body data-page="contact">
+<main id="main">
+  <section class="talk" id="talk">
+    <svg aria-hidden="true"></svg>
+    <div class="wrap">
+      <div class="left">
+        <h1 data-fr="&lt;span>VOUS AVEZ&lt;/span> &lt;span>UN DÉFI&lt;/span> &lt;span>EN &lt;em>tête ?&lt;/em>&lt;/span>"><span>HAVE A</span> <span>CHALLENGE</span> <span>IN <em>mind?</em></span></h1>
+        <p class="intro" data-fr="Un produit à construire, un système à démêler, des données à faire parler. Écrivez en français ou en anglais.">A product to build, a system to untangle, data that should be telling you something. Write in English or in French.</p>
+        <div class="acts" data-check="À confirmer : quelle adresse doit recevoir les messages ?"><a class="tlink" href="mailto:kybalooflo@gmail.com"><span>kybalooflo@gmail.com</span></a><a class="tlink" href="https://linkedin.com/in/kybaloo" target="_blank" rel="noopener"><span>LinkedIn</span></a><a class="tlink" href="https://github.com/kybaloo" target="_blank" rel="noopener"><span>GitHub</span></a></div>
+        <div class="room" aria-hidden="true"></div>
+      </div>
+      <form id="form" novalidate></form>
+      <div class="done" id="done" hidden></div>
+    </div>
+  </section>
+</main>
+<script src="fil.js"></script>
+<script>
+const ICON = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M9 4.6v5.2M9 12.4v.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const F = [
+  ['name', L('Name', 'Nom'), 'text', 'name', v => v.trim() ? '' : L('Enter your name.', 'Indiquez votre nom.')],
+  ['email', 'Email', 'email', 'email', v => !v.trim() ? L('Enter your email so I can reply.', 'Indiquez votre e-mail pour que je puisse répondre.') : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : L('Enter a full address, like name@example.com.', 'Indiquez une adresse complète, comme nom@exemple.com.')],
+  ['subject', L('Subject', 'Sujet'), 'text', 'off', v => v.trim() ? '' : L('Say in a few words what it is about.', 'Dites en quelques mots de quoi il s’agit.')],
+  ['message', 'Message', 'area', 'off', v => v.trim() ? '' : L('Write a few words about your project.', 'Écrivez quelques mots sur votre projet.')]
+];
+const form = $('#form'), done = $('#done'), SEND = L('Send message', 'Envoyer le message');
+form.innerHTML = F.map(([id, label, type, ac]) => `<div class="field"><label for="${id}">${label}</label><span class="in">${type === 'area' ? `<textarea id="${id}" name="${id}" aria-describedby="${id}-e"></textarea>` : `<input id="${id}" name="${id}" type="${type}" autocomplete="${ac}" aria-describedby="${id}-e">`}</span><span class="err" id="${id}-e" role="alert" hidden></span></div>`).join('') + `<button class="btn" id="send">${SEND}</button>`;
+const test = f => { const i = $('#' + f[0]), m = f[4](i.value), e = $(`#${f[0]}-e`); e.hidden = !m; e.innerHTML = m ? ICON + m : ''; i.closest('.field').classList.toggle('bad', !!m); m ? i.setAttribute('aria-invalid', 'true') : i.removeAttribute('aria-invalid'); return !m; };
+let tried = false;
+form.oninput = e => { const f = F.find(f => f[0] === e.target.id); if (tried && f) { test(f); draw(); } };
+form.onsubmit = e => {
+  e.preventDefault(); tried = true; const bad = F.filter(f => !test(f)); draw(); if (bad.length) return $('#' + bad[0][0]).focus();
+  const b = $('#send'); if (b.getAttribute('aria-busy')) return;
+  b.setAttribute('aria-busy', 'true'); b.innerHTML = `<span class="wait" aria-hidden="true"><i></i><i></i><i></i></span>${L('Sending', 'Envoi en cours')}`; setTimeout(() => result(true), 1600);
+};
+/* Maquette : montre les deux issues possibles, n'envoie rien */
+function result(ok) {
+  const was = ends();
+  const b = $('#send'); b.removeAttribute('aria-busy'); b.textContent = SEND; form.style.display = ok ? 'none' : ''; done.hidden = false;
+  done.innerHTML = `<div class="note ${ok ? '' : 'bad'}" role="${ok ? 'status' : 'alert'}" tabindex="-1"><b>${ok ? L('Message sent', 'Message envoyé') : L('Message not sent', 'Message non envoyé')}</b><p>${ok ? L('It is in my inbox. I will reply to the address you gave.', 'Il est dans ma boîte. Je répondrai à l’adresse que vous avez donnée.') : L('Your text is still here. Try again, or write to me by email.', 'Votre texte est toujours là. Réessayez, ou écrivez-moi par e-mail.')}</p></div><p class="mock">Maquette : rien n’a été envoyé. <button type="button">Voir ${ok ? 'le message d’échec' : 'le message de succès'}</button></p>`;
+  form.before(done); $('button', done).onclick = () => result(!ok); $('.note', done).focus({ preventScroll: true });
+  const go = ends(), to = was.map((_, i) => go[i % go.length]);
+  if (!still) play($('.note', done), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: OUT });
+  stop(); stop = tween(720, t => { const k = ease(t); draw(was.map((a, i) => [a[0] + (to[i][0] - a[0]) * k, a[1] + (to[i][1] - a[1]) * k])); });
+}
+let stop = () => {};
+
+/* Chaque champ est la fin d'un faisceau parti du nœud */
+function ends() {
+  const o = $('#talk').getBoundingClientRect(), f = $$('.field .in').filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [r.left - o.left, r.bottom - o.top - 1]; });
+  if (f.length) return f; const r = $('.note').getBoundingClientRect(); return [0, 1, 2, 3].map(() => [r.left - o.left, r.top - o.top + 1]);
+}
+function draw(to) {
+  const s = $('#talk > svg'), o = $('#talk').getBoundingClientRect(), W = o.width, H = o.height, small = innerWidth < 820, room = $('.room').getBoundingClientRect();
+  const at = Array.isArray(to) ? to : ends(); let out = '';
+  const cy = room.top - o.top + room.height * .56, R = room.height * (small ? .34 : .4), xa = room.left - o.left + (small ? W * .5 : R * .95), xb = small ? 60 : room.right - o.left - 10;
+  at.forEach(([ex, ey], g) => {
+    for (let j = 0; j < 8; j++) {
+      const v = j / 3.5 - 1, p = g * 1.6, edge = Math.abs(v) === 1; let d = '', x, y;
+      for (let i = 0; i <= 300; i++) {
+        const u = i / 300, e = (1 - u) ** 1.25, t = u * 21;
+        x = xa + (xb - xa) * u + e * R * (1.05 * Math.sin(t + p + v * .14) + v * .1);
+        y = cy + e * R * (.92 * Math.cos(t * .83 + p * 1.7 + v * .12) + v * .09) + (g - 1.5) * 10 * (1 - e) + v * 3 * (1 - e);
+        /* les fils entrent par le bord de l'écran : à gauche sur ordinateur, à droite sur mobile, jamais à travers les champs */
+        d += i ? 'L' + x.toFixed(1) + ' ' + y.toFixed(1) : small ? `M${W + 10} ${(cy - R * .5 + g * 12 + v * 4).toFixed(1)}C${W * .86} ${(cy - R * .6 + g * 12).toFixed(1)} ${(x + 50).toFixed(1)} ${(y - 14 + v * 5).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}` : `M-10 ${(H - 30 - g * 16 + v * 6).toFixed(1)}C${(x * .35).toFixed(1)} ${(H - 40 - g * 16).toFixed(1)} ${(x - 70).toFixed(1)} ${(y + 60 + v * 8).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      if (small) { const gx = 5 + g * 3.2; d += `C${gx} ${y} ${gx} ${y} ${gx} ${y + 46}L${gx} ${ey - 16}C${gx} ${ey} ${ex} ${ey} ${ex + 8} ${ey}`; }
+      else { const m = (x + ex) / 2; d += `C${m} ${y} ${m - 10} ${ey} ${ex} ${ey}`; }
+      out += `<path d="${d}" fill="none" stroke="${edge ? '#6CC3A2' : '#3f8a70'}" stroke-opacity="${edge ? .85 : .5}" stroke-width="1.1"/>`;
+    }
+  });
+  s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.innerHTML = out;
+}
+document.fonts.ready.then(draw); addEventListener('resize', draw); addEventListener('load', draw);
+</script>
+<i id="fin" hidden></i>
+</body>
+</html>

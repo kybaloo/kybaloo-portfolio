@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,200..500&display=swap" rel="stylesheet">
+<link rel="expect" href="#fin" blocking="render">
+<script src="fil-pass.js"></script>
+<link rel="stylesheet" href="fil.css">
+<title>About, maquette « Le fil »</title>
+<style>
+  .name { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: var(--s7); overflow: clip; }
+  .name svg.rib { top: 4%; height: 84%; } .name svg.over { z-index: 2; } .name .wrap { position: relative; width: 100%; max-width: none; }
+  .name h1 { font-size: min(13vw, 31svh); font-weight: 800; font-stretch: 104%; letter-spacing: -.05em; line-height: .86; text-transform: uppercase; margin-left: -.03em; } .name h1 span { display: block; white-space: nowrap; } .name h1 span + span { margin-left: 12.5vw; }
+  .name .say { position: relative; z-index: 3; margin: clamp(24px, 5svh, 60px) 0 0 auto; width: min(100%, 46ch); }
+  .more { padding-top: var(--s9); } .more .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s5); } .more .acts { align-self: start; }
+  .part { padding-top: var(--s10); }
+
+  /* Le parcours en escalier : position = date de début, longueur du fil = durée */
+  .stairs { position: relative; margin-top: var(--s8); } .stairs > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .stairs li { position: relative; padding: 0 0 64px; margin-left: var(--x); width: max-content; max-width: calc(100% - var(--x)); }
+  .stairs h3 { font-size: clamp(24px, 2.9vw, 44px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; } .stairs p { font: 400 15px/1.5 var(--mono); color: var(--muted); margin-top: 6px; }
+  .years { position: relative; height: 46px; font: 400 14px var(--mono); color: var(--muted); } .years span { position: absolute; left: var(--x); padding-left: 8px; border-left: 1px solid var(--field); height: 20px; line-height: 20px; }
+
+  .detail { margin-top: var(--s9); } .detail li.job { display: grid; grid-template-columns: 5fr 7fr; gap: 8px var(--s5); padding: var(--s5) 0; border-top: 1px solid var(--line); } .detail h3 { font: 600 18px/1.5 var(--body); } .detail .as { color: var(--muted); } .detail ul li + li { margin-top: 6px; }
+
+  .sides { display: grid; grid-template-columns: 5fr 2fr 5fr; gap: var(--s5); align-items: center; margin-top: var(--s8); } .sides svg { width: 100%; height: clamp(300px, 34vw, 520px); display: block; } .sides p { margin-top: 14px; color: var(--muted); font-size: 18px; line-height: 1.55; }
+  .h-sec.two span { display: block; } .h-sec.two span + span { margin-left: 22vw; }
+  .learn { display: grid; grid-template-columns: 5fr 7fr; gap: var(--s6) var(--s5); padding-bottom: var(--s10); }
+  @media (max-width: 819px) {
+    .name h1 { font-size: 14vw; } .name h1 span + span { margin-left: 4vw; } .name svg.rib { top: 8%; height: 66%; } .more .wrap, .detail li.job, .learn { grid-template-columns: 1fr; }
+    .years { display: none; } .stairs li { margin-left: 0; max-width: 100%; padding: 0 0 30px 40px; } .stairs h3 { font-size: 26px; }
+    .sides { grid-template-columns: 1fr; } .sides svg { height: 120px; } .h-sec.two span + span { margin-left: 8vw; }
+  }
+</style>
+</head>
+<body data-page="about">
+<main id="main">
+  <header class="name">
+    <svg class="rib" data-rib="Florentin Tchangai" data-amp=".25"></svg>
+    <div class="wrap"><h1><span>Florentin</span> <span>Tchangai</span></h1></div>
+    <svg class="rib over" data-rib="Florentin Tchangai" data-amp=".25" data-front></svg>
+    <div class="wrap"><p class="intro say" data-fr="Ingénieur logiciel à Lomé, au Togo. Je construis des applications web, ainsi que les données et l’architecture qui les portent.">Software engineer in Lomé, Togo. I build web applications, and the data and architecture that carry them.</p></div>
+  </header>
+
+  <section class="more"><div class="wrap">
+    <p class="intro" data-check="Proposition de Claude, d’après ta page About et les CV en PDF. À réécrire avec tes mots." data-fr="J’ai commencé en 2021 avec mes propres clients, sur le web et le mobile. Depuis mai 2024, je travaille au sein d’un groupe bancaire : d’abord sur les demandes de prêt du personnel, aujourd’hui sur le risque des portefeuilles de prêts.">I started in 2021 with my own clients, on web and mobile. Since May 2024 I have worked inside a banking group: first on staff loan requests, now on loan portfolio risk.</p>
+    <div class="acts"><a class="btn" href="#cv" data-fr="Télécharger le CV">Download CV</a><a class="tlink" href="#cv"><span data-fr="Version anglaise">French version</span></a></div>
+  </div></section>
+
+  <section class="part wrap" id="career">
+    <h2 class="h-sec" data-fr="DEPUIS &lt;em>2021&lt;/em>">SINCE <em>2021</em></h2>
+    <div class="stairs" id="stairs"><svg aria-hidden="true"></svg><div class="years" aria-hidden="true"></div><ol></ol></div>
+    <ol class="detail" id="detail" data-check="À confirmer : les six postes, leurs dates et ce que tu y as fait."></ol>
+  </section>
+
+  <section class="part wrap">
+    <h2 class="h-sec two" data-fr="&lt;span>DEUX CÔTÉS,&lt;/span> &lt;span>UN &lt;em>système&lt;/em>&lt;/span>"><span>TWO SIDES,</span> <span>ONE <em>system</em></span></h2>
+    <div class="sides" data-check="Proposition de Claude : ta façon de penser doit venir de toi. Deux ou trois phrases suffisent.">
+      <div><h3 class="h3" data-fr="Le métier">The business side</h3><p data-fr="Un système existe pour changer quelque chose pour quelqu’un. Je pars de là : qui attend, qui décide, ce qui se perd en route.">A system exists to change something for someone. I start there: who waits, who decides, what gets lost on the way.</p></div>
+      <svg id="braid" aria-hidden="true"></svg>
+      <div><h3 class="h3" data-fr="La technique">The technical side</h3><p data-fr="Vient ensuite la structure : des responsabilités claires, des données fiables, et aussi peu de pièces que le problème le permet.">Then comes the structure: clear responsibilities, data you can trust, and as few moving parts as the problem allows.</p></div>
+    </div>
+  </section>
+
+  <section class="part wrap learn">
+    <h2 class="h2" data-fr="Formation et langues">Education and languages</h2>
+    <dl class="facts" data-check="À confirmer : l’intitulé du Master (architecture logicielle sur ton site, génie logiciel dans le PDF) et sa fin (2025 ou en cours). La certification DataCamp « Associate Data Scientist » est-elle obtenue ?">
+      <div><dt data-fr="2023 à 2025">2023 to 2025</dt><dd data-fr="Master en architecture logicielle, ESGIS, Lomé">Master’s degree in software architecture, ESGIS, Lomé</dd></div>
+      <div><dt data-fr="2020 à 2023">2020 to 2023</dt><dd data-fr="Licence en génie logiciel, ESGIS, Lomé">Bachelor’s degree in software engineering, ESGIS, Lomé</dd></div>
+      <div><dt data-fr="Langues">Languages</dt><dd data-fr="Français (langue maternelle), anglais (professionnel)">French (native), English (professional)</dd></div>
+    </dl>
+  </section>
+  <section data-end></section>
+</main>
+<script src="fil.js"></script>
+<script>
+const JOBS = [
+  { co: 'KY Digitals', from: 2021.42, when: ['Since June 2021', 'Depuis juin 2021'], as: ['Lead developer, independent', 'Développeur principal, indépendant'], did: [['Web applications with React, Next.js and Express', 'Applications web avec React, Next.js et Express'], ['REST APIs between front end and back end', 'API REST entre l’interface et le serveur'], ['Search visibility and performance, with server rendering', 'Référencement et performance, avec rendu côté serveur']] },
+  { co: 'NITCH-CORP', from: 2022.5, to: 2024.25, when: ['July 2022 to March 2024', 'Juillet 2022 à mars 2024'], as: ['Full-stack developer', 'Développeur full-stack'], did: [['Front end of a staff management application, with Angular', 'Interface d’une application de gestion du personnel, avec Angular'], ['Vehicle booking mobile app, with Flutter and Firebase', 'Application mobile de réservation de véhicules, avec Flutter et Firebase']] },
+  { co: 'XOTUFE-Group', from: 2022.5, to: 2022.83, when: ['July to October 2022', 'Juillet à octobre 2022'], as: ['Mobile developer', 'Développeur mobile'], did: [['Vehicle booking mobile app built in a team, with Flutter', 'Application mobile de réservation de véhicules, en équipe, avec Flutter']] },
+  { co: 'Artifice Corporation', from: 2023.33, to: 2024.17, when: ['May 2023 to February 2024', 'Mai 2023 à février 2024'], as: ['Web developer', 'Développeur web'], did: [['Exhibition website, with Laravel and Vue.js', 'Site d’une exposition, avec Laravel et Vue.js'], ['Management platform for a startup incubator, with Laravel', 'Plateforme de gestion d’un incubateur de startups, avec Laravel']] },
+  { co: 'Ecobank Togo', from: 2024.33, to: 2024.88, when: ['May to November 2024', 'Mai à novembre 2024'], as: ['Web developer', 'Développeur web'], did: [['Ran the staff loan automation project', 'Conduite du projet d’automatisation des prêts au personnel'], ['Front end and back end, with ASP.NET Core MVC and jQuery', 'Interface et serveur, avec ASP.NET Core MVC et jQuery'], ['Documentation and user guides', 'Documentation et guides utilisateurs']] },
+  { co: 'Ecobank Transnational', from: 2024.88, when: ['Since November 2024', 'Depuis novembre 2024'], as: ['Web and SQL developer', 'Développeur web et SQL'], did: [['Automated risk assessment for loan portfolios, with VBA and .NET', 'Évaluation automatisée du risque des portefeuilles de prêts, avec VBA et .NET'], ['SQL functions that compute the risk indicators', 'Fonctions SQL qui calculent les indicateurs de risque'], ['Support for credit portfolio analysis', 'Appui à l’analyse des portefeuilles de crédit']] }
+];
+const A0 = 2021.42, A1 = 2027, X = y => (y - A0) / (A1 - A0) * 100;
+$('#stairs ol').innerHTML = JOBS.map(j => `<li style="--x:${X(j.from).toFixed(2)}%"><h3>${j.co}</h3><p>${T(j.when)}</p></li>`).join('');
+$('.years').innerHTML = [2022, 2023, 2024, 2025, 2026].map(y => `<span style="--x:${X(y).toFixed(2)}%">${y}</span>`).join('');
+$('#detail').innerHTML = [...JOBS].reverse().map(j => `<li class="job"><div><h3>${j.co}</h3><p class="as">${T(j.as)}</p></div><ul>${j.did.map(d => `<li>${T(d)}</li>`).join('')}</ul></li>`).join('');
+
+function drawStairs() {
+  const b = $('#stairs'), o = b.getBoundingClientRect(), W = o.width, small = innerWidth < 820, right = document.documentElement.clientWidth - o.left; let out = '';
+  $$('li', b).forEach((li, i) => {
+    const r = li.getBoundingClientRect(), j = JOBS[i], top = r.top - o.top, y = r.bottom - o.top - 38;
+    for (let k = -2; k <= 2; k++) {
+      let d; const x = 12 + k * 4, x0 = X(j.from) / 100 * W, x1 = j.to ? X(j.to) / 100 * W : right;
+      if (small) d = `M${x} ${top + 14}L${x} ${top + (j.to ? 14 + Math.min(1, (j.to - j.from) / 1.6) * (r.height - 34) : r.height - 4)}`;
+      else d = `M${x0} ${y + k * 9}C${x0 + 26} ${y + k * 9} ${x0 + 30} ${y + k * 3.4} ${x0 + 62} ${y + k * 3.4}L${Math.max(x1, x0 + 62)} ${y + k * 3.4}`;
+      out += `<path data-i="${i}" d="${d}" fill="none" stroke="${k ? '#4a9b7e' : '#6CC3A2'}" stroke-opacity="${k ? .75 : 1}" stroke-width="1.3"/>`;
+    }
+    if (small) out += `<circle cx="12" cy="${top + 14}" r="10" fill="${j.to ? '#101512' : '#6CC3A2'}" stroke="#6CC3A2" stroke-width="1.6"/>`;
+    else if (j.to) out += `<circle cx="${Math.max(X(j.to) / 100 * W, X(j.from) / 100 * W + 62)}" cy="${y}" r="10" fill="#101512" stroke="#6CC3A2" stroke-width="1.6"/>`;
+  });
+  const s = $('svg', b); s.setAttribute('viewBox', `0 0 ${W} ${o.height}`); s.innerHTML = out; if (year < A1) sweep(year);
+}
+let year = still ? A1 : A0;
+function sweep(y) {
+  year = y; const knots = $$('#stairs circle'), small = innerWidth < 820; let n = 0;
+  $$('#stairs path').forEach(p => { const j = JOBS[p.dataset.i], u = Math.min(1, Math.max(0, (y - j.from) / ((j.to || A1) - j.from))), len = p._l ||= p.getTotalLength(); p.style.strokeDasharray = u < 1 ? `${len * u} ${len + 2}` : 'none'; p.style.opacity = u ? 1 : 0; });
+  JOBS.forEach(j => { if (small || j.to) { const on = y >= (small ? j.from : j.to), c = knots[n++]; if (c) { c.style.transition = 'transform .28s var(--out), opacity .2s ease'; c.style.transformBox = 'fill-box'; c.style.transformOrigin = 'center'; c.style.transform = on ? 'none' : 'scale(.5)'; c.style.opacity = on ? 1 : 0; } } });
+}
+const run = () => tween(2200, t => sweep(A0 + (A1 - A0) * (1 - (1 - t) ** 2.2)));
+
+/* Deux faisceaux partent chacun de leur côté, se croisent, et finissent en un seul */
+function drawBraid() {
+  const s = $('#braid'), w = s.clientWidth, h = s.clientHeight, flat = w > h, len = flat ? w : h, wide = flat ? h : w, N = 84, seg = []; let out = '';
+  const pt = (u, g, v) => { const e = Math.max(0, 1 - u / .86) ** 1.15, c = wide / 2 + (g ? 1 : -1) * Math.cos(u * 8.2) * e * wide * .4 + v * wide * (.035 + .075 * e); return flat ? [u * len, c] : [c, u * len]; };
+  const P = ([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1);
+  for (let k = 0; k < N; k++) for (const g of [0, 1]) seg.push([(g ? 1 : -1) * Math.sin((k + .5) / N * 8.2), k / N, Math.min(1, (k + 1.35) / N), g]);
+  seg.sort((a, b) => a[0] - b[0]).forEach(([, a, b, g]) => {
+    out += `<path d="M${P(pt(a, g, -1.05))}L${P(pt(b, g, -1.05))}L${P(pt(b, g, 1.05))}L${P(pt(a, g, 1.05))}Z" fill="#101512"/>`;
+    out += `<path d="${Array.from({ length: 11 }, (_, i) => i / 5 - 1).map(v => 'M' + P(pt(a, g, v)) + 'L' + P(pt(b, g, v))).join('')}" fill="none" stroke="${g ? '#6CC3A2' : '#E9E8E0'}" stroke-opacity="${g ? .95 : .62}" stroke-width="1.1"/>`;
+  });
+  s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.innerHTML = out;
+}
+const draw = () => { drawStairs(); drawBraid(); }; document.fonts.ready.then(draw); addEventListener('resize', draw); addEventListener('load', draw);
+if (!still) seen($('#stairs'), run, .2);
+</script>
+<i id="fin" hidden></i>
+</body>
+</html>

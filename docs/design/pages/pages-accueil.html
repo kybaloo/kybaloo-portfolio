@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="threads">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,200..500&display=swap" rel="stylesheet">
+<link rel="expect" href="#fin" blocking="render">
+<script src="fil-pass.js"></script>
+<link rel="stylesheet" href="fil.css">
+<title>Accueil, maquette « Le fil »</title>
+<style>
+  :root { --fs: min(11.4vw, 20.5svh); }
+  .stage { position: relative; height: 100svh; overflow: hidden; isolation: isolate; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #back { z-index: 0; } #front { z-index: 3; }
+  .scene { position: absolute; inset: 0; z-index: 2; padding: 0 var(--gutter); }
+
+  .hero { display: flex; flex-direction: column; justify-content: center; padding-top: 44px; }
+  h1 { font-weight: 800; font-stretch: 104%; font-size: var(--fs); line-height: .84; letter-spacing: -.045em; }
+  .ln { display: block; position: relative; width: max-content; will-change: transform; }
+  .l2 { margin-left: 11vw; } .l3 { margin-left: 30vw; } .l4 { margin-left: 26vw; }
+  html[lang=fr] .hero h1 { font-stretch: 86%; font-size: calc(var(--fs) * .92); }
+  html[lang=fr] .l2 { margin-left: 6vw; } html[lang=fr] .l3 { margin-left: 25vw; } html[lang=fr] .l4 { margin-left: 20vw; }
+  .o { display: block; color: var(--bg); -webkit-text-stroke: 2px rgba(233,232,224,.42); paint-order: stroke fill; }
+  .f { position: absolute; inset: 0; clip-path: inset(-20% 102% -30% -4%); white-space: nowrap; } .g { display: block; }
+  h1 em { font-family: var(--serif); font-weight: 300; font-size: 1.13em; letter-spacing: -.05em; line-height: .7; }
+  .weave { display: none; }
+  html[data-accent=threads] .g em.plain { display: none; } html[data-accent=threads] .g em.weave { display: inline-block; position: relative; } html[data-accent=threads] .o em { opacity: 0; }
+  .weave svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .weave text { font: inherit; letter-spacing: inherit; stroke-linejoin: round; stroke-linecap: round; }
+  .pocket { position: absolute; left: var(--gutter); bottom: clamp(26px, 6svh, 64px); width: 22vw; min-width: 260px; z-index: 4; }
+  .pocket p { color: var(--muted); font-size: clamp(15px, 1.15vw, 18px); line-height: 1.5; } .pocket .acts { margin-top: 18px; flex-wrap: nowrap; white-space: nowrap; }
+
+  .beyond { display: grid; align-content: center; justify-items: start; visibility: hidden; }
+  .beyond h2 { font: 800 min(10.2vw, 19svh)/.88 var(--display); font-stretch: 104%; letter-spacing: -.045em; }
+  .beyond .w { display: inline-block; overflow: clip; overflow-clip-margin: .02em; padding: .04em .06em .16em 0; margin: -.04em 0 -.16em; vertical-align: top; } .beyond .w > span { display: inline-block; will-change: transform; }
+  .beyond h2 em { font-family: var(--serif); font-weight: 300; font-size: 1.1em; color: var(--mint); letter-spacing: -.04em; }
+  .beyond p { margin: 4svh 0 0 auto; max-width: 40ch; font-size: clamp(17px, 1.5vw, 23px); line-height: 1.5; text-shadow: 0 0 18px var(--bg), 0 0 6px var(--bg); }
+
+  .domains { display: flex; flex-direction: column; padding-top: 12svh; padding-bottom: 7svh; visibility: hidden; }
+  .row { flex: 1; display: grid; grid-template-columns: 7fr 4fr; gap: 3vw; align-items: end; padding-bottom: 3svh; text-decoration: none; }
+  .row h3 { white-space: nowrap; font: 700 min(4.3vw, 8.6svh)/1 var(--display); font-stretch: 102%; letter-spacing: -.035em; transition: transform .35s var(--out); }
+  html[lang=fr] .row h3 { font-stretch: 92%; }
+  .row p { color: var(--muted); font-size: clamp(14px, 1.15vw, 18px); line-height: 1.45; }
+  @media (hover: hover) and (pointer: fine) { .row:hover h3 { transform: translateX(18px); } .row:hover p { color: var(--ivory); } }
+
+  .work { position: relative; z-index: 5; padding: 13svh 0 15svh; } .work .h-sec { margin-bottom: 8svh; } .work .tlink { margin-top: var(--s7); }
+
+  /* ---------- Un seul fil, de la méthode au contact ---------- */
+  .run { position: relative; padding-block: var(--s10) var(--s9); overflow: clip; }
+  .run > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .run .wrap { position: relative; }
+  .run circle { transform-box: fill-box; transform-origin: center; transition: transform .32s var(--out), opacity .2s ease; } .run circle.off { transform: scale(.45); opacity: 0; }
+  .cols { display: grid; grid-template-columns: 6fr 1.7fr 4.3fr; column-gap: var(--s5); align-items: start; }
+  .way { margin-top: var(--s8); } .way li { padding-block: clamp(28px, 5.2svh, 54px); align-items: baseline; }
+  .way h3 { font-size: clamp(34px, 4.6vw, 70px); font-weight: 700; letter-spacing: -.035em; line-height: 1; } html[lang=fr] .way h3 { font-stretch: 86%; }
+  .way p, .jobs .did { grid-column: 3; color: var(--muted); font-size: clamp(16px, 1.2vw, 19px); line-height: 1.5; max-width: 40ch; }
+  .past { margin-top: var(--s10); } .jobs { margin-top: var(--s7); }
+  .jobs li { padding-block: var(--s6); } .jobs h3 { font-size: clamp(26px, 3.1vw, 46px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
+  .jobs .when { font: 400 15px/1.5 var(--mono); color: var(--muted); margin-top: 10px; } .jobs .as { color: var(--ivory); margin-bottom: 4px; }
+  .step span { display: block; margin-left: 20vw; }
+  .climb { font-size: min(10.4vw, 150px); } .climb span { display: block; } .climb span:nth-child(2) { margin-left: 9vw; } .climb span:nth-child(3) { margin-left: 33vw; }
+  .talk { margin-top: var(--s10); } .talk .intro { color: var(--muted); margin: var(--s5) 0 var(--s8); }
+  .mail { display: inline-flex; align-items: flex-end; min-height: 44px; font: 700 clamp(21px, 4.3vw, 66px)/1.15 var(--display); letter-spacing: -.035em; text-decoration: none; padding-bottom: .22em; }
+  .talk .acts { margin-top: var(--s7); }
+
+  @media (max-width: 1199px) { .pocket { width: 34vw; } }
+  @media (max-width: 819px) {
+    :root { --fs: min(15.6vw, 13.5svh); }
+    .hero { justify-content: flex-start; padding-top: 17svh; } h1 { line-height: .88; }
+    .l2 { margin-left: 7vw; } .l3 { margin-left: 12vw; } .l4 { margin-left: 0; }
+    html[lang=fr] .hero h1 { font-stretch: 78%; font-size: calc(var(--fs) * .9); word-spacing: .06em; }
+    html[lang=fr] .l2 { margin-left: 0; } html[lang=fr] .l3 { margin-left: 9vw; } html[lang=fr] .l4 { margin-left: 0; }
+    .pocket { width: auto; right: var(--gutter); bottom: 72px; max-width: 40ch; }
+    .beyond h2 { font-size: 16vw; } html[lang=fr] .beyond h2 { font-size: 14vw; } .beyond p { margin-left: 0; }
+    .domains { padding-top: 13svh; padding-bottom: 72px; } .row { grid-template-columns: 1fr; gap: 6px; align-content: end; padding-bottom: 12px; } .row h3 { font-size: 6.7vw; }
+    .cols { grid-template-columns: 1fr; row-gap: 10px; padding-left: 44px; } .cols > * { grid-column: 1 !important; }
+    .run .h-sec, .run .talk > * { margin-left: 44px; } .run .h-sec { font-size: 10.6vw; } .step span { margin-left: 0; } .climb span:nth-child(2) { margin-left: 0; } .climb span:nth-child(3) { margin-left: 12vw; } .way li { padding-block: 22px; }
+  }
+  svg.flat { top: 0; height: 100%; } html.nogl .row { border-bottom: 1px solid var(--mint); } html.still svg.flat { height: 100svh; }
+  html.still .stage { height: auto; overflow: visible; } html.still .scene { position: relative; min-height: 100svh; visibility: visible; } html.still canvas { height: 100svh; }
+  html.still .pocket { bottom: auto; top: calc(100svh - 200px); } html.still .domains { min-height: 0; padding: 10svh var(--gutter); } html.still .row { padding: 3svh 0; border-bottom: 1px solid var(--mint); } html.still .f { clip-path: none; }
+</style>
+</head>
+<body data-page="accueil">
+<main id="main">
+  <div class="stage">
+    <canvas id="back" aria-hidden="true"></canvas>
+    <section class="scene hero"><h1 aria-label="I build digital systems that matter." data-fr-label="Je bâtis des systèmes numériques qui comptent."></h1></section>
+    <canvas id="front" aria-hidden="true"></canvas>
+    <div class="pocket">
+      <p data-fr="Je transforme des problèmes complexes en solutions fiables, évolutives et utiles.">I transform complex challenges into reliable, scalable and meaningful technology solutions.</p>
+      <div class="acts"><a class="btn" href="#work" data-fr="Voir mes projets">Explore my work</a><a class="tlink" href="pages-contact.html"><span data-fr="Me contacter">Let’s connect</span></a></div>
+    </div>
+    <section class="scene beyond" style="z-index:4">
+      <h2 data-fr="&lt;span class=w>&lt;span>AU-DELÀ&lt;/span>&lt;/span>&lt;br>&lt;span class=w>&lt;span>DU&lt;/span>&lt;/span> &lt;span class=w>&lt;span>&lt;em>code.&lt;/em>&lt;/span>&lt;/span>"><span class="w"><span>BEYOND</span></span><br><span class="w"><span>WRITING</span></span> <span class="w"><span><em>code.</em></span></span></h2>
+      <p data-fr="Tout système commence emmêlé : une question métier, des contraintes, des données, des gens. Le travail consiste à trouver la structure qui s’y cache.">Every system starts tangled: a business question, constraints, data, people. The work is finding the structure inside it.</p>
+    </section>
+    <section class="scene domains" style="z-index:4" aria-label="Expertise">
+      <a class="row" href="pages-expertise.html#strategy"><h3 data-fr="Stratégie technologique">Technology strategy</h3><p data-fr="Traduire des objectifs métier en feuille de route technique.">Turning business goals into a technology roadmap.</p></a>
+      <a class="row" href="pages-expertise.html#architecture"><h3 data-fr="Architecture de solutions">Solution architecture</h3><p data-fr="Décider comment les pièces s’assemblent avant de les construire.">Deciding how the pieces fit before anyone builds them.</p></a>
+      <a class="row" href="pages-expertise.html#software"><h3 data-fr="Ingénierie logicielle">Software engineering</h3><p data-fr="Construire le produit, le livrer et le maintenir.">Building the product, shipping it and maintaining it.</p></a>
+      <a class="row" href="pages-expertise.html#data"><h3 data-fr="Données et analyse">Data and analytics</h3><p data-fr="Transformer des données brutes en éléments de décision.">Turning raw data into something a business can act on.</p></a>
+      <a class="row" href="pages-expertise.html#infrastructure"><h3 data-fr="Infrastructure et systèmes">Infrastructure and systems</h3><p data-fr="Tout garder en marche, sécurisé et observable.">Keeping it all running, secure and observable.</p></a>
+    </section>
+  </div>
+
+  <section class="work on-forest" id="work"><div class="wrap">
+    <h2 class="h-sec" data-fr="PROJETS &lt;em>choisis&lt;/em>">SELECTED <em>work</em></h2>
+    <div class="list" id="list"></div>
+    <a class="tlink" href="pages-work.html"><span data-fr="Voir tous les projets">See all projects</span></a>
+  </div></section>
+
+  <div class="run" id="run">
+    <svg aria-hidden="true"></svg>
+    <div class="wrap">
+      <section>
+        <h2 class="h-sec" data-fr="MA &lt;em>méthode&lt;/em>">MY <em>approach</em></h2>
+        <ol class="way" data-check="À confirmer : les cinq étapes viennent de ton brief, les phrases à droite sont proposées par Claude.">
+          <li class="cols"><h3 data-fr="Comprendre">Understand</h3><p data-fr="Ce dont l’entreprise a besoin, qui s’en servira, et ce qui existe déjà.">What the business needs, who will use it, and what already exists.</p></li>
+          <li class="cols"><h3 data-fr="Définir">Define</h3><p data-fr="Ce que la solution doit faire, ce qu’elle ne fera pas, et comment on saura qu’elle fonctionne.">What the solution must do, what it will not do, and how we will know it works.</p></li>
+          <li class="cols"><h3 data-fr="Concevoir">Design</h3><p data-fr="L’architecture, les données et les compromis, posés par écrit avant de construire.">The architecture, the data and the trade-offs, written down before building starts.</p></li>
+          <li class="cols"><h3 data-fr="Construire et valider">Build and validate</h3><p data-fr="Par petites étapes, chacune testée puis montrée à ceux qui s’en serviront.">In small steps, each one tested and shown to the people who will use it.</p></li>
+          <li class="cols"><h3 data-fr="Améliorer et élargir">Improve and scale</h3><p data-fr="Mesurer l’usage réel, corriger ce qui freine, puis étendre ce qui marche.">Measure real use, fix what slows it down, then grow what works.</p></li>
+        </ol>
+      </section>
+      <section class="past">
+        <h2 class="h-sec step" data-fr="EXPÉRIENCE &lt;span>&lt;em>depuis 2021&lt;/em>&lt;/span>">EXPERIENCE <span><em>since 2021</em></span></h2>
+        <ol class="jobs" data-check="À confirmer : postes et dates repris de ta page About en ligne et des CV en PDF.">
+          <li class="cols"><div><h3>Ecobank Transnational</h3><p class="when" data-fr="Depuis novembre 2024">Since November 2024</p></div><div class="did"><p class="as" data-fr="Développeur web et SQL">Web and SQL developer</p><p data-fr="Automatisation de l’évaluation des risques des portefeuilles de prêts, et fonctions SQL qui en calculent les indicateurs.">Automating loan portfolio risk assessment, and writing the SQL functions that compute its indicators.</p></div></li>
+          <li class="cols"><div><h3>Ecobank Togo</h3><p class="when" data-fr="Mai à novembre 2024">May to November 2024</p></div><div class="did"><p class="as" data-fr="Développeur web">Web developer</p><p data-fr="Conduite du projet d’automatisation des prêts au personnel, de l’interface au serveur.">Ran the staff loan automation project, front end and back end.</p></div></li>
+          <li class="cols"><div><h3>Artifice Corporation</h3><p class="when" data-fr="Mai 2023 à février 2024">May 2023 to February 2024</p></div><div class="did"><p class="as" data-fr="Développeur web">Web developer</p><p data-fr="Le site d’une exposition nationale et la plateforme d’un incubateur de startups, avec Laravel.">An exhibition website and a startup incubator platform, both in Laravel.</p></div></li>
+          <li class="cols"><div><h3>KY Digitals</h3><p class="when" data-fr="Depuis juin 2021">Since June 2021</p></div><div class="did"><p class="as" data-fr="Développeur principal">Lead developer</p><p data-fr="Applications web pour des clients, avec React, Next.js et Express.">Web applications for clients, with React, Next.js and Express.</p></div></li>
+        </ol>
+        <div class="cols"><a class="tlink" style="grid-column:3" href="pages-about.html#career"><span data-fr="Voir tout le parcours">See the full career</span></a></div>
+      </section>
+      <section class="talk">
+        <h2 class="h-sec climb" data-fr="&lt;span>VOUS AVEZ&lt;/span> &lt;span>UN DÉFI&lt;/span> &lt;span>EN &lt;em>tête ?&lt;/em>&lt;/span>"><span>HAVE A</span> <span>CHALLENGE</span> <span>IN <em>mind?</em></span></h2>
+        <p class="intro" data-fr="Transformons vos idées en solutions qui fonctionnent.">Let’s turn your ideas into working solutions.</p>
+        <a class="mail" id="mail" href="mailto:kybalooflo@gmail.com" data-check="À confirmer : l’adresse affichée aujourd’hui sur ton site.">kybalooflo@gmail.com</a>
+        <div class="acts"><a class="btn" href="pages-contact.html" data-fr="Envoyer un message">Send a message</a><a class="tlink" href="https://linkedin.com/in/kybaloo" target="_blank" rel="noopener"><span>LinkedIn</span></a><a class="tlink" href="https://github.com/kybaloo" target="_blank" rel="noopener"><span>GitHub</span></a></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script src="fil.js"></script>
+<script>
+$('h1').innerHTML = (FR ? ['JE BÂTIS', 'DES SYSTÈMES', 'NUMÉRIQUES', 'QUI <em>comptent.</em>'] : ['I BUILD', 'DIGITAL', 'SYSTEMS', 'THAT <em>matter.</em>']).map((t, i) => `<span class="ln l${i + 1}" aria-hidden="true"><span class="o">${t}</span><span class="f"><span class="g">${t}</span></span></span>`).join('');
+
+/* Index : le nom d'abord, l'image près du curseur */
+const FRONT = ['smartloan', 'univ-check', 'issuesync', 'expo-mit'].map(id => PROJECTS.find(p => p.id === id)), list = $('#list');
+list.innerHTML = FRONT.map((p, i) => `<a class="proj" data-i="${i}" data-proj="${p.id}" href="${p.page || '#'}${p.page && FR ? '?fr' : ''}" aria-haspopup="dialog"${p.check ? ` data-check="${p.check}"` : ''}><b>${p.name}</b><span class="what">${T(p.what)}</span>${shot(p, true)}</a>`).join('');
+const peek = $('#peek');
+if (window.gsap && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  peek.innerHTML = FRONT.map(p => shot(p, true)).join('');
+  const shots = [...peek.children], px = gsap.quickTo(peek, 'x', { duration: .5, ease: 'power3' }), py = gsap.quickTo(peek, 'y', { duration: .5, ease: 'power3' }); let cur = -1, z = 0;
+  const at = e => [Math.min(e.clientX + 36, innerWidth - peek.offsetWidth - 20), Math.max(20, Math.min(e.clientY - peek.offsetHeight / 2, innerHeight - peek.offsetHeight - 20))];
+  hidePeek = () => { if (cur < 0) return; cur = -1; gsap.to(peek, { autoAlpha: 0, duration: .18, overwrite: 'auto', onComplete: () => gsap.set(shots, { clipPath: 'inset(0 0 100% 0)' }) }); };
+  list.addEventListener('pointermove', e => {
+    const b = e.target.closest('.proj'); if (!b || sheet.open) return hidePeek();
+    const [x, y] = at(e), i = +b.dataset.i; if (cur < 0) { gsap.set(peek, { x, y }); gsap.to(peek, { autoAlpha: 1, duration: .15, overwrite: 'auto' }); } px(x); py(y);
+    if (i !== cur) { cur = i; gsap.set(shots[i], { zIndex: ++z, clipPath: 'inset(0 0 100% 0)' }); gsap.to(shots[i], { clipPath: 'inset(0 0 0% 0)', duration: still ? .01 : .45, ease: 'expo.out' }); }
+  });
+  list.addEventListener('pointerleave', () => hidePeek());
+}
+
+/* Le fil : emmêlé à la première étape, droit à la dernière, un nœud par poste, puis une seule ligne sous l'adresse */
+const run = $('#run');
+function drawRun() {
+  const o = run.getBoundingClientRect(), W = o.width, H = o.height, small = innerWidth < 820, box = e => { const r = e.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height, r: r.right - o.left, b: r.bottom - o.top }; };
+  const way = $$('.way li').map(box), jobs = $$('.jobs li').map(box), mail = box($('#mail')), p3 = box($('.way p')), left = box($('.way h3')).x, head = box($('.run .h-sec'));
+  const cx = small ? left - 28 : p3.x - Math.max(86, W * .1), top = way[0].y - (small ? 30 : 10), calm = way[4].y + way[4].h * .5, amp = small ? 18 : Math.min(124, W * .082), yEnd = mail.y + mail.h - (document.documentElement.classList.contains('notes') ? 40 : 2), turn = small ? 22 : 120;
+  let out = ''; const J = small ? 4 : 7, CUT = 20;
+  for (let s = 0; s < 5; s++) for (let j = 0; j < J; j++) {
+    /* cinq faisceaux de quelques fils : écartés dans le nœud, confondus une fois rangés */
+    const k = s - 2, v = J > 1 ? j / (J - 1) * 2 - 1 : 0, p = s * 1.35; let d = '';
+    for (let i = 0; i <= 520; i++) {
+      const u = i / 520, y0 = top + u * (calm - top), e = (1 - u) ** 1.5, t = u * (small ? 34 : 25);
+      const x = cx + k * 5 + e * amp * (.86 * Math.sin(t + p + v * .13) + .34 * Math.sin(t * .41 + p * 2.1) + v * .13 * Math.cos(t * .7 + p)), y = y0 + e * ((small ? 26 : 92) * Math.cos(t * .83 + p * 1.7 + v * .1) + v * 9 * Math.sin(t * .6));
+      d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    const x = cx + k * 5, lead = j === (J >> 1);
+    /* au-dessus du nœud, les fils arrivent du bord droit de l'écran */
+    const [, x0, y0, xn, yn] = d.match(/^M([-\d.]+) ([-\d.]+)(?:L[-\d.]+ [-\d.]+){2}L([-\d.]+) ([-\d.]+)/).map(Number), n = Math.hypot(xn - x0, yn - y0) || 1, back = small ? 46 : 84, in0 = small ? head.y - 62 + s * 5 + v * 3 : top - 150 + s * 9 + v * 5;
+    /* la courbe d'entrée est tangente au premier tour du nœud : aucun angle */
+    const pts = d.slice(1).split('L'), ink = `fill="none" stroke="${Math.abs(v) === 1 || (lead && !k) ? '#6CC3A2' : '#3f8a70'}" stroke-opacity="${lead ? .95 : Math.abs(v) === 1 ? .8 : .5}" stroke-width="${lead ? 1.4 : 1.1}"`;
+    const part = (q, ya, yb) => { out += `<path d="${q}" data-a="${ya.toFixed(1)}" data-b="${yb.toFixed(1)}" ${ink}/>`; };
+    part(`M${W + 10} ${in0}C${W * (small ? .2 : .78)} ${in0 - (small ? 6 : 20)} ${x0 - (xn - x0) / n * back} ${y0 - (yn - y0) / n * back} ${x0} ${y0}`, top - innerHeight * .4, top);
+    for (let c = 0; c < CUT; c++) part('M' + pts.slice(c * 520 / CUT, (c + 1) * 520 / CUT + 1).join('L'), top + (calm - top) * c / CUT, top + (calm - top) * (c + 1) / CUT);
+    if (lead) {
+      const yb = small ? yEnd - 60 : mail.y - 140; part(`M${pts[520]}L${x} ${yb}`, calm, yb);
+      part(small ? `M${x} ${yb}C${x} ${yEnd - 20} ${x + 10} ${yEnd} ${mail.x} ${yEnd}L${mail.r} ${yEnd}` : `M${x} ${yb}C${x} ${yEnd - 20} ${x - 60} ${yEnd} ${Math.min(x - turn, mail.r)} ${yEnd}L${mail.x} ${yEnd}`, yb, yb + 230);
+    }
+  }
+  jobs.forEach((j, i) => { const y = j.y + (small ? 50 : 56), now = i === 0 || i === 3; out += `<circle cx="${cx}" cy="${y}" r="${small ? 9 : 12}" fill="${now ? '#6CC3A2' : '#101512'}" stroke="#6CC3A2" stroke-width="1.6"/>`; });
+  const svg = $('svg', run); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = out;
+  if (!still) follow.set(svg, jobs.map(j => j.y + (small ? 50 : 56)));
+}
+
+/* Le fil suit la lecture : sa pointe reste aux trois quarts de l'écran, chaque nœud se ferme quand elle l'atteint.
+   Seuls les tronçons en cours de tracé changent : le reste de la page n'est pas repeint. */
+const follow = (() => {
+  let parts = [], dots = [], tip = null, live = false, last = 0;
+  const want = () => innerHeight * .74 - run.getBoundingClientRect().top;
+  function paint(y) {
+    for (const p of parts) {
+      const f = y <= p.a ? 0 : y >= p.b ? 1 : (y - p.a) / (p.b - p.a); if (f === p.f) continue;
+      if (!f !== !p.f || p.f === undefined) p.el.style.visibility = f ? '' : 'hidden'; p.f = f;
+      if (f === 1 || !f) p.el.style.strokeDasharray = ''; else { const l = p.l ||= p.el.getTotalLength(); p.el.style.strokeDasharray = `${(l * f).toFixed(1)} ${l + 4}`; }
+    }
+    for (const c of dots) c.el.classList.toggle('off', y < c.y);
+  }
+  function frame(n) {
+    if (!live) { last = 0; return; } const dt = last ? Math.min(50, n - last) * (window.FIL_RATE || 1) : 16, to = want(); last = n;
+    if (parts.length && to !== tip) { tip += (to - tip) * (1 - Math.exp(-dt / 130)); if (Math.abs(to - tip) < .5) tip = to; paint(tip); } requestAnimationFrame(frame);
+  }
+  new IntersectionObserver(([e]) => { const was = live; live = e.isIntersecting; if (live && !was) requestAnimationFrame(frame); }, { rootMargin: '10% 0px' }).observe(run);
+  return { set(svg, ys) { parts = [...svg.querySelectorAll('path')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b })); dots = [...svg.querySelectorAll('circle')].map((el, i) => ({ el, y: ys[i] })); if (tip === null) tip = want(); paint(tip); } };
+})();
+document.fonts.ready.then(drawRun); addEventListener('resize', drawRun); addEventListener('load', drawRun);
+</script>
+<script src="fil-scene.js"></script>
+<i id="fin" hidden></i>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,200..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../pages/fil.css">
+<title>Le fil en mouvement, planche de la phase 4</title>
+<style>
+  .head { position: relative; overflow: clip; padding: clamp(40px, 8vh, 96px) 0 var(--s8); }
+  .head h1 { font-size: min(11.6vw, 180px); } .head h1 span { display: block; white-space: nowrap; } .head h1 span + span { margin-left: 13vw; }
+  .head h1 em { font-weight: 300; }
+  .head p { margin: var(--s6) 0 0 auto; max-width: 46ch; }
+
+  .bench { padding-bottom: var(--s9); }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s7); margin-bottom: var(--s6); }
+  .pick h2 { font: 500 var(--t-text)/1.4 var(--body); color: var(--muted); margin-bottom: 6px; }
+  .pick ul { display: flex; flex-wrap: wrap; gap: 0 22px; }
+  .pick button { border: 0; background: none; padding: 0; min-height: 44px; color: var(--ivory); cursor: pointer; font: 700 clamp(21px, 2vw, 28px)/1.2 var(--display); letter-spacing: -.025em; }
+  .pick button[aria-pressed=true] { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(24px, 2.25vw, 32px); letter-spacing: -.03em; color: var(--mint); }
+  @media (hover: hover) and (pointer: fine) { .pick button { transition: opacity .18s ease; } .pick ul:hover button:not(:hover) { opacity: .6; } }
+
+  .stage { position: relative; background: #0b0f0d; overflow: hidden; scroll-margin-top: 16px; }
+  .stage iframe { position: absolute; top: 0; left: 50%; border: 0; transform-origin: 0 0; background: var(--bg); }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0b0f0d; } .stage img[hidden] { display: none; }
+  .desk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .desk .say { flex: 1 1 260px; min-height: 1.6em; color: var(--ivory); }
+  .seg { display: flex; border: 1px solid var(--field); border-radius: 999px; padding: 3px; } .seg button, .alone { min-height: 38px; border: 0; border-radius: 999px; background: none; color: var(--ivory); font: 500 15px var(--body); padding: 0 14px; cursor: pointer; }
+  .seg button[aria-pressed=true], .alone[aria-pressed=true] { background: var(--ivory); color: var(--bg); } .alone { border: 1px solid var(--field); min-height: 46px; padding: 0 18px; }
+  .seg button:active, .alone:active { transform: scale(.97); } .seg button, .alone { transition: transform .14s var(--out); }
+
+  .card { display: grid; grid-template-columns: 5fr 7fr; gap: var(--s5) var(--s7); padding-top: var(--s6); }
+  .card h3 { font: 800 clamp(34px, 4vw, 60px)/.95 var(--display); letter-spacing: -.04em; } .card .intro { margin-top: var(--s4); }
+  .card .facts dt { line-height: 1.55; }
+
+  .part { padding-block: var(--s9) 0; } .part > .wrap > .intro { margin-top: var(--s5); color: var(--muted); }
+  .curves { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6); margin: var(--s7) 0 var(--s5); }
+  .curves svg { display: block; width: 100%; height: auto; overflow: visible; } .curves b { display: block; margin-top: var(--s4); font: 700 24px/1.2 var(--display); letter-spacing: -.025em; } .curves p { color: var(--muted); font-size: 16px; margin-top: 6px; } .curves code { font: 400 14px/1.6 var(--mono); color: var(--ivory); }
+  .refuse { margin-top: var(--s7); } .refuse li { display: grid; grid-template-columns: 5fr 7fr; gap: 6px var(--s7); padding: var(--s5) 0; border-top: 1px solid var(--line); align-items: baseline; }
+  .refuse b { font: 700 clamp(22px, 2.2vw, 32px)/1.1 var(--display); letter-spacing: -.025em; } .refuse p { color: var(--muted); }
+  .scroll { overflow-x: auto; margin-top: var(--s7); } table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 16px; line-height: 1.5; } th { text-align: left; font-weight: 500; color: var(--muted); font-size: 15px; } th, td { padding: 14px 28px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; } td:first-child { color: var(--muted); } td.n { font-family: var(--mono); font-size: 15px; white-space: nowrap; color: var(--ivory); }
+  footer { padding: var(--s9) 0 var(--s8); color: var(--muted); } footer a { color: var(--ivory); }
+  @media (max-width: 819px) { .pick, .card, .curves, .refuse li { grid-template-columns: 1fr; } .head h1 span + span { margin-left: 5vw; } .desk { gap: 10px; } .card .facts > div { grid-template-columns: 1fr; gap: 2px; }
+    table { min-width: 0; } table, tbody, tr, td { display: block; } thead { display: none; } tr { padding: 14px 0; border-bottom: 1px solid var(--line); } th, td { border: 0; padding: 2px 0; } td.n { white-space: normal; } td.n:last-child::before { content: "Limite : "; color: var(--muted); } }
+</style>
+</head>
+<body data-page="mouvement">
+<main id="main">
+  <header class="head"><div class="wrap">
+    <h1 class="h-sec"><span>LE FIL</span><span><em>en mouvement</em></span></h1>
+    <p class="intro">Le fil s’emmêle, se tend, relie. Un mouvement n’existe sur le site que s’il raconte un de ces trois gestes, ou s’il répond à un clic. Choisis-en un : il se joue dans la vraie maquette, et tu peux reprendre la main à tout moment.</p>
+  </div></header>
+
+  <section class="bench" id="banc"><div class="wrap">
+    <div class="pick" id="pick"></div>
+    <div class="stage" id="stage"><img id="film" alt="Film du passage de l’aperçu à l’étude de cas, ralenti quatre fois" hidden></div>
+    <div class="desk">
+      <p class="say" id="say" role="status"></p>
+      <button class="btn" id="again">Rejouer</button>
+      <div class="seg" role="group" aria-label="Vitesse" id="rate"><button data-v="1" aria-pressed="true">Vitesse réelle</button><button data-v=".25" aria-pressed="false">Quatre fois plus lent</button></div>
+      <div class="seg" role="group" aria-label="Écran" id="size"><button data-v="large" aria-pressed="true">Ordinateur</button><button data-v="phone" aria-pressed="false">Téléphone</button></div>
+      <button class="alone" id="calm" aria-pressed="false">Mouvement réduit</button>
+    </div>
+    <div class="card" id="card"></div>
+  </div></section>
+
+  <section class="part"><div class="wrap">
+    <h2 class="h2">Trois courbes pour l’interface</h2>
+    <p class="intro">Tout part vite et se pose en douceur, parce qu’un clic attend une réponse immédiate. Une sortie est toujours plus courte que l’entrée. L’ouverture et la traversée gardent leurs propres courbes, plus lentes : elles racontent, elles ne répondent pas.</p>
+    <div class="curves" id="curves"></div>
+    <button class="btn" id="race">Voir les trois ensemble</button>
+  </div></section>
+
+  <section class="part"><div class="wrap">
+    <h2 class="h2">Ce qui ne bouge pas</h2>
+    <ul class="refuse">
+      <li><b>Les textes et les images au défilement</b><p>Ils sont là quand tu arrives dessus. Les blocs qui montent en fondu un par un retardent la lecture, et tous les sites faits à la chaîne le font.</p></li>
+      <li><b>La molette</b><p>Le défilement reste celui du navigateur : ni ralenti, ni accroché, ni détourné. La scène d’accueil avance et recule avec lui.</p></li>
+      <li><b>Le curseur et les boutons</b><p>Pas de curseur dessiné, pas de bouton aimanté. Un bouton se contente de s’enfoncer sous le clic, en 140 ms.</p></li>
+      <li><b>Les captures de projets</b><p>Pas de parallaxe dessus. La profondeur vient du ruban, qui passe devant et derrière les lettres, et des lignes du titre qui partent à des vitesses différentes.</p></li>
+      <li><b>L’arrivée sur le site</b><p>Aucun écran de chargement. Le titre, le texte et les boutons ne dépendent pas du ruban : s’il ne se charge jamais, la page reste entière.</p></li>
+    </ul>
+  </div></section>
+
+  <section class="part"><div class="wrap">
+    <h2 class="h2">Ce que la relecture a changé</h2>
+    <p class="intro">Les maquettes de pages avaient déjà quelques mouvements. Je les ai relus un par un avant d’en ajouter.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Corrections"><table>
+      <thead><tr><th>Avant</th><th>Après</th><th>Pourquoi</th></tr></thead>
+      <tbody>
+        <tr><td>Fermer le menu ou l’aperçu pendant son ouverture le faisait sauter, puis repartir du bout</td><td>Il repart de l’endroit exact où il se trouve</td><td>On change d’avis en cours de geste : l’écran doit suivre sans à-coup</td></tr>
+        <tr><td>Boutons de l’accueil entièrement visibles après 2 s</td><td>Entièrement visibles à 0,8 s, cliquables dès le départ</td><td>Un recruteur pressé ne doit pas attendre la fin d’une animation</td></tr>
+        <tr><td>Scène d’accueil longue de 4,6 écrans, partout</td><td>3,8 écrans sur ordinateur, 2,8 au téléphone</td><td>Au pouce, chaque écran coûte un geste</td></tr>
+        <tr><td>Aperçu sur téléphone fermé seulement par son bouton</td><td>Il se tire aussi vers le bas, au doigt</td><td>C’est le geste que tout le monde essaie d’abord</td></tr>
+        <tr><td>Ouvrir l’étude de cas coupait net d’une page à l’autre</td><td>L’aperçu s’élargit et devient la couverture, le nom grandit avec lui</td><td>On comprend qu’on entre dans le même projet</td></tr>
+        <tr><td>Mouvement réduit : tout était coupé</td><td>Les déplacements disparaissent, les fondus courts restent</td><td>Un changement d’état doit rester visible</td></tr>
+        <tr><td>Fil de l’accueil tracé d’un seul tenant au défilement : 22 ms par image</td><td>Tracé par tronçons : 17 ms</td><td>Seule la partie en cours de dessin est repeinte</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="part"><div class="wrap">
+    <h2 class="h2">Ce que j’ai mesuré</h2>
+    <p class="intro">Sur ton PC, dans ces maquettes. Aucun vrai téléphone n’a encore été essayé : c’est la première chose à faire avec le site codé.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Mesures"><table>
+      <thead><tr><th>Mesure</th><th>Résultat</th><th>Limite fixée</th></tr></thead>
+      <tbody>
+        <tr><td>La traversée, écran d’ordinateur</td><td class="n">60 images par seconde</td><td class="n">60</td></tr>
+        <tr><td>La traversée, format téléphone</td><td class="n">58 images par seconde</td><td class="n">60</td></tr>
+        <tr><td>Démêler, format téléphone, processeur ralenti 4 fois</td><td class="n">18 ms par image</td><td class="n">24 ms</td></tr>
+        <tr><td>Démêler, format téléphone, processeur ralenti 6 fois</td><td class="n">26 ms par image</td><td class="n">24 ms, dépassée</td></tr>
+        <tr><td>Scripts d’animation de l’accueil, compressés</td><td class="n">51 Ko, GSAP compris</td><td class="n">60 Ko</td></tr>
+        <tr><td>Débordements, 6 pages en 2 langues et 6 largeurs</td><td class="n">0</td><td class="n">0</td></tr>
+      </tbody>
+    </table></div>
+    <p class="intro" style="max-width:62ch">Si l’appareil ne suit pas pendant deux secondes, le ruban perd un fil sur deux, puis se fige. Sans WebGL, il est remplacé par son dessin fixe. Avec le mouvement réduit, rien n’est épinglé et tout est déjà dessiné.</p>
+  </div></section>
+  <footer><div class="wrap"><p>Pages complètes : <a href="../pages/pages-accueil.html">Accueil</a>, <a href="../pages/pages-work.html">Projets</a>, <a href="../pages/pages-issuesync.html">IssueSync</a>, <a href="../pages/pages-about.html">À propos</a>, <a href="../pages/pages-expertise.html">Expertise</a>, <a href="../pages/pages-contact.html">Contact</a>.</p></div></footer>
+</main>
+<script src="banc.js"></script>
+</body>
+</html>
