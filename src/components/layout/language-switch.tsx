@@ -1,55 +1,51 @@
 'use client';
 
-import {useTranslations} from 'next-intl';
+import {useLocale, useTranslations} from 'next-intl';
 import {useSearchParams} from 'next/navigation';
 import {Suspense} from 'react';
 import {Link, usePathname} from '@/i18n/navigation';
-import {routing} from '@/i18n/routing';
+import {routing, type Locale} from '@/i18n/routing';
 
-function Links({current, search}: {current: string; search: string}) {
+/** Chaque langue se nomme elle-même : c'est ce que cherche qui ne lit pas l'autre. */
+const NAMES: Record<Locale, string> = {en: 'English', fr: 'Français'};
+
+function Links({search}: {search: string}) {
   const t = useTranslations('language');
+  const current = useLocale();
   // Chemin sans préfixe de langue : le même dans l'autre langue.
   const pathname = usePathname();
 
   return (
-    <nav aria-label={t('label')} className="flex items-center gap-1">
-      {routing.locales.map((locale, index) => (
-        <span key={locale} className="flex items-center gap-1">
-          {index > 0 && (
-            <span aria-hidden className="text-muted-foreground">
-              /
-            </span>
-          )}
-          <Link
-            href={`${pathname}${search}`}
-            locale={locale}
-            hrefLang={locale}
-            aria-current={locale === current ? 'true' : undefined}
-            className={
-              locale === current
-                ? 'font-mono text-xs tracking-widest text-primary uppercase'
-                : 'font-mono text-xs tracking-widest text-muted-foreground uppercase hover:text-foreground'
-            }
-          >
-            {locale}
-          </Link>
-        </span>
+    <div role="group" aria-label={t('label')} className="flex">
+      {routing.locales.map((locale) => (
+        <Link
+          key={locale}
+          href={`${pathname}${search}`}
+          locale={locale}
+          lang={locale}
+          hrefLang={locale}
+          aria-label={`${locale.toUpperCase()}, ${NAMES[locale]}`}
+          aria-current={locale === current ? 'true' : undefined}
+          className="inline-flex min-h-11 min-w-9 items-center justify-center px-2 text-muted-foreground [transition:color_180ms_ease] hover:text-foreground aria-[current]:font-semibold aria-[current]:text-foreground"
+        >
+          {locale.toUpperCase()}
+        </Link>
       ))}
-    </nav>
+    </div>
   );
 }
 
-function WithSearch({current}: {current: string}) {
+function WithSearch() {
   const query = useSearchParams().toString();
-  return <Links current={current} search={query ? `?${query}` : ''} />;
+  return <Links search={query ? `?${query}` : ''} />;
 }
 
-export function LanguageSwitch({current}: {current: string}) {
+export function LanguageSwitch() {
   // `useSearchParams` rend la page dynamique sans Suspense : en attendant,
   // le sélecteur sert déjà la page courante, sans la chaîne de requête.
   return (
-    <Suspense fallback={<Links current={current} search="" />}>
-      <WithSearch current={current} />
+    <Suspense fallback={<Links search="" />}>
+      <WithSearch />
     </Suspense>
   );
 }

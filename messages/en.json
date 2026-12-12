@@ -4,25 +4,28 @@
     "description": "Florentin Tchangai designs, builds, and evolves software systems from Lomé, Togo. Bilingual portfolio of a software engineer and solution architect."
   },
   "nav": {
-    "primaryLabel": "Main navigation",
+    "primaryLabel": "Main",
     "home": "Home",
-    "expertise": "Expertise",
     "work": "Work",
     "about": "About",
+    "expertise": "Expertise",
     "contact": "Contact",
-    "bookCall": "Book a call"
+    "menu": "Menu"
+  },
+  "links": {
+    "email": "Email",
+    "cv": "Download CV"
   },
   "language": {
-    "label": "Change language",
-    "fr": "French",
-    "en": "English"
+    "label": "Change language"
   },
   "footer": {
-    "rights": "All rights reserved.",
-    "builtWith": "Designed and built in Lomé."
+    "navLabel": "Footer",
+    "elsewhereLabel": "Elsewhere",
+    "backToTop": "Back to top"
   },
   "a11y": {
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to content"
   },
   "notFound": {
     "title": "Page not found"

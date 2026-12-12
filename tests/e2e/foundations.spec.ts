@@ -53,13 +53,13 @@ test('les anciens chemins localisés répondent 404', async ({request}) => {
 
 test('le sélecteur de langue garde la page courante', async ({page}) => {
   await page.goto('/fr/about');
-  await page.getByRole('link', {name: 'en', exact: true}).click();
+  await page.getByRole('banner').getByRole('link', {name: 'English'}).click();
   await expect(page).toHaveURL(/\/en\/about$/);
 });
 
 test('le sélecteur de langue garde aussi la chaîne de requête', async ({page}) => {
   await page.goto('/fr/about?ref=test');
-  await page.getByRole('link', {name: 'en', exact: true}).click();
+  await page.getByRole('banner').getByRole('link', {name: 'English'}).click();
   await expect(page).toHaveURL(/\/en\/about\?ref=test$/);
 });
 
@@ -76,8 +76,9 @@ test('hreflang : /en et /fr avec le même chemin, x-default vers /en', async ({r
 test('le lien d’évitement mène au contenu principal', async ({page}) => {
   await page.goto('/fr');
   await page.keyboard.press('Tab');
-  const skip = page.getByRole('link', {name: 'Aller au contenu principal'});
+  const skip = page.getByRole('link', {name: 'Aller au contenu'});
   await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
   await expect(page.locator('#main')).toBeVisible();
 });
 
@@ -121,23 +122,39 @@ test('/admin renvoie 410 Gone pour toutes les méthodes', async ({request}) => {
   }
 });
 
-test('une URL inconnue sous une locale valide affiche le 404 stylé du site', async ({page}) => {
-  const response = await page.goto('/fr/page-inexistante');
-  expect(response?.status()).toBe(404);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-  await expect(page.getByRole('heading', {name: 'Page introuvable'})).toBeVisible();
-  await expect(page.getByRole('link', {name: 'Accueil'})).toBeVisible();
+// Sans JavaScript : la page 404 doit arriver entière du serveur.
+test.describe('404', () => {
+  test.use({javaScriptEnabled: false});
+
+  for (const [path, locale, title, home] of [
+    ['/fr/page-inexistante', 'fr', 'Page introuvable', 'Accueil'],
+    ['/en/zzz', 'en', 'Page not found', 'Home'],
+    ['/fr/work/zzz/zzz', 'fr', 'Page introuvable', 'Accueil'],
+    ['/fr/absent.pdf', 'fr', 'Page introuvable', 'Accueil'],
+    // Adresses que le proxy laisse passer : la langue est inconnue.
+    ['/foo.txt', 'en', 'Page not found', 'Home'],
+    ['/foo/bar.txt', 'en', 'Page not found', 'Home'],
+    ['/api/nope', 'en', 'Page not found', 'Home'],
+  ] as const) {
+    test(`${path} affiche la page du site en « ${locale} »`, async ({page}) => {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(404);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.getByRole('heading', {level: 1, name: title})).toBeVisible();
+      await expect(page.getByRole('main').getByRole('link', {name: home})).toHaveAttribute(
+        'href',
+        `/${locale}`,
+      );
+      await expect(page.getByRole('banner')).toBeVisible();
+      await expect(page).toHaveTitle(`${title} — Florentin Tchangai`);
+    });
+  }
 });
 
-test.describe('404 sans préfixe de langue', () => {
-  test.use({locale: 'de-DE'});
-
-  test('une URL totalement inconnue, sans préfixe de langue, affiche aussi le 404 stylé', async ({
-    page,
-  }) => {
-    const response = await page.goto('/chemin-au-hasard');
-    expect(response?.status()).toBe(404);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('heading', {name: 'Page not found'})).toBeVisible();
-  });
+test('une adresse inconnue sans langue mène à la page 404 traduite', async ({page}) => {
+  const response = await page.goto('/chemin-au-hasard');
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveURL(/\/fr\/chemin-au-hasard$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.getByRole('heading', {name: 'Page introuvable'})).toBeVisible();
 });

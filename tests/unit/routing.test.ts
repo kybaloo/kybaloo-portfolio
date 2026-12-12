@@ -39,11 +39,6 @@ describe('messages', () => {
     expect(keys(fr)).toEqual(keys(en));
   });
 
-  it('ne garde pas de clé de navigation sans usage', () => {
-    expect('writing' in en.nav).toBe(false);
-    expect('writing' in fr.nav).toBe(false);
-  });
-
   it('ne laisse aucune valeur vide dans les deux langues', () => {
     for (const messages of [fr, en]) {
       expect(entries(messages).filter(([, v]) => v.trim() === '')).toEqual([]);

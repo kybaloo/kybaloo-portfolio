@@ -16,5 +16,8 @@ export const config = {
   // (ancienne page d'administration supprimée) : si next-intl réécrivait
   // /admin en /fr/admin avant que ce gestionnaire ne soit atteint, l'URL
   // supprimée redeviendrait accessible.
-  matcher: '/((?!(?:api|studio|admin|_next|_vercel)(?:/|$)|.*\\..*).*)',
+  //
+  // Sous une langue, il s'applique à tout, même avec un point : il transmet la
+  // langue à la page 404, qui ne la connaît pas autrement.
+  matcher: ['/((?!(?:api|studio|admin|_next|_vercel)(?:/|$)|.*\\..*).*)', '/(en|fr)/:path*'],
 };

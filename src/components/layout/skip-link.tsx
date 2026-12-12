@@ -5,7 +5,7 @@ export function SkipLink() {
   return (
     <a
       href="#main"
-      className="sr-only rounded-full bg-foreground text-sm font-semibold text-background focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4.5 focus:py-3"
+      className="fixed -top-20 left-4 z-60 rounded-full bg-foreground px-4.5 py-3 font-semibold text-background focus:top-4"
     >
       {t('skipToContent')}
     </a>

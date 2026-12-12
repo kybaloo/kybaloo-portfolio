@@ -68,7 +68,8 @@ Vercel's `VERCEL_PROJECT_PRODUCTION_URL` in production, then to
 ```
 src/
   app/
-    (site)/[locale]/   Routes for the bilingual site (layout, home, 404)
+    (site)/[locale]/   Routes for the bilingual site (layout, pages)
+    global-not-found.tsx The only 404 page, in the visitor's language
     admin/              Legacy admin path — returns 410 Gone
     robots.ts           robots.txt
     sitemap.ts          sitemap.xml

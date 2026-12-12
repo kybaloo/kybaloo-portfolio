@@ -1,12 +1,10 @@
 import type {Metadata, Viewport} from 'next';
-import {NextIntlClientProvider, hasLocale} from 'next-intl';
+import {hasLocale} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {VisualEditing} from 'next-sanity/visual-editing';
 import {draftMode} from 'next/headers';
 import {notFound} from 'next/navigation';
-import {SiteFooter} from '@/components/layout/site-footer';
-import {SiteHeader} from '@/components/layout/site-header';
-import {SkipLink} from '@/components/layout/skip-link';
+import {SiteFrame} from '@/components/layout/site-frame';
 import {PALETTE} from '@/fil/palette';
 import {getPathname} from '@/i18n/navigation';
 import {routing} from '@/i18n/routing';
@@ -17,6 +15,12 @@ import {SanityLive} from '@/sanity/lib/live';
 import '@/styles/globals.css';
 
 export const viewport: Viewport = {themeColor: PALETTE.background, colorScheme: 'dark'};
+
+// Toute autre valeur est une adresse inconnue (/foo.txt, une page absente) :
+// Next.js sert alors `global-not-found.tsx`. Le réglage vaut pour toutes les
+// pages de ce dossier. Un `notFound()` levé ici ou dans une page répondrait bien
+// 404, mais avec un corps vide tant que JavaScript n'a pas pris la main.
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({locale}));
@@ -91,15 +95,8 @@ export default async function LocaleLayout({
           dangerouslySetInnerHTML={{__html: JSON.stringify(getWebSiteJsonLd())}}
         />
       </head>
-      <body className="flex min-h-svh flex-col">
-        <NextIntlClientProvider>
-          <SkipLink />
-          <SiteHeader />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
-        </NextIntlClientProvider>
+      <body id="top" className="flex min-h-svh flex-col">
+        <SiteFrame>{children}</SiteFrame>
         {isDraft && (
           <>
             {/*

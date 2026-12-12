@@ -1,4 +1,18 @@
-export const SITE = {
+import type {Locale} from '@/i18n/routing';
+
+type Site = {
+  name: string;
+  role: Record<Locale, string>;
+  location: string;
+  github: string;
+  linkedin: string;
+  npm: string;
+  email: string;
+  /** CV à télécharger, un par langue. Le lien ne s'affiche que s'il est défini. */
+  cv?: Record<Locale, string>;
+};
+
+export const SITE: Readonly<Site> = {
   name: 'Florentin Tchangai',
   role: {
     en: 'Software engineer and solution architect',
@@ -9,7 +23,16 @@ export const SITE = {
   linkedin: 'https://linkedin.com/in/kybaloo',
   npm: 'https://www.npmjs.com/~kybaloo',
   email: 'tchangaiflorentin6@gmail.com',
-} as const;
+};
+
+/** Pages du site, dans l'ordre de la barre. `key` est aussi la clé du libellé dans `nav`. */
+export const NAV = [
+  {href: '/', key: 'home'},
+  {href: '/work', key: 'work'},
+  {href: '/about', key: 'about'},
+  {href: '/expertise', key: 'expertise'},
+  {href: '/contact', key: 'contact'},
+] as const;
 
 /** URL canonique. Vercel fournit VERCEL_PROJECT_PRODUCTION_URL en production. */
 export const siteUrl = (
