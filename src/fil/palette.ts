@@ -8,6 +8,6 @@ export const PALETTE = {
   background: '#101512',
   mint: '#6CC3A2',
   mintLight: '#9FE3C8',
-  /** Cœur du ruban sur fond nuit : une menthe éteinte, absente de `globals.css`. */
+  /** Cœur du ruban sur fond nuit : `--thread`, une menthe éteinte. */
   ribbonCore: '#3f8a70',
 } as const;

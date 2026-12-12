@@ -36,5 +36,58 @@
     "work": "Projets",
     "about": "À propos",
     "contact": "Contact"
+  },
+  "home": {
+    "hero": {
+      "title": "Je bâtis des systèmes numériques qui comptent.",
+      "line1": "Je bâtis",
+      "line2": "des systèmes",
+      "line3": "numériques",
+      "line4": "qui",
+      "accent": "comptent.",
+      "intro": "Je transforme des problèmes complexes en solutions fiables, évolutives et utiles.",
+      "work": "Voir mes projets",
+      "contact": "Me contacter"
+    },
+    "beyond": {
+      "title": "<line><word>Au-delà</word></line> <line><word>du</word> <word><em>code.</em></word></line>",
+      "text": "Tout système commence emmêlé : une question métier, des contraintes, des données, des gens. Le travail consiste à trouver la structure qui s’y cache."
+    },
+    "work": {
+      "title": "Projets <em>choisis</em>",
+      "all": "Voir tous les projets"
+    },
+    "approach": {
+      "title": "Ma <em>méthode</em>",
+      "understand": {
+        "name": "Comprendre",
+        "text": "Ce dont l’entreprise a besoin, qui s’en servira, et ce qui existe déjà."
+      },
+      "define": {
+        "name": "Définir",
+        "text": "Ce que la solution doit faire, ce qu’elle ne fera pas, et comment on saura qu’elle fonctionne."
+      },
+      "design": {
+        "name": "Concevoir",
+        "text": "L’architecture, les données et les compromis, posés par écrit avant de construire."
+      },
+      "build": {
+        "name": "Construire et valider",
+        "text": "Par petites étapes, chacune testée puis montrée à ceux qui s’en serviront."
+      },
+      "improve": {
+        "name": "Améliorer et élargir",
+        "text": "Mesurer l’usage réel, corriger ce qui freine, puis étendre ce qui marche."
+      }
+    },
+    "career": {
+      "title": "Expérience <line><em>depuis {year}</em></line>",
+      "all": "Voir tout le parcours"
+    },
+    "talk": {
+      "title": "<line>Vous avez</line> <line>un défi</line> <line>en <em>tête ?</em></line>",
+      "text": "Transformons vos idées en solutions qui fonctionnent.",
+      "send": "Envoyer un message"
+    }
   }
 }

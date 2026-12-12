@@ -1,0 +1,97 @@
+/* Porté de docs/design/pages/fil.css, « Projets en index ». */
+
+.work {
+  position: relative;
+  z-index: 5;
+  padding: 13svh 0 15svh;
+}
+
+.title {
+  margin-bottom: 8svh;
+}
+
+.project {
+  display: grid;
+  grid-template-columns: 7fr 4fr;
+  align-items: baseline;
+  gap: 3vw;
+  padding: 3.2svh 0;
+  border-top: 1px solid var(--line-forest);
+}
+
+.project h3 {
+  font-size: clamp(min(1.875rem, 16vw), 4.4vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.project p {
+  color: var(--on-forest);
+  font-size: clamp(0.9375rem, 1.2vw, 1.1875rem);
+  line-height: 1.45;
+}
+
+/* Avec une souris, l'image suivra le curseur. Au doigt, elle est dans la ligne. */
+.shot {
+  display: none;
+  grid-column: 2;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: var(--shot);
+}
+
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.duotone {
+  background-color: var(--duotone);
+}
+
+.duotone img {
+  filter: grayscale(1) contrast(1.08);
+  mix-blend-mode: multiply;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .shot {
+    display: block;
+  }
+}
+
+@media (max-width: 819px) {
+  .project {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .shot {
+    display: block;
+    grid-column: 1;
+    margin-top: 8px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project {
+    transition: opacity 200ms ease;
+  }
+
+  .list:hover .project:not(:hover) {
+    opacity: 0.55;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project h3 {
+    transition: transform 350ms var(--ease-out);
+  }
+
+  .project:hover h3 {
+    transform: translateX(18px);
+  }
+}

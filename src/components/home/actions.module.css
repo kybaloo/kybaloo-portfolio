@@ -1,0 +1,20 @@
+/* Rangée de boutons, porté de docs/design/pages/fil.css, « .acts ». */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+/* Texte très agrandi : le libellé passe à la ligne plutôt que de sortir de l'écran. */
+.actions > * {
+  flex-shrink: 1;
+  white-space: normal;
+}
+
+/* Le bouton plein, toujours le premier. */
+.actions > :first-child {
+  padding-block: 12px;
+  text-align: center;
+}

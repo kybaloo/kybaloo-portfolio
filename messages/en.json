@@ -36,5 +36,58 @@
     "work": "Work",
     "about": "About",
     "contact": "Contact"
+  },
+  "home": {
+    "hero": {
+      "title": "I build digital systems that matter.",
+      "line1": "I build",
+      "line2": "digital",
+      "line3": "systems",
+      "line4": "that",
+      "accent": "matter.",
+      "intro": "I transform complex challenges into reliable, scalable and meaningful technology solutions.",
+      "work": "Explore my work",
+      "contact": "Let’s connect"
+    },
+    "beyond": {
+      "title": "<line><word>Beyond</word></line> <line><word>writing</word> <word><em>code.</em></word></line>",
+      "text": "Every system starts tangled: a business question, constraints, data, people. The work is finding the structure inside it."
+    },
+    "work": {
+      "title": "Selected <em>work</em>",
+      "all": "See all projects"
+    },
+    "approach": {
+      "title": "My <em>approach</em>",
+      "understand": {
+        "name": "Understand",
+        "text": "What the business needs, who will use it, and what already exists."
+      },
+      "define": {
+        "name": "Define",
+        "text": "What the solution must do, what it will not do, and how we will know it works."
+      },
+      "design": {
+        "name": "Design",
+        "text": "The architecture, the data and the trade-offs, written down before building starts."
+      },
+      "build": {
+        "name": "Build and validate",
+        "text": "In small steps, each one tested and shown to the people who will use it."
+      },
+      "improve": {
+        "name": "Improve and scale",
+        "text": "Measure real use, fix what slows it down, then grow what works."
+      }
+    },
+    "career": {
+      "title": "Experience <line><em>since {year}</em></line>",
+      "all": "See the full career"
+    },
+    "talk": {
+      "title": "<line>Have a</line> <line>challenge</line> <line>in <em>mind?</em></line>",
+      "text": "Let’s turn your ideas into working solutions.",
+      "send": "Send a message"
+    }
   }
 }

@@ -9,6 +9,7 @@ import {PALETTE} from '@/fil/palette';
 import {getPathname} from '@/i18n/navigation';
 import {routing} from '@/i18n/routing';
 import {fontVariables} from '@/lib/fonts';
+import {JsFlag} from '@/lib/js-flag';
 import {getPersonJsonLd, getWebSiteJsonLd} from '@/lib/json-ld';
 import {SITE, siteUrl} from '@/lib/site';
 import {SanityLive} from '@/sanity/lib/live';
@@ -85,8 +86,10 @@ export default async function LocaleLayout({
   const {isEnabled: isDraft} = await draftMode();
 
   return (
-    <html lang={locale} className={fontVariables}>
+    // `JsFlag` ajoute des classes à `<html>` avant que React n'arrive.
+    <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <head>
+        <JsFlag />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{__html: JSON.stringify(getPersonJsonLd(locale))}}

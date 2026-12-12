@@ -107,6 +107,7 @@ describe('palette', () => {
   it.each([
     ['mint', 'primary'],
     ['mintLight', 'mint-light'],
+    ['ribbonCore', 'thread'],
   ] as const)('donne au ruban la couleur %s de globals.css', (key, name) => {
     expect(PALETTE[key].toLowerCase()).toBe(token(name).toLowerCase());
   });

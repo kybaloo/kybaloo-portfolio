@@ -36,6 +36,14 @@
   --on-forest: rgb(233 232 224 / 0.86); /* texte secondaire sur la forêt */
   --line-forest: rgb(233 232 224 / 0.24); /* filet sur la forêt */
 
+  /* Fils éteints, du plus sombre au plus clair : la menthe vient après. */
+  --thread-deep: #2c6b55;
+  --thread: #3f8a70;
+  --thread-bright: #55a98a;
+
+  --shot: #173f31; /* fond d'une capture avant qu'elle n'arrive */
+  --duotone: #8fd3b9; /* clair d'une capture en deux tons */
+
   --border: #29352d; /* décoratif : contraste trop faible pour un contour utile */
   --input: #6b7b71;
   --ring: #d6ff58;
@@ -66,6 +74,11 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-on-forest: var(--on-forest);
   --color-line-forest: var(--line-forest);
+  --color-thread-deep: var(--thread-deep);
+  --color-thread: var(--thread);
+  --color-thread-bright: var(--thread-bright);
+  --color-shot: var(--shot);
+  --color-duotone: var(--duotone);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -143,6 +156,46 @@
    fil ivoire, la menthe s'y détachant mal. */
 @utility on-forest {
   background-color: var(--secondary);
+}
+
+/* Titre de section d'affiche, écrit en phrase dans les messages : les capitales
+   sont un habillage. Un mot accentué par titre, dans `<em>`. */
+@utility title-section {
+  font-size: min(9vw, 8.125rem);
+  font-weight: 800;
+  font-stretch: 104%;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+
+  &:lang(fr) {
+    font-stretch: 92%;
+    line-height: 0.99; /* la place des accents */
+  }
+
+  & em {
+    color: var(--primary);
+    font-family: var(--font-serif);
+    font-size: 1.12em;
+    font-weight: 300;
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    text-transform: none;
+  }
+
+  .on-forest & em {
+    color: inherit;
+  }
+
+  @media (max-width: 819px) {
+    font-size: 12.8vw;
+
+    /* Newsreader n'a ici que sa coupe d'affiche, plus large à cette taille que
+       celle de la maquette : sans cela, « Projets choisis » se coupe à 320 px. */
+    & em {
+      letter-spacing: -0.055em;
+    }
+  }
 }
 
 @layer base {

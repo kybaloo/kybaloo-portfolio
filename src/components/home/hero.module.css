@@ -1,0 +1,305 @@
+/* Porté de docs/design/pages/pages-accueil.html.
+
+   Par défaut, la page immobile : chaque temps de la scène à la suite du précédent.
+   `html.js:not(.scene-off)`, hors mouvement réduit, est l'état où la scène peut
+   démarrer : elle réserve sa hauteur dès le premier affichage, et ses temps se
+   superposent. Les deux autres temps ont le même réglage dans leur fichier. */
+
+.track {
+  position: relative; /* tient le ruban, la scène immobile restant « static » */
+}
+
+/* Couches : ruban de derrière 0, titre 2, ruban de devant 3, le reste 4. */
+.stage {
+  isolation: isolate;
+}
+
+/* ---------- Ruban fixe ---------- */
+.ribbon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100svh;
+  pointer-events: none;
+}
+
+.back {
+  z-index: 0;
+}
+
+.front {
+  z-index: 3;
+}
+
+/* ---------- Titre, phrase et boutons ----------
+   Par langue : taille (--scale), largeur des lettres et décalage des lignes. */
+.opening {
+  display: grid;
+  grid-template-columns: 100%; /* sinon les lignes insécables du titre l'élargissent */
+  min-height: 100svh;
+}
+
+.hero,
+.pocket {
+  grid-area: 1 / 1;
+}
+
+.hero {
+  --scale: 1;
+  --size: calc(var(--scale) * min(11.4vw, 20.5svh));
+
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 44px var(--spacing-gutter) 0;
+}
+
+.hero:lang(fr) {
+  --scale: 0.92;
+}
+
+.title {
+  --shift-2: 11vw;
+  --shift-3: 30vw;
+  --shift-4: 26vw;
+
+  font-size: var(--size);
+  font-weight: 800;
+  font-stretch: 104%;
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.title:lang(fr) {
+  --shift-2: 6vw;
+  --shift-3: 25vw;
+  --shift-4: 20vw;
+
+  font-stretch: 86%;
+}
+
+.title em {
+  font-family: var(--font-serif);
+  font-size: 1.13em;
+  font-weight: 300;
+  line-height: 0.7;
+  letter-spacing: -0.05em;
+  text-transform: none;
+}
+
+.line {
+  position: relative;
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+}
+
+.line:nth-child(2) {
+  margin-left: var(--shift-2);
+}
+
+.line:nth-child(3) {
+  margin-left: var(--shift-3);
+}
+
+.line:nth-child(4) {
+  margin-left: var(--shift-4);
+}
+
+.outline {
+  display: block;
+  color: var(--background);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--foreground) 42%, transparent);
+}
+
+.outline em {
+  opacity: 0;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+}
+
+.ink {
+  display: block;
+}
+
+.pocket {
+  z-index: 4;
+  align-self: end;
+  justify-self: start;
+  max-width: 100%;
+  padding: 0 var(--spacing-gutter) clamp(26px, 6svh, 64px);
+}
+
+.pocket p {
+  width: 22vw;
+  min-width: 260px;
+  max-width: 100%;
+  color: var(--muted-foreground);
+  font-size: clamp(0.9375rem, 1.15vw, 1.125rem);
+  line-height: 1.5;
+}
+
+.actions {
+  margin-top: 18px;
+}
+
+@media (max-width: 1199px) {
+  .pocket p {
+    width: 34vw;
+  }
+}
+
+/* Absent de la maquette. Tablette couchée, téléphone couché : la phrase arriverait sur
+   la dernière ligne. Le titre remonte alors, puis rapetisse ; s'il a la place, il reste
+   au milieu. Plus large, la phrase tient à gauche de la dernière ligne.
+   120px : deux lignes de phrase, les boutons, un peu d'air. 3.4 : hauteur du titre. */
+@media (min-width: 820px) and (max-width: 1199px), (min-width: 820px) and (max-height: 520px) {
+  .hero {
+    --foot: calc(120px + clamp(26px, 6svh, 64px));
+    --size: calc(var(--scale) * min(11.4vw, 20.5svh, (100svh - 64px - var(--foot)) / 3.4));
+
+    padding-bottom: max(0px, 44px - 100svh + 2 * var(--foot) + 3.4 * var(--size));
+  }
+}
+
+@media (min-width: 820px) and (max-width: 1199px) and (max-height: 760px),
+  (min-width: 820px) and (max-height: 520px) {
+  .pocket p {
+    width: 40ch;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 819px) {
+  .opening {
+    grid-template-rows: 1fr auto;
+  }
+
+  .hero {
+    --size: calc(var(--scale) * min(15.6vw, 13.5svh));
+
+    justify-content: flex-start;
+    padding-top: 17svh;
+    padding-bottom: 32px;
+  }
+
+  .hero:lang(fr) {
+    --scale: 0.9;
+  }
+
+  .title {
+    --shift-2: 7vw;
+    --shift-3: 12vw;
+    --shift-4: 0;
+
+    line-height: 0.88;
+  }
+
+  .title:lang(fr) {
+    --shift-2: 0;
+    --shift-3: 9vw;
+    --shift-4: 0;
+
+    font-stretch: 78%;
+    word-spacing: 0.06em;
+  }
+
+  .pocket {
+    grid-row: 2;
+    padding-bottom: 72px;
+  }
+
+  .pocket p {
+    width: auto;
+    min-width: 0;
+    max-width: 40ch;
+  }
+}
+
+/* Même cas, sur un téléphone couché ou très court. */
+@media (max-width: 819px) and (max-height: 560px) {
+  .hero {
+    --size: calc(var(--scale) * min(15.6vw, 13.5svh, (100svh - 64px - 147px) / 3.56));
+
+    padding-top: 64px;
+    padding-bottom: 12px;
+  }
+
+  .pocket {
+    padding-bottom: 24px;
+  }
+}
+
+/* ---------- Ouverture ----------
+   Le plan (contours), puis la construction (plein). Des `@keyframes` : rien ne les
+   interrompt, et elles n'attendent aucun script. L'état final est celui du style,
+   si bien que sans mouvement il n'y a rien à rétablir. */
+.outline {
+  animation: appear 250ms var(--ease-out) calc(var(--index) * 50ms) backwards;
+}
+
+.fill {
+  animation: fill 1050ms var(--ease-in-out) calc(250ms + var(--index) * 100ms) backwards;
+}
+
+.pocket > * {
+  animation: appear 440ms var(--ease-out) 300ms backwards;
+}
+
+.pocket > :last-child {
+  animation-delay: 360ms;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fill {
+  from {
+    clip-path: inset(-20% 102% -30% -4%);
+  }
+
+  to {
+    clip-path: inset(-20% -6% -30% -4%);
+  }
+}
+
+/* ---------- La scène peut démarrer ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js:not(.scene-off)) .track {
+    height: 480svh;
+  } /* 1 + 3,8 écrans */
+
+  :global(html.js:not(.scene-off)) .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  /* Occupe tout l'écran, sur téléphone aussi : il grandit depuis son centre. */
+  :global(html.js:not(.scene-off)) .hero {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Sinon il disparaîtrait au moment où le vrai ruban naît. */
+  :global(html.js:not(.scene-off)) .ribbon {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 819px) {
+  :global(html.js:not(.scene-off)) .track {
+    height: 380svh;
+  } /* 1 + 2,8 écrans */
+}

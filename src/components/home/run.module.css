@@ -1,0 +1,51 @@
+/* Porté de docs/design/pages/pages-accueil.html, « Un seul fil, de la méthode au
+   contact » : ce que partagent les trois sections qu'il relie.
+
+   Dans leurs tailles de titre, `min(…rem, …vw)` : un texte très agrandi s'arrête avant
+   que le plus long mot ne sorte de l'écran. */
+
+.run {
+  position: relative; /* le tracé du fil s'y pose, de bord à bord */
+  overflow: clip;
+  padding-block: var(--spacing-section-lg) var(--spacing-section);
+}
+
+/* Le nom à gauche, le couloir du fil, le texte à droite. */
+.columns {
+  display: grid;
+  grid-template-columns: 6fr 1.7fr 4.3fr;
+  column-gap: 24px;
+}
+
+.columns > :last-child {
+  grid-column: 3;
+}
+
+.detail {
+  max-width: 40ch;
+  color: var(--muted-foreground);
+  font-size: clamp(1rem, 1.2vw, 1.1875rem);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 819px) {
+  /* Sur téléphone, le fil descend le long du bord gauche. */
+  .columns,
+  .title {
+    margin-left: 44px;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 10px;
+  }
+
+  .columns > :last-child {
+    grid-column: 1;
+  }
+
+  .title {
+    font-size: 10.6vw;
+  }
+}

@@ -50,8 +50,9 @@ export function RibbonImage({
   if (!hasPhoneVariant(name)) return image;
   return (
     // `display: contents` : l'image reste placée par son propre style, comme sans <picture>.
+    // `hidden` : sinon <source> deviendrait, dans une grille, une case vide de plus.
     <picture style={{display: 'contents'}}>
-      <source media={PHONE_MEDIA} srcSet={ribbonUrl(name, {tone, layer, phone: true})} />
+      <source hidden media={PHONE_MEDIA} srcSet={ribbonUrl(name, {tone, layer, phone: true})} />
       {image}
     </picture>
   );

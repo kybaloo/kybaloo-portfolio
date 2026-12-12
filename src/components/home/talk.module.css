@@ -1,0 +1,63 @@
+/* Porté de docs/design/pages/pages-accueil.html, « climb » et « talk ». */
+
+.talk {
+  margin-top: var(--spacing-section-lg);
+}
+
+.line {
+  display: block;
+}
+
+.text {
+  margin-block: 24px var(--spacing-block);
+  color: var(--muted-foreground);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+/* Le trait, sous l'adresse, est celui du fil (tâche 10). */
+.mail {
+  display: inline-flex;
+  align-items: flex-end;
+  min-height: 44px;
+  padding-bottom: 0.22em;
+  font-family: var(--font-display);
+  font-size: clamp(min(1.3125rem, 8vw), 4.3vw, 4.125rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.mail span {
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  margin-top: 48px;
+}
+
+@media (min-width: 820px) {
+  .title {
+    font-size: min(10.4vw, 9.375rem);
+  }
+
+  .line:nth-child(2) {
+    margin-left: 9vw;
+  }
+
+  .line:nth-child(3) {
+    margin-left: 33vw;
+  }
+}
+
+@media (max-width: 819px) {
+  .line:nth-child(3) {
+    margin-left: 12vw;
+  }
+
+  .text,
+  .mail,
+  .actions {
+    margin-left: 44px;
+  }
+}
