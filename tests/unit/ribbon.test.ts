@@ -2,9 +2,9 @@ import {gzipSync} from 'node:zlib';
 import {readFileSync} from 'node:fs';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {createElement} from 'react';
-import {describe, expect, it, vi} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {PALETTE} from '@/fil/palette';
-import {ribbonShape, ribbonSvg, ribbonUrl} from '@/fil/ribbon';
+import {ribbonShape, ribbonSvg, ribbonUrl, SHAPES} from '@/fil/ribbon';
 import {RibbonImage} from '@/fil/ribbon-image';
 
 vi.mock('server-only', () => ({}));
@@ -34,18 +34,40 @@ describe('ribbonSvg', () => {
   });
 
   it('la couche de devant est plus légère que le ruban entier', () => {
-    expect(ribbonSvg('IssueSync', {...opts, frontOnly: true}).length).toBeLessThan(
+    expect(ribbonSvg('IssueSync', {...opts, layer: 'front'}).length).toBeLessThan(
       ribbonSvg('IssueSync', opts).length,
     );
   });
 
   it('devant et derrière refont exactement le ruban, sans doublon', () => {
     const full = segments(ribbonSvg('IssueSync', opts));
-    const front = segments(ribbonSvg('IssueSync', {...opts, frontOnly: true}));
-    const back = segments(ribbonSvg('IssueSync', {...opts, backOnly: true}));
+    const front = segments(ribbonSvg('IssueSync', {...opts, layer: 'front'}));
+    const back = segments(ribbonSvg('IssueSync', {...opts, layer: 'back'}));
     expect(front.length).toBeGreaterThan(0);
     expect(back.length).toBeGreaterThan(0);
     expect([...front, ...back].sort()).toEqual([...full].sort());
+  });
+
+  const opacities = (svg: string) =>
+    [...svg.matchAll(/stroke-opacity="([\d.]+)"/g)].map((m) => Number(m[1]));
+
+  it('la couche de devant compose son opacité, comme deux tracés superposés', () => {
+    const full = new Set(opacities(ribbonSvg('IssueSync', opts)));
+    const front = opacities(ribbonSvg('IssueSync', {...opts, layer: 'front'}));
+    const back = opacities(ribbonSvg('IssueSync', {...opts, layer: 'back'}));
+    for (const o of front) {
+      expect(
+        [...full].some((a) => Math.abs(o - (2 * a - a * a)) <= 0.011),
+        String(o),
+      ).toBe(true);
+    }
+    for (const o of back) expect(full.has(o), String(o)).toBe(true);
+  });
+
+  it('un gain explicite remplace celui du ton', () => {
+    const base = Math.max(...opacities(ribbonSvg('x', {...opts, tone: 'forest'})));
+    const dim = Math.max(...opacities(ribbonSvg('x', {...opts, tone: 'forest', gain: 0.4})));
+    expect(dim).toBeLessThan(base);
   });
 
   it('ne produit ni NaN ni undefined, même pour des cas limites', () => {
@@ -78,7 +100,7 @@ describe('ribbonSvg', () => {
   it('ne pose un fond que si on le demande, et jamais sur la couche de devant', () => {
     expect(ribbonSvg('x', opts)).not.toContain('<rect');
     expect(ribbonSvg('x', {...opts, background: true})).toContain(`<rect`);
-    expect(ribbonSvg('x', {...opts, background: true, frontOnly: true})).not.toContain('<rect');
+    expect(ribbonSvg('x', {...opts, background: true, layer: 'front'})).not.toContain('<rect');
   });
 
   it('ne contient aucune couleur écrite en dur dans le code du dessin', () => {
@@ -95,14 +117,38 @@ describe('noms de fichiers', () => {
     expect(ribbonUrl('issuesync', {tone: 'forest', layer: 'front'})).toBe(
       '/fil/issuesync-foret-avant.svg',
     );
+    expect(ribbonUrl('accueil', {phone: true})).toBe('/fil/accueil-tel.svg');
+    expect(ribbonUrl('issuesync', {tone: 'forest', phone: true, layer: 'front'})).toBe(
+      '/fil/issuesync-foret-tel-avant.svg',
+    );
   });
 
   it('la forme se lit dans le nom', () => {
     expect(ribbonShape('accueil')).toBe('accueil');
     expect(ribbonShape('fin-about')).toBe('fin');
     expect(ribbonShape('issuesync-motif')).toBe('motif');
+    expect(ribbonShape('issuesync-suite')).toBe('suite');
     expect(ribbonShape('issuesync')).toBe('page');
     expect(ribbonShape('domaine-data')).toBe('page');
+  });
+});
+
+describe('formes', () => {
+  it('la bande « projet suivant » fait 1600 x 520, amplitude 0,3', () => {
+    expect(SHAPES.suite).toMatchObject({width: 1600, height: 520, amplitude: 0.3});
+  });
+
+  it('le pied de page garde le gain 0,7 de la maquette', () => {
+    expect(SHAPES.fin.gain).toBe(0.7);
+  });
+
+  it('40 fils sous 820 px là où la maquette en change', () => {
+    for (const shape of ['accueil', 'page', 'suite'] as const) {
+      expect(SHAPES[shape].threads).toBe(66);
+      expect(SHAPES[shape].phoneThreads).toBe(40);
+    }
+    expect('phoneThreads' in SHAPES.fin).toBe(false);
+    expect('phoneThreads' in SHAPES.motif).toBe(false);
   });
 });
 
@@ -117,6 +163,28 @@ describe('<RibbonImage>', () => {
     expect(out).toContain('width="1600"');
     expect(out).toContain('height="900"');
     expect(out).toContain('class="x"');
+  });
+
+  it('choisit seule la version téléphone, sans gêner la mise en page', () => {
+    const out = html({name: 'issuesync', tone: 'forest', layer: 'front', className: 'x'});
+    expect(out).toMatch(/^<picture style="display:contents">/);
+    expect(out).toContain('media="(max-width: 819.98px)"');
+    expect(out).toContain('srcSet="/fil/issuesync-foret-tel-avant.svg"');
+    expect(out).toContain('src="/fil/issuesync-foret-avant.svg"');
+    expect(out).toMatch(/<img [^>]*class="x"/);
+  });
+
+  it('n’a pas de version téléphone quand la maquette n’en a pas', () => {
+    for (const name of ['fin-about', 'issuesync-motif']) {
+      expect(html({name})).not.toMatch(/<picture|<source/);
+    }
+  });
+
+  it('charge en différé par défaut, et suit loading et fetchPriority', () => {
+    expect(html({name: 'accueil'})).toContain('loading="lazy"');
+    const out = html({name: 'accueil', loading: 'eager', fetchPriority: 'high'});
+    expect(out).toContain('loading="eager"');
+    expect(out).toContain('fetchPriority="high"');
   });
 
   it('suit le ton', () => {
@@ -142,6 +210,11 @@ describe('route /fil/<nom>.svg', () => {
     expect(names).toContain('accueil-avant.svg');
     expect(names).toContain('issuesync.svg');
     expect(names).toContain('issuesync-foret.svg');
+    expect(names).toContain('issuesync-foret-tel-avant.svg');
+    expect(names).toContain('accueil-tel.svg');
+    expect(names).toContain('issuesync-suite.svg');
+    expect(names).not.toContain('fin-about-tel.svg');
+    expect(names).not.toContain('issuesync-motif-tel.svg');
     expect(names).toContain('issuesync-motif.svg');
     expect(new Set(names).size).toBe(names.length);
   });
@@ -157,12 +230,20 @@ describe('route /fil/<nom>.svg', () => {
     }
   });
 
-  it.each(['inconnu.svg', 'accueil', 'accueil-foret-foret.svg', '../secret.svg'])(
-    'répond 404 pour %s',
-    async (file) => {
-      expect((await ask(file)).status).toBe(404);
-    },
-  );
+  it.each([
+    'inconnu.svg',
+    'fin-about-tel.svg',
+    'accueil',
+    'accueil-foret-foret.svg',
+    '../secret.svg',
+  ])('répond 404 pour %s', async (file) => {
+    expect((await ask(file)).status).toBe(404);
+  });
+
+  it('la version téléphone a 40 fils', async () => {
+    const text = await (await ask('accueil-tel.svg')).text();
+    expect(text.match(/<path /g)).toHaveLength(40);
+  });
 
   it('rend le même dessin que la fonction', async () => {
     const text = await (await ask('accueil-avant.svg')).text();
@@ -172,8 +253,66 @@ describe('route /fil/<nom>.svg', () => {
         height: 900,
         threads: 66,
         amplitude: 0.2,
-        frontOnly: true,
+        layer: 'front',
       }),
     );
+  });
+});
+
+describe('catalogue', () => {
+  const real = async () => {
+    const {getProjects} = await import('@/content');
+    return getProjects().map(({slug, name}) => ({slug, name}));
+  };
+
+  it('refuse un identifiant qui entre en collision avec le schéma', async () => {
+    const {ribbonNames} = await import('@/fil/catalog');
+    const projects = await real();
+    expect(() => ribbonNames(projects)).not.toThrow();
+    for (const slug of [
+      'accueil',
+      'about',
+      'fin-nouveau',
+      'x-motif',
+      'x-suite',
+      'x-foret',
+      'x-tel',
+      'x-avant',
+      'x-arriere',
+      projects[0]!.slug,
+    ]) {
+      expect(() => ribbonNames([...projects, {slug, name: 'Fabriqué'}]), slug).toThrow(slug);
+    }
+  });
+});
+
+describe('rubans de brouillons', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  const files = async (env: 'production' | 'development') => {
+    vi.stubEnv('NODE_ENV', env);
+    vi.stubEnv('VERCEL_ENV', env === 'production' ? 'production' : undefined);
+    vi.resetModules();
+    const {PROJECTS} = await import('@/content/projects');
+    const {ribbonFiles} = await import('@/fil/catalog');
+    return {PROJECTS, names: [...ribbonFiles().keys()]};
+  };
+
+  it('en production, aucun brouillon n’a de ruban, un projet publié si', async () => {
+    const {PROJECTS, names} = await files('production');
+    const drafts = PROJECTS.filter((p) => p.status === 'draft');
+    expect(drafts.length).toBeGreaterThan(0);
+    for (const {slug} of drafts) {
+      expect(names.filter((n) => n.startsWith(`${slug}.`) || n.startsWith(`${slug}-`))).toEqual([]);
+    }
+    expect(names).toContain('issuesync.svg');
+  });
+
+  it('hors production, ils en ont un', async () => {
+    const {PROJECTS, names} = await files('development');
+    for (const {slug} of PROJECTS) expect(names).toContain(`${slug}.svg`);
   });
 });

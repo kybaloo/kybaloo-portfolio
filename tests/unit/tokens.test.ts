@@ -105,7 +105,6 @@ describe('palette', () => {
   });
 
   it.each([
-    ['forest', 'secondary'],
     ['mint', 'primary'],
     ['mintLight', 'mint-light'],
   ] as const)('donne au ruban la couleur %s de globals.css', (key, name) => {

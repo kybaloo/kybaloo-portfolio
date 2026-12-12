@@ -10,14 +10,17 @@ export interface RibbonOptions {
   threads?: number;
   /** Ampleur des ondulations, en part de la hauteur. */
   amplitude?: number;
-  /** Ne garde que les portions qui passent devant le titre. */
-  frontOnly?: boolean;
-  /** Le complément exact de `frontOnly` : ce qui passe derrière le titre. */
-  backOnly?: boolean;
+  /**
+   * Absent : le ruban entier. `front` : les portions qui passent devant le titre ;
+   * `back` : le complément exact, derrière lui.
+   */
+  layer?: RibbonLayer;
   /** `night` : fond sombre. `forest` : fond vert, fils plus clairs et plus discrets. */
   tone?: RibbonTone;
   /** Pose le fond de la palette et recadre l'image (motif de projet) au lieu de l'étirer. */
   background?: boolean;
+  /** Remplace l'opacité propre au ton (le pied de page est plus discret). */
+  gain?: number;
 }
 
 const POINTS = 60;
@@ -48,20 +51,20 @@ export function ribbonSvg(name: string, options: RibbonOptions): string {
     height: h,
     threads: n = DEFAULT_THREADS,
     amplitude: amp = DEFAULT_AMPLITUDE,
-    frontOnly = false,
-    backOnly = false,
+    layer,
     tone = 'night',
     background = false,
   } = options;
-  const {edge, core, gain} = TONES[tone];
+  const {edge, core} = TONES[tone];
+  const gain = options.gain ?? TONES[tone].gain;
   const r = seed(name);
   const a = r() * 6.28;
   const b = r() * 6.28;
   const f = 0.8 + r() * 0.7;
   const tw = 1.1 + r() * 1.2;
   const tilt = (r() - 0.5) * 0.5;
-  const keepFront = frontOnly && !backOnly;
-  const keepBack = backOnly && !frontOnly;
+  const keepFront = layer === 'front';
+  const keepBack = layer === 'back';
 
   let paths = '';
   for (let i = 0; i < n; i++) {
@@ -100,7 +103,10 @@ export function ribbonSvg(name: string, options: RibbonOptions): string {
       open = true;
     }
     if (!d) continue;
-    const opacity = ((0.28 + e * 0.6) * gain).toFixed(2);
+    // Dans la maquette, le devant est dessiné par-dessus le ruban entier : les deux
+    // opacités se composent. Ici chaque segment n'est que dans une couche, on compose donc à la main.
+    const base = (0.28 + e * 0.6) * gain;
+    const opacity = (keepFront ? 2 * base - base * base : base).toFixed(2);
     paths += `<path d="${d}" stroke="${e > 0.93 ? edge : core}" stroke-opacity="${opacity}"/>`;
   }
 
@@ -117,35 +123,50 @@ export function ribbonSvg(name: string, options: RibbonOptions): string {
 }
 
 /**
- * Les quatre formes de ruban de la conception. Le nom du fichier dit laquelle :
- * `accueil`, `fin-<page>`, `<projet>-motif`, et toute autre page (en-tête).
+ * Les formes de ruban de la conception. Le nom du fichier dit laquelle :
+ * `accueil`, `fin-<page>`, `<projet>-motif`, `<projet>-suite`, et toute autre
+ * page (en-tête). `phoneThreads` : nombre de fils sous 820 px, quand la maquette
+ * en change ; la version se sert alors sous le suffixe `-tel`.
  */
 export const SHAPES = {
-  accueil: {width: 1600, height: 900, threads: 66, amplitude: 0.2},
-  page: {width: 1600, height: 560, threads: 66, amplitude: 0.25},
-  fin: {width: 1600, height: 560, threads: 50, amplitude: 0.22},
+  accueil: {width: 1600, height: 900, threads: 66, phoneThreads: 40, amplitude: 0.2},
+  page: {width: 1600, height: 560, threads: 66, phoneThreads: 40, amplitude: 0.25},
+  fin: {width: 1600, height: 560, threads: 50, amplitude: 0.22, gain: 0.7},
   motif: {width: 640, height: 400, threads: 46, amplitude: 0.3, background: true},
-} as const satisfies Record<string, RibbonOptions>;
+  suite: {width: 1600, height: 520, threads: 66, phoneThreads: 40, amplitude: 0.3},
+} as const satisfies Record<string, RibbonOptions & {phoneThreads?: number}>;
 
 export type RibbonShape = keyof typeof SHAPES;
+
+/** Le seuil du téléphone, comme les 820 px du site. */
+export const PHONE_MEDIA = '(max-width: 819.98px)';
+
+export const hasPhoneVariant = (name: string) => 'phoneThreads' in SHAPES[ribbonShape(name)];
 
 export function ribbonShape(name: string): RibbonShape {
   if (name === 'accueil') return 'accueil';
   if (name.startsWith('fin-')) return 'fin';
   if (name.endsWith('-motif')) return 'motif';
+  if (name.endsWith('-suite')) return 'suite';
   return 'page';
 }
 
 /**
- * Adresse d'un ruban : `/fil/<nom>[-foret][-arriere|-avant].svg`. Sans calque,
- * le ruban entier ; `-arriere` passe derrière le titre, `-avant` devant.
+ * Adresse d'un ruban : `/fil/<nom>[-foret][-tel][-arriere|-avant].svg`. `-foret` :
+ * ton forêt ; `-tel` : version téléphone, moins de fils ; sans calque, le ruban
+ * entier, `-arriere` derrière le titre, `-avant` devant.
  */
 export function ribbonUrl(
   name: string,
-  {tone = 'night', layer}: {tone?: RibbonTone; layer?: RibbonLayer} = {},
+  {
+    tone = 'night',
+    layer,
+    phone = false,
+  }: {tone?: RibbonTone; layer?: RibbonLayer; phone?: boolean} = {},
 ): string {
   const suffix =
     (tone === 'forest' ? '-foret' : '') +
+    (phone ? '-tel' : '') +
     (layer ? `-${layer === 'back' ? 'arriere' : 'avant'}` : '');
   return `/fil/${name}${suffix}.svg`;
 }

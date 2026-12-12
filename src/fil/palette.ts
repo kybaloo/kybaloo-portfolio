@@ -6,7 +6,6 @@
  */
 export const PALETTE = {
   background: '#101512',
-  forest: '#1F5140',
   mint: '#6CC3A2',
   mintLight: '#9FE3C8',
   /** Cœur du ruban sur fond nuit : une menthe éteinte, absente de `globals.css`. */
