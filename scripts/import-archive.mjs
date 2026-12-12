@@ -279,10 +279,10 @@ async function importSkills() {
  *
  * L'archive porte l'ANCIEN positionnement — « Développeur Full Stack »,
  * « Développeur Web & SQL chez Ecobank », « Analyste de Données » — que
- * l'auteur a explicitement rejeté au profit de Technology Architect /
- * Technology Consultant. La spec §8 est formelle : les textes de bio sont
+ * l'auteur a explicitement rejeté. Le seul titre retenu est celui de
+ * `src/lib/site.ts`. La spec §8 est formelle : les textes de bio sont
  * « extraits vers le singleton `profile`, PUIS RÉÉCRITS pour porter le
- * positionnement d'architecte ». Importer la bio archivée telle quelle
+ * nouveau positionnement ». Importer la bio archivée telle quelle
  * rétablirait dans Sanity exactement ce que la refonte cherche à quitter.
  *
  * Ce script ne rédige donc pas la biographie de l'auteur : il pose le
@@ -291,7 +291,10 @@ async function importSkills() {
  * Écrire davantage reviendrait à écrire son identité à sa place.
  */
 const POSITIONING = {
-  role: 'Technology Architect / Technology Consultant',
+  role: {
+    fr: 'Ingénieur logiciel et architecte de solutions',
+    en: 'Software engineer and solution architect',
+  },
   bio: {
     fr:
       'Je conçois, construis et fais évoluer des systèmes numériques.\n\n' +
@@ -341,7 +344,7 @@ function buildProfile(archiveWarnings) {
     _id: 'profile',
     _type: 'profile',
     name: 'Florentin Tchangai',
-    role: i18n(POSITIONING.role, POSITIONING.role),
+    role: i18n(POSITIONING.role.fr, POSITIONING.role.en),
     location,
     bio: i18nText(POSITIONING.bio.fr, POSITIONING.bio.en),
     // L'archive annonce « Disponible pour de nouvelles opportunités » /

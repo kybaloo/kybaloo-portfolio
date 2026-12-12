@@ -1,18 +1,15 @@
 # Florentin Tchangai — Portfolio
 
-Bilingual (French/English) portfolio for Florentin Tchangai, positioned as a
-**Technology Architect / Technology Consultant** — someone who designs,
-builds, and evolves digital systems, based in Lomé, Togo.
+Bilingual (French/English) portfolio of Florentin Tchangai, a
+**software engineer and solution architect** based in Lomé, Togo.
 
 ## Status
 
-This branch delivers the foundations: a bilingual shell with routing,
-design tokens, theming, redirects from the old site's URLs, and a CI
-pipeline — no content management system yet, and only the home page is
-built. The content pages (`/expertise`, `/work` (`/travaux`), `/about`
-(`/parcours`), `/writing` (`/ecrits`), `/contact`) are defined in the
-routing configuration but intentionally not implemented; they ship in a
-later phase, backed by a headless CMS.
+The interface is being rebuilt from scratch (branch `feat/refonte-le-fil`).
+For now the site keeps its bilingual routing, redirects from the old site's
+URLs and CI pipeline; the pages (`/expertise`, `/work` (`/travaux`),
+`/about` (`/parcours`), `/contact`) show only a title until their content
+ships. A dormant Sanity setup (Studio, draft mode) is kept for later.
 
 ## Tech stack
 
@@ -22,8 +19,6 @@ later phase, backed by a headless CMS.
 - **Tailwind CSS v4**, CSS-first design tokens (semantic color roles only —
   no raw hex values or absolute colors in components)
 - **next-intl** — localized routing (`/fr`, `/en`, with per-language slugs)
-- **next-themes** — light/dark mode, toggled by class, not by system
-  preference
 - **Vitest** — unit tests
 - **Playwright** — end-to-end tests
 - **ESLint 9** (flat config) and **Prettier**
@@ -78,7 +73,7 @@ src/
     robots.ts           robots.txt
     sitemap.ts          sitemap.xml
   components/
-    layout/              Header, footer, skip link, theme toggle, language switch
+    layout/              Header, footer, skip link, language switch
   i18n/                  next-intl routing, navigation, request config
   lib/                   Site metadata, legacy redirects
   styles/globals.css     Tailwind v4 tokens (light/dark color roles)

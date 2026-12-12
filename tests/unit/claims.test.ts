@@ -12,12 +12,12 @@ function textFilesUnder(dir: string): string[] {
   return readdirSync(base, {recursive: true})
     .map(String)
     .map((f) => join(dir, f))
-    .filter((f) => statSync(abs(f)).isFile() && /\.(json|ts|tsx|mdx?)$/.test(f));
+    .filter((f) => statSync(abs(f)).isFile() && /\.(json|m?[jt]sx?|mdx?)$/.test(f));
 }
 
 // Pas le CSS, où « 400ms » est une durée.
-const SCANNED = ['messages', 'src/content', 'src/lib', 'src/modules/case-study/studies'];
-const files = SCANNED.flatMap(textFilesUnder);
+const SCANNED = ['messages', 'scripts', 'src/content', 'src/lib', 'src/modules/case-study/studies'];
+const files = [...SCANNED.flatMap(textFilesUnder), 'README.md'];
 
 function filesMatching(pattern: RegExp): string[] {
   return files.filter((f) => pattern.test(readFileSync(abs(f), 'utf8')));
