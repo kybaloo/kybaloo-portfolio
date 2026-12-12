@@ -91,73 +91,79 @@ function knotSize({width, phone, names}: ThreadLayout, center: number, top: numb
   return Math.max(0, Math.min(124, width * 0.082, ...room));
 }
 
-export function threadSegments(layout: ThreadLayout): Segment[] {
+/** Nombre de fils d'un faisceau. */
+const strandsOf = ({phone}: ThreadLayout) => (phone ? 4 : 7);
+
+/** Nombre de fils, tous faisceaux réunis. */
+export const strandCount = (layout: ThreadLayout) => BUNDLES * strandsOf(layout);
+
+/** Un seul fil. Aucun ne dépend des autres : la page peut les ajouter peu à peu. */
+export function strandSegments(layout: ThreadLayout, index: number): Segment[] {
   const {width, screen, phone, heading, steps} = layout;
   const center = corridor(layout);
   const [first, last] = [steps[0]!, steps.at(-1)!];
   const top = first.y - (phone ? 30 : 10);
   const calm = last.y + last.height / 2;
   const amplitude = knotSize(layout, center, top, calm);
-  const strands = phone ? 4 : 7;
   const segments: Segment[] = [];
 
-  for (let bundle = 0; bundle < BUNDLES; bundle++) {
-    const rank = bundle - (BUNDLES - 1) / 2;
-    const phase = bundle * 1.35;
+  const strands = strandsOf(layout);
+  const bundle = Math.floor(index / strands);
+  const strand = index % strands;
+  const rank = bundle - (BUNDLES - 1) / 2;
+  const phase = bundle * 1.35;
+  /** Place dans le faisceau, de -1 à 1 : écartés dans le nœud, confondus une fois rangés. */
+  const side = (strand / (strands - 1)) * 2 - 1;
+  const lead = strand === strands >> 1;
+  const tone = Math.abs(side) === 1 || (lead && rank === 0) ? 'edge' : 'core';
+  const add = (d: string, from: number, to: number) => segments.push({d, from, to, tone, lead});
 
-    for (let strand = 0; strand < strands; strand++) {
-      /** Place dans le faisceau, de -1 à 1 : écartés dans le nœud, confondus une fois rangés. */
-      const side = (strand / (strands - 1)) * 2 - 1;
-      const lead = strand === strands >> 1;
-      const tone = Math.abs(side) === 1 || (lead && rank === 0) ? 'edge' : 'core';
-      const add = (d: string, from: number, to: number) => segments.push({d, from, to, tone, lead});
+  const at = (u: number) => {
+    const loose = tangle(u);
+    const t = u * (phone ? 34 : 25);
+    const x =
+      0.86 * Math.sin(t + phase + side * 0.13) +
+      0.34 * Math.sin(t * 0.41 + phase * 2.1) +
+      side * 0.13 * Math.cos(t * 0.7 + phase);
+    const y =
+      (phone ? 26 : 92) * Math.cos(t * 0.83 + phase * 1.7 + side * 0.1) +
+      side * 9 * Math.sin(t * 0.6);
+    return [
+      center + rank * GAP + loose * amplitude * x,
+      top + u * (calm - top) + loose * y,
+    ] as const;
+  };
 
-      const at = (u: number) => {
-        const loose = tangle(u);
-        const t = u * (phone ? 34 : 25);
-        const x =
-          0.86 * Math.sin(t + phase + side * 0.13) +
-          0.34 * Math.sin(t * 0.41 + phase * 2.1) +
-          side * 0.13 * Math.cos(t * 0.7 + phase);
-        const y =
-          (phone ? 26 : 92) * Math.cos(t * 0.83 + phase * 1.7 + side * 0.1) +
-          side * 9 * Math.sin(t * 0.6);
-        return [
-          center + rank * GAP + loose * amplitude * x,
-          top + u * (calm - top) + loose * y,
-        ] as const;
-      };
+  // L'entrée, depuis le bord droit, est tangente au premier tour du nœud : aucun angle.
+  const [x, y] = at(0);
+  const [nextX, nextY] = at(3 / 520); // le point que vise la maquette : il règle la courbe
+  const reach = (phone ? 46 : 84) / (Math.hypot(nextX - x, nextY - y) || 1);
+  const entry = phone ? heading.y - 62 + bundle * 5 + side * 3 : top - 150 + bundle * 9 + side * 5;
+  add(
+    `M${ink(width + 10)} ${ink(entry)}` +
+      `C${ink(width * (phone ? 0.2 : 0.78))} ${ink(entry - (phone ? 6 : 20))} ` +
+      `${ink(x - (nextX - x) * reach)} ${ink(y - (nextY - y) * reach)} ${ink(x)} ${ink(y)}`,
+    top - screen * 0.4,
+    top,
+  );
 
-      // L'entrée, depuis le bord droit, est tangente au premier tour du nœud : aucun angle.
-      const [x, y] = at(0);
-      const [nextX, nextY] = at(3 / 520); // le point que vise la maquette : il règle la courbe
-      const reach = (phone ? 46 : 84) / (Math.hypot(nextX - x, nextY - y) || 1);
-      const entry = phone
-        ? heading.y - 62 + bundle * 5 + side * 3
-        : top - 150 + bundle * 9 + side * 5;
-      add(
-        `M${ink(width + 10)} ${ink(entry)}` +
-          `C${ink(width * (phone ? 0.2 : 0.78))} ${ink(entry - (phone ? 6 : 20))} ` +
-          `${ink(x - (nextX - x) * reach)} ${ink(y - (nextY - y) * reach)} ${ink(x)} ${ink(y)}`,
-        top - screen * 0.4,
-        top,
-      );
-
-      const points = Array.from({length: STEPS + 1}, (_, index) => at(index / STEPS));
-      for (let cut = 0; cut < CUTS; cut++) {
-        const part = points.slice((cut * STEPS) / CUTS, ((cut + 1) * STEPS) / CUTS + 1);
-        add(
-          `M${part.map(([px, py]) => `${ink(px)} ${ink(py)}`).join('L')}`,
-          top + ((calm - top) * cut) / CUTS,
-          top + ((calm - top) * (cut + 1)) / CUTS,
-        );
-      }
-
-      if (lead) underline(layout, center, rank, calm, add);
-    }
+  const points = Array.from({length: STEPS + 1}, (_, index) => at(index / STEPS));
+  for (let cut = 0; cut < CUTS; cut++) {
+    const part = points.slice((cut * STEPS) / CUTS, ((cut + 1) * STEPS) / CUTS + 1);
+    add(
+      `M${part.map(([px, py]) => `${ink(px)} ${ink(py)}`).join('L')}`,
+      top + ((calm - top) * cut) / CUTS,
+      top + ((calm - top) * (cut + 1)) / CUTS,
+    );
   }
+
+  if (lead) underline(layout, center, rank, calm, add);
+
   return segments;
 }
+
+export const threadSegments = (layout: ThreadLayout): Segment[] =>
+  Array.from({length: strandCount(layout)}, (_, index) => strandSegments(layout, index)).flat();
 
 /** Un fil rangé descend tout droit, puis passe sous l'adresse, d'un bord à l'autre. */
 function underline(

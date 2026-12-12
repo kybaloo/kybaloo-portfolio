@@ -10,16 +10,19 @@
   outline: none;
 }
 
+/* `:has(> body > * > .panel)` : la place exacte du panneau, jamais `:has(.panel)`. Sinon,
+   ajouter un seul élément n'importe où fait recalculer les styles de toute la page. */
+
 /* La page ne défile pas derrière le panneau. Le verrou de Base UI remettrait, en
    se levant, la position de lecture de la page quittée ; celui-ci ne touche à
    rien et disparaît avec le panneau. */
-html:has(.panel[data-open]) {
+html:has(> body > * > .panel[data-open]) {
   overflow: hidden;
 }
 
 /* La place de la barre de défilement reste prise, sinon la page se décale. Le
    panneau ne la couvre pas : elle prend sa couleur. */
-html:has(.panel[data-open][data-scrollbar]) {
+html:has(> body > * > .panel[data-open][data-scrollbar]) {
   scrollbar-gutter: stable;
   background-color: var(--secondary);
 }
@@ -27,7 +30,7 @@ html:has(.panel[data-open][data-scrollbar]) {
 /* Les images d'un passage se dessinent au-dessus de tout. Si la page demandée
    avant d'ouvrir le menu arrive maintenant, elle change sans passage : le rideau
    se lève pour la découvrir. `!important` passe devant le `style` de React. */
-html:has(.panel) [data-passage] {
+html:has(> body > * > .panel) [data-passage] {
   view-transition-name: none !important;
 }
 

@@ -612,6 +612,27 @@ test.describe('menu', () => {
     }
   });
 
+  test('ouvert, la page ne défile pas derrière ; fermé, elle défile à nouveau', async ({page}) => {
+    await page.goto('/fr/work');
+    await page.addStyleTag({content: 'main { min-height: 300vh; }'});
+    const html = page.locator('html');
+    await openMenu(page);
+    await expect(html).toHaveCSS('overflow-y', 'hidden');
+    await page.mouse.move(300, 400);
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+
+    // Playwright cache les barres de défilement : le panneau croit donc qu'il n'y en a pas.
+    await expect(html).not.toHaveCSS('scrollbar-gutter', 'stable');
+    await panel(page).evaluate((el) => el.setAttribute('data-scrollbar', 'true'));
+    await expect(html).toHaveCSS('scrollbar-gutter', 'stable');
+
+    await page.keyboard.press('Escape');
+    await expect(panel(page)).toBeHidden();
+    await expectScrollable(page);
+  });
+
   test('« Fermer » le referme et rend le focus au bouton Menu', async ({page}) => {
     await page.goto('/fr/work');
     await openMenu(page);

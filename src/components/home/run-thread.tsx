@@ -4,8 +4,9 @@ import {cn} from 'cn';
 import {useEffect, useRef} from 'react';
 import {
   segmentProgress,
+  strandCount,
+  strandSegments,
   threadNodes,
-  threadSegments,
   type Box,
   type Segment,
   type ThreadLayout,
@@ -17,10 +18,17 @@ import styles from './run-thread.module.css';
 const TIP = 0.74;
 /** Lissage de la pointe, en ms. */
 const SMOOTHING = 130;
+/** Écrans entre le haut de la fenêtre et le fil quand le dessin commence : assez tôt pour qu'un
+ *  appareil lent ait fini avant de le montrer. */
+const NEAR = 2.5;
 
 interface Drawing {
-  parts: {segment: Segment; path: SVGPathElement; share?: number}[];
-  nodes: {node: ThreadNode; circle: SVGCircleElement}[];
+  layout: ThreadLayout;
+  /** Fils déjà dans la page. Les nœuds viennent avec le dernier, par-dessus. */
+  strands: number;
+  complete: boolean;
+  parts: {segment: Segment; path: Element; share: number}[];
+  nodes: {node: ThreadNode; circle: Element}[];
   start: number;
   end: number;
 }
@@ -63,36 +71,62 @@ function measure(run: HTMLElement): ThreadLayout {
   };
 }
 
-function draw(svg: SVGSVGElement, run: HTMLElement): Drawing {
-  const layout = measure(run);
-  const segments = threadSegments(layout);
-  const nodes = threadNodes(layout);
-  const jobs = anchors(run, 'job');
+/** Ajoute du SVG d'un seul texte : élément par élément, ce serait plus long. */
+function append(svg: SVGSVGElement, markup: string): Element[] {
+  const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  group.innerHTML = markup;
+  svg.append(group);
+  return [...group.children];
+}
 
-  // D'un seul texte : plusieurs centaines de tracés, créés un par un, prendraient plus longtemps.
+const begin = (run: HTMLElement): Drawing => ({
+  layout: measure(run),
+  strands: 0,
+  complete: false,
+  parts: [],
+  nodes: [],
+  start: Infinity,
+  end: -Infinity,
+});
+
+/** Ajoute les `count` fils suivants, encore cachés : `paint` montre ce que la pointe a passé. */
+function extend(svg: SVGSVGElement, run: HTMLElement, drawing: Drawing, count: number) {
+  const {layout, strands} = drawing;
+  const total = strandCount(layout);
+  drawing.strands = Math.min(total, strands + count);
+  const segments = Array.from({length: drawing.strands - strands}, (_, index) =>
+    strandSegments(layout, strands + index),
+  ).flat();
   // `pathLength` : la part dessinée se règle de 0 à 1, sans mesurer chaque tracé.
-  svg.innerHTML =
+  const paths = append(
+    svg,
     segments
       .map(
         ({d, tone, lead}) =>
-          `<path pathLength="1" class="${cn(styles[tone], lead && styles.lead)}" d="${d}"/>`,
+          `<path display="none" pathLength="1" class="${cn(styles[tone], lead && styles.lead)}" d="${d}"/>`,
       )
-      .join('') +
+      .join(''),
+  );
+  for (const [index, segment] of segments.entries()) {
+    drawing.parts.push({segment, path: paths[index]!, share: 0});
+    drawing.start = Math.min(drawing.start, segment.from);
+    drawing.end = Math.max(drawing.end, segment.to);
+  }
+  if (drawing.strands < total) return;
+
+  drawing.complete = true;
+  const nodes = threadNodes(layout);
+  const jobs = anchors(run, 'job');
+  const circles = append(
+    svg,
     nodes
       .map(({x, y, radius}, index) => {
         const current = jobs[index]!.dataset.current !== undefined;
         return `<circle class="${cn(styles.node, current && styles.current)}" cx="${x}" cy="${y}" r="${radius}"/>`;
       })
-      .join('');
-
-  const paths = svg.querySelectorAll('path');
-  const circles = svg.querySelectorAll('circle');
-  return {
-    parts: segments.map((segment, index) => ({segment, path: paths[index]!})),
-    nodes: nodes.map((node, index) => ({node, circle: circles[index]!})),
-    start: Math.min(...segments.map(({from}) => from)),
-    end: Math.max(...segments.map(({to}) => to)),
-  };
+      .join(''),
+  );
+  drawing.nodes = nodes.map((node, index) => ({node, circle: circles[index]!}));
 }
 
 /**
@@ -104,8 +138,10 @@ function paint({parts, nodes}: Drawing, tip: number) {
     const share = segmentProgress(part.segment, tip);
     if (share === part.share) continue;
     part.share = share;
-    part.path.style.display = share === 0 ? 'none' : '';
-    part.path.style.strokeDasharray = share === 0 || share === 1 ? '' : `${share} 2`;
+    if (share === 0) part.path.setAttribute('display', 'none');
+    else part.path.removeAttribute('display');
+    if (share === 0 || share === 1) part.path.removeAttribute('stroke-dasharray');
+    else part.path.setAttribute('stroke-dasharray', `${share} 2`);
   }
   for (const {node, circle} of nodes) circle.classList.toggle(styles.off!, tip < node.y);
 }
@@ -128,16 +164,28 @@ function followReading(svg: SVGSVGElement): () => void {
     // Sur un écran très haut, la page s'arrête avant que l'adresse n'atteigne la pointe.
     const finished = document.documentElement.getBoundingClientRect().bottom <= screen + 2;
     // Loin de l'écran, rien à dessiner : le haut de la page n'attend pas pour ce fil.
-    const far = top > 2 * screen || bottom < -screen;
-    if (far && !still.matches) return;
+    if (top > NEAR * screen || bottom < (1 - NEAR) * screen) return;
 
-    const fresh = !drawing;
-    drawing ??= draw(svg, run);
+    // Un fil par image tant que personne ne le voit : d'un seul bloc, la page se figerait sur
+    // un appareil lent. Déjà à l'écran, il arrive entier.
+    const seen = top < screen && bottom > 0;
+    if (!drawing) {
+      drawing = begin(run);
+      svg.replaceChildren();
+      if (!seen) {
+        // Mesurer occupe déjà toute une image.
+        frame = requestAnimationFrame(update);
+        return;
+      }
+    }
+    const arriving = !drawing.complete;
+    if (arriving) extend(svg, run, drawing, seen ? Infinity : 1);
+
     const {start, end} = drawing;
     /** Où la pointe doit être, depuis le haut du fil. */
     const reading = finished ? end : Math.min(end, Math.max(start, screen * TIP - top));
     const goal = still.matches ? Infinity : reading;
-    if (fresh) tip = goal;
+    if (arriving) tip = goal;
     if (tip !== goal) {
       const elapsed = last ? Math.min(50, now - last) : 16;
       tip += (goal - tip) * (1 - Math.exp(-elapsed / SMOOTHING));
@@ -145,11 +193,11 @@ function followReading(svg: SVGSVGElement): () => void {
     }
     paint(drawing, tip);
     last = tip === goal ? 0 : now;
-    if (last) frame = requestAnimationFrame(update);
+    if (last || !drawing.complete) frame = requestAnimationFrame(update);
   };
 
   const wake = () => {
-    if (!frame && !still.matches) frame = requestAnimationFrame(update);
+    if (!frame && !(still.matches && drawing?.complete)) frame = requestAnimationFrame(update);
   };
 
   /** Tout de suite, avant l'affichage : le dessin ne se sépare jamais de la page. */

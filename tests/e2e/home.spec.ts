@@ -111,6 +111,59 @@ const textBoxes = (page: Page, selector: string) =>
 const threads = (page: Page) => page.locator('[data-thread="run"] > svg path');
 const nodes = (page: Page) => page.locator('[data-thread="run"] > svg circle');
 
+/** Amène le haut du fil à `screens` écrans du haut de la fenêtre. */
+const scrollToThread = (page: Page, screens: number) =>
+  page.locator('[data-thread="run"]').evaluate(
+    (el, share) =>
+      scrollBy({
+        top: el.getBoundingClientRect().top - innerHeight * share,
+        behavior: 'instant',
+      }),
+    screens,
+  );
+
+/** Les tracés du fil ajoutés à la page, image par image. `seen` : le fil était à l'écran. */
+async function countStrokes(page: Page) {
+  type Added = {at: number; count: number; seen: boolean};
+  await page.addInitScript(() => {
+    const added: Added[] = [];
+    Object.assign(window, {added});
+    new MutationObserver((records) => {
+      let count = 0;
+      for (const node of records.flatMap((record) => [...record.addedNodes])) {
+        if (!(node instanceof SVGElement) || !node.closest('[data-thread="run"] > svg')) continue;
+        count += node.matches('path') ? 1 : node.querySelectorAll('path').length;
+      }
+      if (!count) return;
+      const at = Number(document.timeline.currentTime); // la même pendant toute une image
+      const {top, bottom} = document.querySelector('[data-thread="run"]')!.getBoundingClientRect();
+      const seen = top < innerHeight && bottom > 0;
+      if (added.at(-1)?.at === at) added.at(-1)!.count += count;
+      else added.push({at, count, seen});
+    }).observe(document, {childList: true, subtree: true});
+  });
+  /** Ce qui a été ajouté depuis la dernière lecture. */
+  return () =>
+    page.evaluate(() => (window as unknown as {added: Added[]}).added.splice(0)) as Promise<
+      Added[]
+    >;
+}
+
+/** S'approche du fil à la molette, sans jamais le voir, et attend qu'il soit dessiné. */
+async function approachThread(page: Page) {
+  await scrollToThread(page, 2.6);
+  await page.waitForTimeout(200);
+  await expect(threads(page)).toHaveCount(0);
+  const {width, height} = page.viewportSize()!;
+  await page.mouse.move(width / 2, height / 2);
+  for (let step = 0; step < 12; step++) {
+    await page.mouse.wheel(0, height / 10);
+    await page.waitForTimeout(16);
+  }
+  await expect(nodes(page)).toHaveCount(6);
+  await page.waitForTimeout(200);
+}
+
 type Clip = {x: number; y: number; width: number; height: number};
 
 /**
@@ -798,14 +851,14 @@ test.describe('un seul fil, de la méthode au contact', () => {
           scrollBy({top: el.getBoundingClientRect().top - innerHeight * 0.5, behavior: 'instant'}),
         );
       await expect.poll(() => threads(page).count()).toBeGreaterThan(400);
-      await page.waitForTimeout(1200); // le temps que la pointe s'arrête
       const {x} = (await nodes(page).first().boundingBox())!;
       const reach = width < 820 ? 16 : 110;
       const clip = {x: x + 12 - reach, width: 2 * reach, height: 100};
-      expect((await lit(page, {...clip, y: 500})).rows.length).toBe(100);
+      const rows = async (at: Clip) => (await lit(page, at)).rows.length;
+      await expect.poll(() => rows({...clip, y: 500})).toBe(100);
       // Un fil du nœud descend un peu plus bas que la pointe, de moins de 100 px.
       const below = {...clip, y: height * 0.74 + 100, height: height * 0.26 - 100};
-      expect((await lit(page, below)).rows).toEqual([]);
+      await expect.poll(() => rows(below)).toBe(0);
     });
   }
 
@@ -821,6 +874,134 @@ test.describe('un seul fil, de la méthode au contact', () => {
       await expectUnderlined(page, 'bas de page');
     });
   }
+
+  for (const [width, height] of [
+    [1440, 900],
+    [375, 812],
+  ] as const) {
+    test(`${width} px : à l’approche, un faisceau par image au plus, avant d’être vu`, async ({
+      page,
+    }) => {
+      const strokes = await countStrokes(page);
+      await page.setViewportSize({width, height});
+      await openHome(page, '/en', {scene: false});
+      await approachThread(page);
+      const added = await strokes();
+      const total = await threads(page).count();
+      expect(total).toBeGreaterThan(400);
+      expect(added.reduce((sum, {count}) => sum + count, 0)).toBe(total);
+      expect(Math.max(...added.map(({count}) => count))).toBeLessThanOrEqual(total / 5);
+      expect(added.filter(({seen}) => seen)).toEqual([]);
+    });
+  }
+
+  // Une règle comme `html:has(.x)` suffit à tout recalculer au moindre ajout. Le coût de
+  // chaque image serait alors celui de la page entière, aussi peu qu'on y ajoute.
+  test('l’ajouter ne fait pas recalculer les styles de toute la page', async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    await openHome(page, '/en', {scene: false});
+    const whole = await page.evaluate(() => document.body.querySelectorAll('*').length);
+    const client = await page.context().newCDPSession(page);
+    const styled: number[] = [];
+    client.on('Tracing.dataCollected', ({value}) => {
+      for (const event of value as unknown as {name: string; args: {elementCount?: number}}[]) {
+        if (event.name === 'UpdateLayoutTree') styled.push(event.args.elementCount ?? 0);
+      }
+    });
+    await client.send('Tracing.start', {
+      transferMode: 'ReportEvents',
+      traceConfig: {includedCategories: ['devtools.timeline']},
+    });
+    await approachThread(page);
+    const ended = new Promise((resolve) => client.once('Tracing.tracingComplete', resolve));
+    await client.send('Tracing.end');
+    await ended;
+    expect(styled.length).toBeGreaterThan(10);
+    expect(Math.max(...styled)).toBeLessThan(whole / 2);
+  });
+
+  test('arrivé droit dessus, ou l’écran tourné, il est entier dès la première image', async ({
+    page,
+  }) => {
+    const strokes = await countStrokes(page);
+    await page.setViewportSize({width: 390, height: 780});
+    await openHome(page, '/en', {scene: false});
+    await page.evaluate(() => document.fonts.ready);
+    expect(await strokes()).toEqual([]);
+    await scrollToJob(page, 2);
+    await expectTip(page, 'arrivée');
+    const total = await threads(page).count();
+    expect(await strokes()).toEqual([expect.objectContaining({count: total, seen: true})]);
+    // Les deux sens ont la mise en page du téléphone, donc autant de tracés.
+    for (const [width, height] of [
+      [780, 390],
+      [390, 780],
+    ] as const) {
+      await scrollToJob(page, 2);
+      await page.setViewportSize({width, height});
+      await expectTip(page, `${width} x ${height}`);
+      const added = await strokes();
+      expect(added.length).toBeGreaterThan(0);
+      for (const {count} of added) expect(count).toBe(total);
+    }
+  });
+
+  test('partir au milieu du dessin ne laisse aucune image en attente', async ({page}) => {
+    const observers = await countObservers(page);
+    // Dès le premier tracé, la page n'obtient plus d'image : le dessin reste en suspens.
+    await page.addInitScript(() => {
+      const waiting = new Map<number, FrameRequestCallback>();
+      let held = false;
+      let id = 1e9;
+      const ask = window.requestAnimationFrame.bind(window);
+      const cancel = window.cancelAnimationFrame.bind(window);
+      window.requestAnimationFrame = (callback) => {
+        if (!held) return ask(callback);
+        waiting.set(++id, callback);
+        return id;
+      };
+      window.cancelAnimationFrame = (handle) => {
+        if (!waiting.delete(handle)) cancel(handle);
+      };
+      new MutationObserver(() => {
+        held ||= document.querySelector('[data-thread="run"] > svg path') !== null;
+      }).observe(document, {childList: true, subtree: true});
+      Object.assign(window, {waiting});
+    });
+    /** Images demandées, et combien le sont deux fois par la même fonction. */
+    const waiting = () =>
+      page.evaluate(() => {
+        const all = [...(window as unknown as {waiting: Map<number, unknown>}).waiting.values()];
+        return {all: all.length, twice: all.length - new Set(all).size};
+      });
+    await page.setViewportSize({width: 1440, height: 900});
+    await page.goto('/en/work');
+    await hydrated(page);
+    const alone = await observers();
+    await page.getByRole('banner').getByRole('link', {name: 'Home'}).click();
+    await expect(page).toHaveURL(/\/en$/);
+    await hydrated(page);
+    // La page qui arrive se remet en haut, parfois après ce premier défilement.
+    await expect(async () => {
+      await scrollToThread(page, 1.5);
+      await page.waitForTimeout(200);
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+      expect(await threads(page).count()).toBeGreaterThan(0);
+    }).toPass();
+    const started = await threads(page).count();
+    expect(started).toBeLessThan(400);
+    expect((await waiting()).all).toBeGreaterThan(0);
+    // Redessiné en route, il repart de rien, et l'image qu'il attendait est annulée.
+    await page.setViewportSize({width: 1400, height: 900});
+    await expect.poll(() => threads(page).count()).toBeLessThan(started);
+    expect((await waiting()).twice).toBe(0);
+    const all = page.getByRole('link', {name: 'See all projects'});
+    await all.evaluate((el: HTMLElement) => el.click());
+    await expect(page).toHaveURL(/\/en\/work$/);
+    await expect(page.locator('[data-thread]')).toHaveCount(0);
+    expect((await waiting()).all).toBe(0);
+    expect(await observers()).toBe(alone);
+  });
 
   test('arrêté, il ne demande plus aucune image', async ({page}) => {
     const calls = await countCalls(page);
@@ -904,6 +1085,24 @@ test.describe('un seul fil, de la méthode au contact', () => {
           }).length,
       );
 
+    for (const [width, height] of [
+      [1440, 900],
+      [375, 812],
+    ] as const) {
+      test(`${width} px : lui aussi attend d’être proche, et arrive peu à peu`, async ({page}) => {
+        const strokes = await countStrokes(page);
+        await page.setViewportSize({width, height});
+        await page.goto('/en');
+        await hydrated(page);
+        await approachThread(page);
+        const added = await strokes();
+        const total = await threads(page).count();
+        expect(added.reduce((sum, {count}) => sum + count, 0)).toBe(total);
+        expect(Math.max(...added.map(({count}) => count))).toBeLessThanOrEqual(total / 5);
+        expect(await missing(page)).toBe(0);
+      });
+    }
+
     for (const [width, size] of [
       [1440, '100%'],
       [820, '200%'],
@@ -922,6 +1121,7 @@ test.describe('un seul fil, de la méthode au contact', () => {
         await page.goto('/en', {waitUntil: 'commit'});
         await hydrated(page);
         await html(page).evaluate((el, value) => (el.style.fontSize = value), size);
+        await scrollToThread(page, 0);
         const drawing = () =>
           page
             .locator('[data-thread="run"] > svg')
@@ -949,8 +1149,9 @@ test.describe('un seul fil, de la méthode au contact', () => {
       await page.setViewportSize({width: 1440, height: 900});
       await page.goto('/en');
       await hydrated(page);
-      await expect(threads(page)).toHaveCount(745);
+      await scrollToThread(page, 0);
       await expect(nodes(page)).toHaveCount(6);
+      expect(await threads(page).count()).toBeGreaterThan(400);
       expect(await missing(page)).toBe(0);
       const {frames} = await calls(async () => {
         for (const index of [1, 4, 2]) {
@@ -980,6 +1181,8 @@ test.describe('un seul fil, de la méthode au contact', () => {
           await html(page).evaluate((el, value) => (el.style.fontSize = value), size);
           for (const width of [320, 375, 819, 820, 1024, 1200, 1440, 1920]) {
             await page.setViewportSize({width, height: 900});
+            await scrollToThread(page, 0);
+            await page.waitForTimeout(100);
             const label = `${width} px, texte ${size}`;
             // Les grands titres, eux, sont tissés : le fil passe derrière leurs lettres.
             const read = async (selector: string, margin: number) =>
@@ -1121,6 +1324,24 @@ test.describe('image près du curseur', () => {
     await expect(peek(page)).toHaveCSS('opacity', '0');
     await page.mouse.move(point.x + 30, point.y);
     await expect(peek(page)).toHaveCSS('opacity', '1');
+  });
+
+  test('effacée puis rouverte, elle ne garde pas l’image d’avant dessous', async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    await open(page);
+    const visible = () =>
+      peek(page).evaluate(
+        (el) =>
+          [...el.children].filter((shot) => getComputedStyle(shot).visibility === 'visible').length,
+      );
+    for (const index of [0, 1]) {
+      const point = await pointOn(page, index);
+      await page.mouse.move(point.x, point.y);
+      await expect(peek(page)).toHaveCSS('opacity', '1');
+      expect(await visible()).toBe(1);
+      await page.mouse.move(720, 10);
+      await expect(peek(page)).toHaveCSS('opacity', '0');
+    }
   });
 
   test('la page défile sous la souris : l’image change avec la ligne', async ({page}) => {

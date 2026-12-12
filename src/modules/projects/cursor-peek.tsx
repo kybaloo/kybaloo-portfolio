@@ -53,10 +53,11 @@ function followCursor(area: HTMLElement, mount: () => HTMLElement): () => void {
     peek ??= mount();
     const shots = [...peek.children] as HTMLElement[];
     const shot = shots[[...row.parentElement!.children].indexOf(row)]!;
+    // Effacée, elle repart de rien : l'image d'avant ne réapparaît pas dessous.
+    const faded = getComputedStyle(peek).opacity === '0';
     for (const other of shots) {
       delete other.dataset.top;
-      // Effacée, elle repart de rien : l'image d'avant ne réapparaît pas dessous.
-      if (getComputedStyle(peek).opacity === '0') other.style.visibility = '';
+      if (faded) other.style.visibility = '';
     }
     shot.dataset.top = '';
     shot.style.visibility = 'visible';

@@ -193,15 +193,15 @@ describe('threadNodes', () => {
     for (const of of [layout, phone]) {
       const nodes = threadNodes(of);
       expect(nodes).toHaveLength(6);
-      const middle = threads(of)
-        .flat()
-        .find(({lead, tone}) => lead && tone === 'edge')!;
-      expect(middle).toBeDefined();
+      // Le fil du milieu, là où il descend tout droit le long du parcours.
+      const middle = threads(of).find((all) => all[0]!.lead && all[0]!.tone === 'edge')!;
+      const straight = points(middle.at(-2)!);
+      expect(straight).toHaveLength(2);
       for (const [index, {x, y, radius}] of nodes.entries()) {
         const {y: top, height} = of.jobs[index]!;
         expect(y - radius).toBeGreaterThan(top);
         expect(y + radius).toBeLessThan(top + height);
-        expect(x).toBe(nodes[0]!.x);
+        for (const [at] of straight) expect(x).toBeCloseTo(at, 0);
       }
     }
     expect(threadNodes({...layout, jobs: []})).toEqual([]);
