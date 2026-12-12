@@ -1,5 +1,6 @@
 import {NextIntlClientProvider} from 'next-intl';
 import type {ReactNode} from 'react';
+import {PassageClicks} from './passage-clicks';
 import {SiteFooter} from './site-footer';
 import {SiteHeader} from './site-header';
 import {SkipLink} from './skip-link';
@@ -10,10 +11,12 @@ export function SiteFrame({children}: {children: ReactNode}) {
     <NextIntlClientProvider>
       <SkipLink />
       <SiteHeader />
-      <main id="main" className="flex-1">
+      {/* Reçoit le focus après un lien du menu ou d'évitement. */}
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
       <SiteFooter />
+      <PassageClicks />
     </NextIntlClientProvider>
   );
 }

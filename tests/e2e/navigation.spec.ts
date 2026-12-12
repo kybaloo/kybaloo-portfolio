@@ -4,6 +4,9 @@ const bar = (page: Page) => page.getByRole('banner');
 const menuButton = (page: Page) => bar(page).getByRole('button', {name: 'Menu'});
 const barLinks = (page: Page) => bar(page).getByRole('navigation').getByRole('link');
 
+/** L'heure n'apparaît qu'après le montage : quand elle est là, React a la main. */
+const hydrated = (page: Page) => expect(bar(page).getByText(/\d\d:\d\d/)).toBeAttached();
+
 /** Les pages sont encore courtes : on les allonge pour pouvoir défiler. */
 async function scrollTo(page: Page, y: number) {
   await page.addStyleTag({content: 'main { min-height: 300vh; }'});
@@ -160,5 +163,491 @@ test.describe('pied de page', () => {
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', {name: 'Aller au contenu'})).toBeFocused();
+  });
+});
+
+type Passage = {
+  /** Morceaux que le navigateur photographie à part. */
+  named: string[];
+  end: number;
+  /** Ce que chaque morceau fait bouger, et quand il s'arrête. */
+  moves: Record<string, {end: number; properties: string[]}>;
+  pointerEvents: string;
+};
+
+/** Relève chaque passage (View Transition) au moment où il démarre. */
+const watchPassages = (page: Page) =>
+  page.addInitScript(() => {
+    const passages: Passage[] = [];
+    Object.assign(window, {passages});
+    const start = Document.prototype.startViewTransition;
+    Document.prototype.startViewTransition = function (...args) {
+      const transition = start.apply(this, args);
+      const named = [...document.querySelectorAll<HTMLElement>('body *')]
+        .filter((el) => el.checkVisibility())
+        .filter((el) => getComputedStyle(el).viewTransitionName !== 'none')
+        .map((el) => el.dataset.passage ?? getComputedStyle(el).viewTransitionName);
+      void transition.ready.then(() => {
+        const moves: Passage['moves'] = {};
+        for (const {effect} of document.getAnimations()) {
+          if (!(effect instanceof KeyframeEffect)) continue;
+          const {pseudoElement} = effect;
+          const end = Number(effect.getComputedTiming().endTime);
+          if (!pseudoElement?.startsWith('::view-transition') || end === 0) continue;
+          const frames = effect.getKeyframes();
+          const move = (moves[pseudoElement] ??= {end: 0, properties: []});
+          move.end = Math.max(move.end, end);
+          move.properties.push(
+            ...['opacity', 'transform', 'width', 'height', 'clipPath'].filter(
+              (key) => new Set(frames.map((frame) => frame[key])).size > 1,
+            ),
+          );
+        }
+        passages.push({
+          named,
+          end: Math.max(0, ...Object.values(moves).map((move) => move.end)),
+          moves,
+          pointerEvents: getComputedStyle(document.documentElement, '::view-transition')
+            .pointerEvents,
+        });
+      });
+      return transition;
+    };
+  });
+const passages = (page: Page) =>
+  page.evaluate(() => (window as unknown as {passages: Passage[]}).passages);
+
+test.describe('menu', () => {
+  const panel = (page: Page) => page.getByRole('dialog', {name: 'Menu'});
+  const openMenu = async (page: Page) => {
+    await menuButton(page).click();
+    await expect(panel(page)).toBeVisible();
+    await settled(page);
+  };
+
+  /** Attend la fin des mouvements du menu : les mots sont alors à leur place. */
+  const settled = (page: Page) =>
+    panel(page).evaluate((el) =>
+      Promise.all(el.getAnimations({subtree: true}).map((animation) => animation.finished)),
+    );
+
+  /** Vrai si la page défile à nouveau à la molette. */
+  async function expectScrollable(page: Page) {
+    await page.addStyleTag({content: 'main { min-height: 300vh; }'});
+    await page.mouse.move(300, 400);
+    await expect
+      .poll(async () => {
+        await page.mouse.wheel(0, 120);
+        return page.evaluate(() => scrollY);
+      })
+      .toBeGreaterThan(0);
+  }
+
+  type Step = 'Escape' | 'Menu' | {link: string};
+  type Frame = {
+    /** Le geste fait juste après ce relevé, s'il y en a un. */
+    step?: Step;
+    /** Part du rideau déjà descendue, de 0 à 100. */
+    shown: number;
+    /** Décalage du premier mot, en px. */
+    word: number;
+    opacity: number;
+    title: string;
+  };
+
+  /**
+   * Joue des gestes et relève le menu à chaque image, le tout dans la page : un
+   * aller-retour avec Playwright durerait plus longtemps que le mouvement.
+   * `at` compte en ms depuis le début du mouvement que le geste précédent a
+   * lancé. Le film s'arrête quand plus rien ne bouge.
+   */
+  const film = (page: Page, steps: [at: number, step: Step][]) =>
+    page.evaluate(
+      (steps) =>
+        new Promise<Frame[]>((resolve) => {
+          const act = (step: Step) => {
+            if (step === 'Escape') {
+              const escape = {key: 'Escape', bubbles: true, cancelable: true};
+              document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', escape));
+            } else if (step === 'Menu') {
+              document.querySelector<HTMLElement>('header button')!.click();
+            } else {
+              const links = document.querySelectorAll<HTMLElement>('[role="dialog"] a');
+              [...links].find((el) => el.textContent === step.link)!.click();
+            }
+          };
+          const frames: Frame[] = [];
+          let start = performance.now();
+          let moving = true;
+          let still = 0;
+          const tick = () => {
+            const dialog = document.querySelector('[role="dialog"]');
+            const running = dialog?.getAnimations({subtree: true}) ?? [];
+            if (!moving && running.length > 0) {
+              moving = true;
+              start = performance.now();
+            }
+            still = running.length > 0 ? 0 : still + 1;
+            if (dialog) {
+              const {clipPath, opacity} = getComputedStyle(dialog);
+              const sides = [...clipPath.matchAll(/([\d.]+)(?:px|%)/g)].map(([, side]) =>
+                Number(side),
+              );
+              const word = getComputedStyle(dialog.querySelector('li a')!).transform;
+              frames.push({
+                shown: 100 - (sides[2] ?? sides[0] ?? 0),
+                word: word === 'none' ? 0 : new DOMMatrix(word).f,
+                opacity: Number(opacity),
+                title: document.querySelector('h1')!.textContent!,
+              });
+            }
+            if (steps[0] && moving && performance.now() - start >= steps[0][0]) {
+              const [, step] = steps.shift()!;
+              if (frames.length > 0) frames.at(-1)!.step = step;
+              act(step);
+              moving = false;
+              still = 0;
+            }
+            if (steps.length > 0 || still < 20) requestAnimationFrame(tick);
+            else resolve(frames);
+          };
+          tick();
+        }),
+      steps,
+    );
+
+  test('Échap pendant l’ouverture repart de la position visible', async ({page}) => {
+    await page.goto('/en/work');
+    const frames = await film(page, [
+      [0, 'Menu'],
+      [120, 'Escape'],
+    ]);
+    const turn = frames.findIndex(({step}) => step === 'Escape');
+    const before = frames[turn]!;
+    const after = frames.slice(turn + 1);
+
+    expect(before.shown).toBeGreaterThan(5);
+    expect(before.shown).toBeLessThan(95); // on est bien en plein mouvement
+    expect(after.length).toBeGreaterThan(2);
+    // Un départ de l'état « ouvert » remonterait à 100, et ramènerait les mots à 0.
+    expect(Math.max(...after.map(({shown}) => shown))).toBeLessThanOrEqual(before.shown + 1);
+    expect(Math.min(...after.map(({word}) => word))).toBeGreaterThanOrEqual(before.word - 2);
+    await expect(panel(page)).toBeHidden();
+    await expect(menuButton(page)).toBeFocused();
+  });
+
+  test('rouvert pendant sa fermeture, il repart aussi d’où il est', async ({page}) => {
+    await page.goto('/en/work');
+    await openMenu(page);
+    const frames = await film(page, [
+      [0, 'Escape'],
+      [40, 'Menu'],
+    ]);
+    const turn = frames.findIndex(({step}) => step === 'Menu');
+    expect(frames[turn]!.shown).toBeGreaterThan(5);
+    expect(frames[turn]!.shown).toBeLessThan(95);
+    // Un rideau fermé puis rouvert repasserait par 0.
+    expect(Math.min(...frames.slice(turn).map(({shown}) => shown))).toBeGreaterThan(1);
+    expect(frames.at(-1)!.shown).toBe(100);
+    await expect(panel(page)).toBeVisible();
+  });
+
+  test('durées : 480 ms à l’ouverture, 280 à la fermeture, 420 vers une page', async ({page}) => {
+    await page.goto('/en/work');
+    const curtain = () =>
+      panel(page).evaluate((el) =>
+        Math.max(...el.getAnimations().map((a) => Number(a.effect!.getComputedTiming().endTime))),
+      );
+    /** Départ et durée du mouvement de chaque mot. */
+    const words = () =>
+      panel(page)
+        .locator('li a')
+        .evaluateAll((links) =>
+          links.map((el) => {
+            const {transitionDelay, transitionDuration} = getComputedStyle(el);
+            return [parseFloat(transitionDelay), parseFloat(transitionDuration)];
+          }),
+        );
+    // Assez lent pour relever chaque mouvement pendant qu'il joue.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Animation.enable');
+    await cdp.send('Animation.setPlaybackRate', {playbackRate: 0.1});
+    const full = () => cdp.send('Animation.setPlaybackRate', {playbackRate: 20});
+
+    await menuButton(page).click();
+    expect(await curtain()).toBe(480);
+    expect((await words()).map(([delay]) => delay)).toEqual([0.09, 0.125, 0.16, 0.195, 0.23]);
+
+    await page.keyboard.press('Escape');
+    await expect(panel(page)).toHaveAttribute('data-ending-style');
+    expect(await curtain()).toBeLessThanOrEqual(280);
+    expect(new Set((await words()).map(([delay]) => delay))).toEqual(new Set([0]));
+    await full();
+    await expect(panel(page)).toBeHidden();
+
+    await openMenu(page);
+    await cdp.send('Animation.setPlaybackRate', {playbackRate: 0.1});
+    await panel(page).getByRole('link', {name: 'About'}).click();
+    await expect(panel(page)).toHaveAttribute('data-ending-style');
+    expect(await curtain()).toBe(420);
+  });
+
+  test('un lien du menu change de page puis referme le rideau', async ({page}) => {
+    await watchPassages(page);
+    await page.goto('/en/work');
+    await scrollTo(page, 500);
+    await openMenu(page);
+
+    const frames = await film(page, [[0, {link: 'About'}]]);
+    const lifting = frames.filter(({shown}) => shown < 99.5);
+    expect(lifting.length).toBeGreaterThan(2);
+    // Sous le rideau, c'est déjà la nouvelle page.
+    expect(new Set(lifting.map(({title}) => title))).toEqual(new Set(['About']));
+
+    await expect(page).toHaveURL(/\/en\/about$/);
+    await expect(panel(page)).toBeHidden();
+    // Rien n'est photographié : la barre se dessinerait par-dessus le rideau.
+    await expect.poll(async () => (await passages(page)).map(({named}) => named)).toEqual([[]]);
+    // La lecture reprend en haut de la page, pas au bouton Menu.
+    await expect(page.locator('main')).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expectScrollable(page);
+  });
+
+  test('le lien de la page où l’on est referme simplement le menu', async ({page}) => {
+    await page.goto('/en/work?ref=cv');
+    await scrollTo(page, 500);
+    for (const name of ['Work', 'English']) {
+      await openMenu(page);
+      await panel(page).getByRole('link', {name}).click();
+      await expect(panel(page)).toBeHidden();
+      await expect(menuButton(page)).toBeFocused();
+      await expect(page).toHaveURL(/\/en\/work\?ref=cv$/);
+      expect(await page.evaluate(() => scrollY)).toBe(500);
+    }
+  });
+
+  test('changer de langue depuis le menu le referme aussi', async ({page}) => {
+    await page.goto('/en/about');
+    await openMenu(page);
+    await panel(page).getByRole('link', {name: 'Français'}).click();
+    await expect(page).toHaveURL(/\/fr\/about$/);
+    await expect(panel(page)).toBeHidden();
+    await expect(page.locator('main')).toBeFocused();
+    await expectScrollable(page);
+  });
+
+  test('Retour du navigateur, menu ouvert : la page précédente, sans menu', async ({page}) => {
+    await page.goto('/en/work');
+    await scrollTo(page, 500);
+    await bar(page).getByRole('link', {name: 'Florentin Tchangai'}).click();
+    await expect(page).toHaveURL(/\/en$/);
+    await openMenu(page);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/en\/work$/);
+    await expect(panel(page)).toBeHidden();
+    // Le navigateur rend la position de lecture, et la page défile à nouveau.
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(500);
+    await page.mouse.move(300, 400);
+    await page.mouse.wheel(0, 120);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500);
+
+    // Revenir sur la page quittée ne rouvre pas le menu.
+    await page.goForward();
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(panel(page)).toBeHidden();
+  });
+
+  test('le focus ne sort pas du menu', async ({page}) => {
+    await page.goto('/en/work');
+    await menuButton(page).press('Enter');
+    await expect(panel(page).getByRole('button', {name: 'Close'})).toBeFocused();
+    for (const key of ['Tab', 'Shift+Tab']) {
+      for (let i = 0; i < 20; i++) {
+        await page.keyboard.press(key);
+        // Aux deux bouts, Base UI ramène le focus à l'image suivante.
+        await expect(panel(page).locator(':focus'), `${key}, ${i + 1}`).toHaveCount(1);
+      }
+    }
+  });
+
+  test('« Fermer » le referme et rend le focus au bouton Menu', async ({page}) => {
+    await page.goto('/fr/work');
+    await openMenu(page);
+    await panel(page).getByRole('button', {name: 'Fermer'}).click();
+    await expect(panel(page)).toBeHidden();
+    await expect(menuButton(page)).toBeFocused();
+  });
+
+  for (const [width, height] of [
+    [320, 568],
+    [375, 812],
+    [768, 1024],
+    [1440, 900],
+    [667, 375],
+  ] as const) {
+    test(`${width} x ${height} : tout le menu est atteignable`, async ({page}) => {
+      await page.setViewportSize({width, height});
+      for (const locale of ['en', 'fr']) {
+        await page.goto(`/${locale}/work`);
+        await openMenu(page);
+        expect(await panel(page).evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+        expect(await panel(page).boundingBox()).toEqual({x: 0, y: 0, width, height});
+
+        for (const item of await panel(page).locator('a, button').all()) {
+          await item.scrollIntoViewIfNeeded();
+          const box = (await item.boundingBox())!;
+          const name = `${locale}, ${await item.textContent()}`;
+          expect(box.x, name).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width, name).toBeLessThanOrEqual(width);
+          expect(box.y, name).toBeGreaterThanOrEqual(0);
+          expect(box.y + box.height, name).toBeLessThanOrEqual(height);
+          expect(box.height, name).toBeGreaterThanOrEqual(44);
+        }
+      }
+    });
+  }
+
+  test.describe('mouvement réduit', () => {
+    test.use({contextOptions: {reducedMotion: 'reduce'}});
+
+    test('fondu de 160 ms, sans déplacement', async ({page}) => {
+      await page.goto('/en/work');
+      const frames = await film(page, [
+        [0, 'Menu'],
+        [400, 'Escape'],
+      ]);
+      expect(new Set(frames.map(({shown}) => shown))).toEqual(new Set([100]));
+      expect(new Set(frames.map(({word}) => word))).toEqual(new Set([0]));
+      expect(Math.min(...frames.map(({opacity}) => opacity))).toBeLessThan(0.5);
+      expect(Math.max(...frames.map(({opacity}) => opacity))).toBe(1);
+
+      await menuButton(page).click();
+      await expect(panel(page)).toHaveCSS('transition-duration', '0.16s');
+      await expect(panel(page)).toHaveCSS('transition-property', /opacity/);
+    });
+  });
+
+  test.describe('sans JavaScript', () => {
+    test.use({javaScriptEnabled: false});
+
+    test('le bouton Menu, inutile, est masqué', async ({page}) => {
+      for (const width of [320, 1440]) {
+        await page.setViewportSize({width, height: 800});
+        await page.goto('/en/work');
+        await expect(menuButton(page)).toBeHidden();
+        await expect(
+          page.getByRole('contentinfo').getByRole('link', {name: 'Contact'}),
+        ).toBeVisible();
+      }
+    });
+  });
+});
+
+test.describe('passage de page', () => {
+  test.use({viewport: {width: 1440, height: 900}});
+
+  test('fondu de 380 ms au plus, barre fixe et soulignement qui glisse', async ({page}) => {
+    await watchPassages(page);
+    await page.goto('/en/work');
+    await bar(page).getByRole('link', {name: 'About'}).click();
+    await expect(page.locator('h1')).toHaveText('About');
+    await expect.poll(async () => (await passages(page)).length).toBe(1);
+
+    const [passage] = await passages(page);
+    expect(passage!.end).toBeGreaterThan(0);
+    expect(passage!.end).toBeLessThanOrEqual(380);
+    expect(passage!.pointerEvents).toBe('none');
+    expect(passage!.named.sort()).toEqual(['bar', 'now', 'page']);
+
+    // La page se fond, la barre ne bouge pas, le fil va d'un lien à l'autre.
+    const moves = Object.entries(passage!.moves);
+    const about = (name: RegExp) =>
+      moves.filter(([key]) => name.test(key)).flatMap(([, {properties}]) => properties);
+    expect(about(/\(bar\)/)).toEqual([]);
+    expect(about(/group\(now\)/)).toContain('transform');
+    expect(new Set(about(/\((?!bar|now)/))).toEqual(new Set(['opacity']));
+  });
+
+  // Au démarrage, le navigateur photographie la page ; ensuite, il montre ces
+  // images. Dans les deux cas, il ne trouve plus la barre sous la souris.
+  for (const [moment, image] of [
+    ['pendant la prise de vue', false],
+    ['pendant le fondu', true],
+  ] as const) {
+    test(`un clic ${moment} n’est pas perdu`, async ({page}) => {
+      await page.addInitScript(() => {
+        const start = Document.prototype.startViewTransition;
+        Document.prototype.startViewTransition = function (...args) {
+          const transition = start.apply(this, args);
+          document.documentElement.dataset.etat = 'prise de vue';
+          void transition.ready.then(() => (document.documentElement.dataset.etat = 'fondu'));
+          return transition;
+        };
+      });
+      await page.goto('/en/work');
+      await hydrated(page);
+      const center = async (name: string) => {
+        const {x, y, width, height} = (await bar(page).getByRole('link', {name}).boundingBox())!;
+        return [x + width / 2, y + height / 2] as const;
+      };
+      const about = await center('About');
+      const contact = await center('Contact');
+      await page.mouse.click(...about);
+      await page.waitForFunction(
+        (image) => {
+          const {etat} = document.documentElement.dataset;
+          return image ? etat === 'fondu' : etat !== undefined;
+        },
+        image,
+        {polling: 1},
+      );
+      await page.mouse.click(...contact);
+      await expect(page).toHaveURL(/\/en\/contact$/);
+    });
+  }
+
+  test('un passage de type « etude » laisse la page tranquille', async ({page}) => {
+    await watchPassages(page);
+    await page.goto('/en/work');
+    await hydrated(page);
+    await page.evaluate(() => {
+      const {next} = window as unknown as {
+        next: {router: {push(href: string, options: {transitionTypes: string[]}): void}};
+      };
+      next.router.push('/en/about', {transitionTypes: ['etude']});
+    });
+    await expect(page.locator('h1')).toHaveText('About');
+    await expect.poll(async () => (await passages(page)).map(({named}) => named)).toEqual([[]]);
+  });
+
+  test('un navigateur sans View Transitions change simplement de page', async ({page}) => {
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(Document.prototype, 'startViewTransition');
+    });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/en/work');
+    await bar(page).getByRole('link', {name: 'About'}).click();
+    await expect(page.locator('h1')).toHaveText('About');
+    await expect(page).toHaveURL(/\/en\/about$/);
+    expect(errors).toEqual([]);
+  });
+
+  test.describe('mouvement réduit', () => {
+    test.use({contextOptions: {reducedMotion: 'reduce'}});
+
+    test('fondu de 160 ms, rien ne se déplace', async ({page}) => {
+      await watchPassages(page);
+      await page.goto('/en/work');
+      await bar(page).getByRole('link', {name: 'About'}).click();
+      await expect(page.locator('h1')).toHaveText('About');
+      await expect.poll(async () => (await passages(page)).length).toBe(1);
+
+      const [passage] = await passages(page);
+      expect(passage!.end).toBe(160);
+      const properties = Object.values(passage!.moves).flatMap((move) => move.properties);
+      expect(new Set(properties)).toEqual(new Set(['opacity']));
+    });
   });
 });

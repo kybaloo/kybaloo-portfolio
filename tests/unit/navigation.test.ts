@@ -9,7 +9,7 @@ describe('navigation', () => {
   });
 
   it('a un libellé par page dans chaque langue, et rien de plus', () => {
-    const expected = ['menu', 'primaryLabel', ...NAV.map(({key}) => key)].sort();
+    const expected = ['menu', 'close', 'primaryLabel', ...NAV.map(({key}) => key)].sort();
     for (const {nav} of [en, fr]) expect(Object.keys(nav).sort()).toEqual(expected);
   });
 });

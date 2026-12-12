@@ -2,12 +2,12 @@
 
 import {cn} from 'cn';
 import {useTranslations} from 'next-intl';
-import {Button} from '@/components/ui/button';
 import {Link} from '@/i18n/navigation';
 import {NAV, SITE} from '@/lib/site';
 import {LanguageSwitch} from './language-switch';
 import {LomeClock} from './lome-clock';
 import {NavLink} from './nav-link';
+import {SiteMenu} from './site-menu';
 import {useCompact} from './use-compact';
 
 /** Barre posée sur la page : seuls ses éléments prennent les clics. */
@@ -22,7 +22,10 @@ export function SiteHeader() {
 
   return (
     // Sans JavaScript, elle ne peut pas se réduire : elle reste en haut de la page.
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center gap-3.5 px-gutter py-4 text-sm/[1.6] *:pointer-events-auto md:gap-6 noscript:absolute">
+    <header
+      data-passage="bar"
+      className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center gap-3.5 px-gutter py-4 text-sm/[1.6] *:pointer-events-auto md:gap-6 noscript:absolute"
+    >
       <Link
         href="/"
         className={cn(
@@ -44,6 +47,7 @@ export function SiteHeader() {
               {t(key)}
               <span
                 aria-hidden
+                data-passage="now"
                 className="absolute inset-x-0 -bottom-px hidden h-px bg-primary group-aria-[current]:block"
               />
             </span>
@@ -61,10 +65,7 @@ export function SiteHeader() {
         <LanguageSwitch />
       </div>
 
-      {/* Le panneau arrive en tâche 5. */}
-      <Button variant="ivory" size="sm" className="max-[360px]:ml-auto">
-        {t('menu')}
-      </Button>
+      <SiteMenu />
     </header>
   );
 }

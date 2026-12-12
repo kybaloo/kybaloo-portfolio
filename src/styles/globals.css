@@ -199,6 +199,66 @@
   }
 }
 
+/* ---------- Passages entre pages ----------
+   380 ms au plus. `page` est la classe que pose `PageTransition`. La barre et le
+   fil du lien courant sont à part : l'une reste en place, l'autre glisse. */
+[data-passage='bar'] {
+  view-transition-name: bar;
+}
+
+[data-passage='now'] {
+  view-transition-name: now;
+}
+
+/* Pour ces types, la page ne se fond pas : nommés, la barre et le fil seraient
+   dessinés par-dessus le rideau du menu ou la couverture de l'étude. Ne pas
+   remplacer par un `:has([style*=…])` : il fait revoir les styles de toute la
+   page à chaque image d'une animation (13 ms mesurées). */
+html:active-view-transition-type(menu, etude) :is([data-passage='bar'], [data-passage='now']) {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none; /* sinon les clics se perdent pendant le passage */
+}
+
+::view-transition-group(*) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* L'ancienne page s'efface d'abord : deux textes ne se lisent jamais l'un sur l'autre. */
+::view-transition-old(root),
+::view-transition-old(.page) {
+  animation: page-out 120ms ease both;
+}
+
+::view-transition-new(root),
+::view-transition-new(.page) {
+  animation: page-in 240ms ease 60ms both;
+}
+
+::view-transition-group(bar) {
+  z-index: 5;
+  animation: none;
+}
+
+::view-transition-group(now) {
+  z-index: 6;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Mouvement réduit : les déplacements disparaissent, les fondus et les couleurs restent. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -206,5 +266,15 @@
   ::after {
     transition-property: opacity, color, background-color !important;
     animation: none !important;
+  }
+
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 160ms !important;
+    animation-delay: 0s !important;
   }
 }

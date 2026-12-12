@@ -10,7 +10,8 @@
     "about": "About",
     "expertise": "Expertise",
     "contact": "Contact",
-    "menu": "Menu"
+    "menu": "Menu",
+    "close": "Close"
   },
   "links": {
     "email": "Email",

@@ -1,0 +1,173 @@
+/* Porté de docs/design/pages/fil.css, « Menu plein écran ». */
+
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  height: 100dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+/* La page ne défile pas derrière le panneau. Le verrou de Base UI remettrait, en
+   se levant, la position de lecture de la page quittée ; celui-ci ne touche à
+   rien et disparaît avec le panneau. */
+html:has(.panel[data-open]) {
+  overflow: hidden;
+}
+
+/* La place de la barre de défilement reste prise, sinon la page se décale. Le
+   panneau ne la couvre pas : elle prend sa couleur. */
+html:has(.panel[data-open][data-scrollbar]) {
+  scrollbar-gutter: stable;
+  background-color: var(--secondary);
+}
+
+.inner {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100%;
+  padding: 16px var(--spacing-gutter) clamp(22px, 5svh, 48px);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.nav {
+  align-self: center;
+}
+
+/* Le mot monte de derrière le bord bas de sa ligne. Les marges laissent voir
+   l'accent du À, le débord des italiques et le contour de focus. */
+.nav li {
+  --margin: calc(-1 * max(6px, 0.15em));
+
+  display: flex;
+  clip-path: inset(var(--margin) var(--margin) -6px);
+  font-size: min(11.5vw, 14.2svh);
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-stretch: 104%;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  transition: opacity 180ms ease;
+}
+
+.nav a[aria-current] {
+  color: var(--mint-light);
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: -0.04em;
+  text-transform: none;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 30px;
+  color: var(--on-forest);
+  font-size: var(--text-sm);
+}
+
+.language {
+  margin-left: auto;
+}
+
+@media (max-width: 819px) {
+  .nav li {
+    font-size: min(15vw, 11.4svh);
+  }
+
+  .language {
+    margin-left: 0;
+  }
+}
+
+/* ---------- Mouvement ----------
+   Des transitions, jamais des `@keyframes` : coupées en route, elles repartent
+   de la position visible. `data-starting-style` est l'état d'où le panneau part,
+   `data-ending-style` celui où il retourne. */
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    clip-path: inset(0% 0% 0% 0%);
+    transition: clip-path 480ms var(--ease-panel);
+  }
+
+  .panel[data-starting-style],
+  .panel[data-ending-style] {
+    clip-path: inset(0% 0% 100% 0%);
+  }
+
+  .panel[data-ending-style] {
+    transition-duration: 280ms;
+  }
+
+  .lifted[data-ending-style] {
+    transition-duration: 420ms;
+  }
+
+  .nav a {
+    transition:
+      transform 480ms var(--ease-out) calc(90ms + var(--index) * 35ms),
+      opacity 180ms ease;
+  }
+
+  .foot {
+    transition: opacity 240ms ease 320ms;
+  }
+
+  .panel[data-starting-style] .nav a,
+  .panel[data-ending-style] .nav a {
+    transform: translateY(calc(100% + 0.15em + 6px)); /* sous le bord, accent compris */
+  }
+
+  .panel[data-ending-style] .nav a {
+    transition: transform 280ms var(--ease-out);
+  }
+
+  .panel[data-starting-style] .foot,
+  .panel[data-ending-style] .foot {
+    opacity: 0;
+  }
+
+  .panel[data-ending-style] .foot {
+    transition: opacity 160ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transition: opacity 160ms ease;
+  }
+
+  .panel[data-starting-style],
+  .panel[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav ul:hover a:not(:hover) {
+    opacity: 0.55;
+  }
+}

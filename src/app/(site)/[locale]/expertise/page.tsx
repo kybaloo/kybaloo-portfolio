@@ -1,5 +1,6 @@
 import type {Metadata} from 'next';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
+import {PageTransition} from '@/components/layout/page-transition';
 import {PendingPage} from '@/components/layout/pending-page';
 
 export async function generateMetadata({
@@ -19,5 +20,9 @@ export default async function Page({params}: {params: Promise<{locale: string}>}
 
   const t = await getTranslations({locale, namespace: 'pages'});
 
-  return <PendingPage title={t('expertise')} />;
+  return (
+    <PageTransition>
+      <PendingPage title={t('expertise')} />
+    </PageTransition>
+  );
 }

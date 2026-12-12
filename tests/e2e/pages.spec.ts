@@ -72,6 +72,23 @@ for (const path of PAGES) {
   }
 }
 
+// La page passe ces contrôles menu fermé ; le panneau n'existe qu'une fois ouvert.
+for (const locale of LOCALES) {
+  test(`le menu ouvert passe axe (${locale})`, async ({page}) => {
+    await page.goto(urlOf(locale, '/work'));
+    await hydrated(page);
+    await page.getByRole('banner').getByRole('button', {name: 'Menu'}).click();
+    const menu = page.getByRole('dialog', {name: 'Menu'});
+    await menu.evaluate((el) =>
+      Promise.all(el.getAnimations({subtree: true}).map((animation) => animation.finished)),
+    );
+    for (const width of AXE_WIDTHS) {
+      await page.setViewportSize({width, height: 900});
+      expect.soft(await axeViolations(page), `axe à ${width} px`).toEqual([]);
+    }
+  });
+}
+
 test('le contrôle de débordement voit ce que « clip » cache', async ({page}) => {
   await page.goto('/en');
   await hydrated(page);
