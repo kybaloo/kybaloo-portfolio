@@ -171,7 +171,8 @@ test.describe('heure de Lomé', () => {
 
   test('celle de Lomé, où que soit le visiteur, et elle avance', async ({page}) => {
     await page.clock.install({time: new Date('2026-12-12T14:31:30Z')});
-    await page.goto('/en');
+    // Pas l'accueil : cette horloge y rejouerait une minute entière d'animation, image par image.
+    await page.goto('/en/work');
     await expect(bar(page).getByText('Lomé 14:31')).toBeVisible();
     await page.clock.runFor(60_000);
     await expect(bar(page).getByText('Lomé 14:32')).toBeVisible();

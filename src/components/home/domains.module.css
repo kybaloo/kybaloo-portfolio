@@ -76,7 +76,10 @@
     inset: 0;
     padding-top: 12svh;
     padding-bottom: 7svh;
-    visibility: hidden; /* la scène les montre à leur tour */
+    /* La scène les montre à leur tour. Transparents et non `hidden` : ils restent lus, et le
+       clavier les atteint. */
+    opacity: 0;
+    pointer-events: none;
   }
 
   :global(html.js:not(.scene-off)) .list {

@@ -4,6 +4,7 @@
   position: relative;
   z-index: 5;
   padding: 13svh 0 15svh;
+  scroll-margin-top: -96px; /* « Explore my work » : la forêt remplit l'écran, sans la marge commune */
 }
 
 .title {

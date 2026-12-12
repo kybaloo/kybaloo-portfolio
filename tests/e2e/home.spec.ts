@@ -1,4 +1,5 @@
 import {expect, test, type Locator, type Page} from '@playwright/test';
+import {canvases, html, openHome, ribbons, sceneReady, scrollStory, stage, track} from './scene';
 
 const LOCALES = ['en', 'fr'] as const;
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920];
@@ -16,25 +17,11 @@ const DOMAINS = {
   infrastructure: {en: 'Infrastructure and systems', fr: 'Infrastructure et systèmes'},
 };
 
-const html = (page: Page) => page.locator('html');
-const track = (page: Page) => page.locator('[data-scene="track"]');
-const stage = (page: Page) => page.locator('[data-scene="stage"]');
-const ribbons = (page: Page) => stage(page).locator('img[src^="/fil/accueil"]');
 const projects = (page: Page) => page.locator('#work').locator('a[href*="/work/"]');
 
 /** L'heure n'apparaît qu'après le montage : quand elle est là, React a la main. */
 const hydrated = (page: Page) =>
   expect(page.getByRole('banner').getByText(/\d\d:\d\d/)).toBeAttached();
-
-/**
- * L'état où la scène peut démarrer : haute, épinglée, sans ruban fixe. C'est
- * celui que la tâche 9 anime ; `scene-off` ramène la page immobile.
- * React remet les classes en prenant la main : l'attendre, sinon il annule ce choix.
- */
-async function armScene(page: Page, on = true) {
-  await hydrated(page);
-  await html(page).evaluate((element, off) => element.classList.toggle('scene-off', off), !on);
-}
 
 const heightOf = (page: Page, name: 'track' | 'stage') =>
   (name === 'track' ? track(page) : stage(page)).evaluate(
@@ -93,8 +80,9 @@ test.describe('mouvement réduit', () => {
 
   test('rien n’est épinglé ni animé', async ({page}) => {
     await page.goto('/en');
-    // Le réglage du visiteur suffit, même si la scène pouvait démarrer.
-    await armScene(page);
+    await hydrated(page);
+    // Le réglage du visiteur suffit au CSS, avant même que le script n'ait compris.
+    await html(page).evaluate((element) => element.classList.remove('scene-off'));
     await expectComplete(page, 'en');
     await expect(stage(page)).toHaveCSS('position', 'static');
     expect(await heightOf(page, 'track')).toBeCloseTo(await heightOf(page, 'stage'), 0);
@@ -164,8 +152,7 @@ test.describe('hauteur de la scène', () => {
   ] as const) {
     test(`${width} px : ${screens} écrans, épinglée`, async ({page}) => {
       await page.setViewportSize({width, height});
-      await page.goto('/en');
-      await armScene(page);
+      await openHome(page, '/en');
       expect(await heightOf(page, 'track')).toBeCloseTo(height * screens, 0);
       expect(await heightOf(page, 'stage')).toBeCloseTo(height, 0);
       await expect(ribbons(page).first()).toBeHidden();
@@ -182,19 +169,15 @@ test.describe('hauteur de la scène', () => {
     });
   }
 
-  test('scene-off ramène la page immobile et complète', async ({page}) => {
-    await page.goto('/en');
-    await armScene(page);
-    await expect(page.getByRole('link', {name: 'Solution architecture'})).toBeHidden();
-    await html(page).evaluate((element) => element.classList.add('scene-off'));
+  test('sans sa scène, la page est immobile et complète', async ({page}) => {
+    await openHome(page, '/en', {scene: false});
     await expectComplete(page, 'en');
     expect(await heightOf(page, 'track')).toBeCloseTo(await heightOf(page, 'stage'), 0);
   });
 
   test('la barre se réduit toujours après un quart d’écran', async ({page}) => {
     await page.setViewportSize({width: 1440, height: 800});
-    await page.goto('/en');
-    await armScene(page);
+    await openHome(page, '/en');
     const links = page.getByRole('banner').getByRole('navigation').getByRole('link');
     for (const [y, count] of [
       [190, 5],
@@ -271,10 +254,9 @@ test.describe('titre', () => {
   ] as const) {
     test(`à ${width} px, le titre et les boutons sont à leur place`, async ({page}) => {
       await page.setViewportSize({width, height});
-      await page.goto('/en');
-      await page.evaluate(() => document.fonts.ready);
-      for (const scene of [false, true]) {
-        await armScene(page, scene);
+      for (const scene of [true, false]) {
+        await openHome(page, '/en', {scene});
+        await page.evaluate(() => document.fonts.ready);
         const label = scene ? 'scène' : 'immobile';
         const title = (await page.locator('h1').boundingBox())!;
         const button = (await page.getByRole('link', {name: 'Explore my work'}).boundingBox())!;
@@ -303,22 +285,21 @@ test.describe('titre', () => {
 
   for (const locale of LOCALES) {
     test(`il tient aux six largeurs (${locale})`, async ({page}) => {
-      await page.goto(`/${locale}`);
-      await page.evaluate(() => document.fonts.ready);
-      for (const width of WIDTHS) {
-        await page.setViewportSize({width, height: 900});
-        await expectInside(page, `${width} px, immobile`);
-      }
-      await armScene(page);
-      for (const width of WIDTHS) {
-        await page.setViewportSize({width, height: 900});
-        await expectInside(page, `${width} px, scène`);
+      for (const scene of [true, false]) {
+        await openHome(page, `/${locale}`, {scene});
+        await page.evaluate(() => document.fonts.ready);
+        for (const width of WIDTHS) {
+          await page.setViewportSize({width, height: 900});
+          if (scene) await sceneReady(page);
+          await expectInside(page, `${width} px, ${scene ? 'scène' : 'immobile'}`);
+        }
       }
     });
 
     test(`à 320 px, texte agrandi à 200 %, rien n’est coupé (${locale})`, async ({page}) => {
       await page.setViewportSize({width: 320, height: 640});
-      await page.goto(`/${locale}`);
+      // À cette taille, la scène s'efface d'elle-même (home-scene.spec.ts).
+      await openHome(page, `/${locale}`, {scene: false});
       await page.addStyleTag({content: 'html { font-size: 200%; }'});
       await page.evaluate(() => document.fonts.ready);
       await expectInside(page, 'titre');
@@ -359,13 +340,12 @@ test.describe('titre', () => {
     // Téléphone couché, tablette dont le navigateur prend un bandeau, petit portable : la
     // phrase n'a plus toujours la place sous un titre à sa taille normale.
     test(`le titre ne touche jamais la phrase ni les boutons (${locale})`, async ({page}) => {
-      await page.goto(`/${locale}`);
-      await page.evaluate(() => document.fonts.ready);
-      for (const [width, height] of [
+      const sizes: [width: number, height: number, tooLow?: true][] = [
         [320, 480],
         [375, 553],
-        [568, 320],
-        [667, 375],
+        // Les cinq domaines n'y tiennent pas : épinglés, les derniers seraient coupés.
+        [568, 320, true],
+        [667, 375, true],
         [740, 600],
         [844, 390],
         [932, 430],
@@ -378,10 +358,15 @@ test.describe('titre', () => {
         [1366, 657],
         [1440, 900],
         [1920, 950],
-      ] as const) {
-        await page.setViewportSize({width, height});
-        for (const scene of [false, true]) {
-          await armScene(page, scene);
+      ];
+      for (const wanted of [true, false]) {
+        await openHome(page, `/${locale}`, {scene: wanted});
+        await page.evaluate(() => document.fonts.ready);
+        for (const [width, height, tooLow] of sizes) {
+          await page.setViewportSize({width, height});
+          const scene = wanted && !tooLow;
+          if (scene) await sceneReady(page);
+          else await expect(canvases(page)).toHaveCount(0);
           const label = `${width} x ${height}, ${scene ? 'scène' : 'immobile'}`;
           await expectInside(page, label);
           const lines = await textBoxes(page, 'h1 [data-outline]');
@@ -446,7 +431,7 @@ test.describe('contenu', () => {
 
   for (const locale of LOCALES) {
     test(`chaque domaine mène à sa partie (${locale})`, async ({page}) => {
-      await page.goto(`/${locale}`);
+      await openHome(page, `/${locale}`);
       const region = page.getByRole('region', {name: 'Expertise'});
       await expect(region.getByRole('link')).toHaveCount(5);
       for (const [id, name] of Object.entries(DOMAINS)) {
@@ -455,6 +440,7 @@ test.describe('contenu', () => {
           `/${locale}/expertise#${id}`,
         );
       }
+      await scrollStory(page, 92);
       await region.getByRole('link', {name: DOMAINS.architecture[locale]}).click();
       await expect(page).toHaveURL(new RegExp(`/${locale}/expertise#architecture$`));
     });
@@ -651,7 +637,8 @@ test.describe('classe js', () => {
     await page.route(/\.js(\?|$)/, (route) => route.abort());
     await page.goto('/en');
     await expect(html(page)).toHaveClass(/\bjs\b/);
-    // Aucun script n'arrivera : la page reste complète.
+    // Aucun script n'arrivera : au bout de 4 s, la page se montre complète.
+    await expect(html(page)).toHaveClass(/\bscene-off\b/, {timeout: 6000});
     await expectComplete(page, 'en');
   });
 

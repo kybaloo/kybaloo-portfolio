@@ -6,19 +6,20 @@ import {RibbonImage} from '@/fil/ribbon-image';
 import {Link} from '@/i18n/navigation';
 import row from './actions.module.css';
 import styles from './hero.module.css';
+import {HomeScene} from './home-scene';
 import {WovenWord} from './woven-word';
 
 const LINES = ['line1', 'line2', 'line3', 'line4'] as const;
 
 /**
  * Haut de l'accueil : le titre, puis les autres temps de la scène, passés en
- * `children`. Les attributs `data-*` sont les prises de l'animation.
+ * `children`. Les attributs `data-*` sont les prises de l'animation (`src/fil/scene`).
  */
 export function Hero({children}: {children: ReactNode}) {
   const t = useTranslations('home.hero');
 
   return (
-    <div data-scene="track" className={styles.track}>
+    <HomeScene className={styles.track}>
       <div data-scene="stage" className={styles.stage}>
         <div className={styles.opening}>
           <RibbonImage
@@ -91,6 +92,6 @@ export function Hero({children}: {children: ReactNode}) {
 
         {children}
       </div>
-    </div>
+    </HomeScene>
   );
 }

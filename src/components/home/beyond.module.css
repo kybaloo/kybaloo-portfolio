@@ -67,11 +67,17 @@
   :global(html.js:not(.scene-off)) .beyond {
     position: absolute;
     inset: 0;
-    visibility: hidden; /* la scène le montre à son tour */
+    /* La scène le montre à son tour. Transparent et non `hidden` : il reste lu. */
+    opacity: 0;
+    pointer-events: none;
   }
 
   :global(html.js:not(.scene-off)) .word {
     overflow: clip;
     overflow-clip-margin: 0.02em;
+  }
+
+  :global(html.js:not(.scene-off)) .word > span {
+    will-change: transform;
   }
 }
