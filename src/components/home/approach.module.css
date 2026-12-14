@@ -1,0 +1,27 @@
+/* Porté de docs/design/pages/pages-accueil.html, « way ». */
+
+.steps {
+  margin-top: var(--spacing-block);
+}
+
+.step {
+  align-items: baseline;
+  padding-block: clamp(28px, 5.2svh, 54px);
+}
+
+.step h3 {
+  font-size: clamp(min(2.125rem, 13vw), 4.6vw, 4.375rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.step h3:lang(fr) {
+  font-stretch: 86%;
+}
+
+@media (max-width: 819px) {
+  .step {
+    padding-block: 22px;
+  }
+}

@@ -2,7 +2,14 @@ import type {NextConfig} from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import {LEGACY_REDIRECTS} from './src/lib/redirects';
 
-const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+// Les messages sont analysés à la construction : le navigateur n'a pas à télécharger
+// l'analyseur, 10 Ko compressés sur chaque page. `t.raw` n'est plus possible.
+const withNextIntl = createNextIntlPlugin({
+  requestConfig: './src/i18n/request.ts',
+  experimental: {
+    messages: {path: './messages', format: 'json', locales: 'infer', precompile: true},
+  },
+});
 
 const securityHeaders = [
   {key: 'X-Content-Type-Options', value: 'nosniff'},
@@ -20,7 +27,8 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SANITY_PROJECT_ID: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'ci000000',
     NEXT_PUBLIC_SANITY_DATASET: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
     SANITY_API_READ_TOKEN: process.env.SANITY_API_READ_TOKEN || 'ci-placeholder-token',
-    SANITY_REVALIDATE_SECRET: process.env.SANITY_REVALIDATE_SECRET || 'ci-placeholder-secret',
+    // Pas de repli pour SANITY_REVALIDATE_SECRET : écrit ici, il serait public, et n'importe qui
+    // pourrait signer un appel à /api/revalidate. Sans elle, la route répond « non configuré ».
   },
 
   // Le paquet `sanity` (et `@sanity/vision`) est un monolithe pensé pour un

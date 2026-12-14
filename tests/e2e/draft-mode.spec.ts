@@ -217,6 +217,11 @@ test.describe('cycle complet activation / désactivation (bon secret)', () => {
     await page.goto('/fr', {waitUntil: 'load'});
     expect((await liveConnection).url()).toContain('api.sanity.io');
 
+    // Quitter la page live avant de la comparer : avec un identifiant de projet
+    // factice (CI, poste sans .env.local), sa connexion échoue et se relance
+    // d'elle-même, ce qui ressemblerait à une requête de l'étape 4.
+    await page.goto('about:blank');
+
     // 3. Désactiver — sans secret, volontairement (voir la route).
     sanityRequests.length = 0;
     const disableResponse = await context.request.get('/api/draft-mode/disable?slug=/fr', {

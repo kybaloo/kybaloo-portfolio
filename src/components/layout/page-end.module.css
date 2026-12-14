@@ -1,0 +1,38 @@
+/* Porté de docs/design/pages/fil.css, « Bandeau de fin ». */
+
+.end {
+  position: relative;
+  overflow: clip;
+  padding-block: var(--spacing-section) var(--spacing-section-lg);
+}
+
+.ribbon {
+  position: absolute;
+  bottom: -12%;
+  left: 0;
+  width: 100%;
+  height: 78%;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Le titre de l'accueil tient ici en deux morceaux : seul le dernier ouvre sa ligne. */
+.line:last-child {
+  display: block;
+}
+
+.text {
+  margin-top: 24px;
+  color: var(--on-forest);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.actions {
+  margin-top: 32px;
+}
+
+.mail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

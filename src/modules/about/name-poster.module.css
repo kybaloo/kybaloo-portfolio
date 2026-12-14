@@ -1,0 +1,88 @@
+/* Porté de docs/design/pages/pages-about.html, « name » et « more ». */
+
+.poster {
+  position: relative;
+  isolation: isolate; /* les rangs ci-dessous ne sortent pas de l'affiche */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100svh;
+  padding: 96px var(--spacing-gutter) 48px; /* en haut, la barre : téléphone couché */
+  overflow: clip;
+}
+
+/* Couches : ruban de derrière, nom 1, ruban de devant 2, phrase 3. */
+.ribbon {
+  position: absolute;
+  top: 4%;
+  left: 0;
+  width: 100%;
+  height: 84%;
+  pointer-events: none;
+}
+
+.front {
+  z-index: 2;
+}
+
+.name {
+  position: relative;
+  z-index: 1;
+  margin-left: -0.03em;
+  font-size: min(13vw, 31svh);
+  font-weight: 800;
+  font-stretch: 104%;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.name span {
+  display: block;
+  white-space: nowrap;
+}
+
+.name span + span {
+  margin-left: 12.5vw;
+}
+
+.intro {
+  position: relative;
+  z-index: 3;
+  width: min(100%, 46ch);
+  margin: clamp(24px, 5svh, 60px) 0 0 auto;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.more {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 32px 24px;
+  padding-top: var(--spacing-section);
+}
+
+.summary {
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+@media (max-width: 819px) {
+  .ribbon {
+    top: 8%;
+    height: 66%;
+  }
+
+  .name {
+    font-size: 14vw;
+  }
+
+  .name span + span {
+    margin-left: 4vw;
+  }
+
+  .more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

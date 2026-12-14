@@ -1,6 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {beforeAll, describe, expect, it} from 'vitest';
+import {SITE} from '@/lib/site';
 
 /**
  * `scripts/import-archive.mjs` écrit dans un vrai projet Sanity via
@@ -109,12 +110,10 @@ describe('singletons profile et settings', () => {
     expect(i18nValue(profile.bio, 'en')).toContain('I design, build and improve digital systems.');
   });
 
-  it('porte le titre d’architecte', () => {
+  it('porte le seul titre vérifié, celui de SITE.role', () => {
     const profile = documentById('profile');
-    for (const language of ['fr', 'en']) {
-      expect(i18nValue(profile.role, language)).toMatch(/Technology Architect/);
-      expect(i18nValue(profile.role, language)).toMatch(/Technology Consultant/);
-    }
+    expect(i18nValue(profile.role, 'fr')).toBe(SITE.role.fr);
+    expect(i18nValue(profile.role, 'en')).toBe(SITE.role.en);
   });
 
   it('laisse l’amorce manifestement provisoire', () => {
@@ -127,8 +126,8 @@ describe('singletons profile et settings', () => {
 
   it('donne aux réglages un titre et une description qui portent le positionnement', () => {
     const settings = documentById('settings');
-    expect(i18nValue(settings.title, 'fr')).toMatch(/Architecte technologique/);
-    expect(i18nValue(settings.title, 'en')).toMatch(/Technology Architect/);
+    expect(i18nValue(settings.title, 'fr')).toMatch(/architecte de solutions/);
+    expect(i18nValue(settings.title, 'en')).toMatch(/solution architect/);
     expect(i18nValue(settings.description, 'fr')).toBeTruthy();
     expect(i18nValue(settings.description, 'en')).toBeTruthy();
   });

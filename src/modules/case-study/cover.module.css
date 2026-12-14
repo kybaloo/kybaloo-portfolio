@@ -1,0 +1,118 @@
+/* Porté de docs/design/pages/pages-issuesync.html, « .cover » et « .plaque ». */
+
+.cover {
+  position: relative;
+  container: cover / inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100svh;
+  overflow: clip;
+  padding: 96px var(--spacing-gutter) 32px; /* en haut : la barre, si le texte agrandi y monte */
+}
+
+/* Couches : ruban de derrière, nom, ruban de devant, puis le texte. */
+.ribbon,
+.front {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.ribbon,
+.front {
+  height: 82%;
+}
+
+.front .ribbon {
+  height: 100%;
+}
+
+.name {
+  --size: 18.6vw;
+
+  position: relative;
+  width: max-content; /* le passage depuis l'aperçu l'agrandit sans le déformer */
+  margin-left: -0.04em;
+  /* `--ems`, la largeur du nom : les plus longs rapetissent pour tenir sur une ligne. */
+  font-size: min(var(--size), 46svh, 100cqw / (var(--ems) - 0.04));
+  font-weight: 800;
+  font-stretch: 104%;
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+
+.text {
+  position: relative;
+}
+
+.say {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px;
+  align-items: end;
+  margin: clamp(24px, 5svh, 56px) 0 32px;
+}
+
+.actions {
+  justify-content: flex-end;
+}
+
+.facts {
+  display: grid;
+  grid-auto-columns: auto;
+  grid-auto-flow: column;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-forest);
+}
+
+.few {
+  justify-content: start;
+  column-gap: 72px;
+}
+
+.facts dt {
+  color: var(--on-forest);
+  font-size: var(--text-sm);
+}
+
+.facts dd {
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 819px) {
+  .name {
+    --size: 16.4vw;
+  }
+
+  .say {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+
+  .facts,
+  .few {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    column-gap: 24px;
+  }
+}
+
+/* Texte très agrandi : une colonne. */
+@container cover (width < 17rem) {
+  .facts,
+  .few {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

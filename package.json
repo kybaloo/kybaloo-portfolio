@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "vitest run tests/unit/content.test.ts tests/unit/routing.test.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -16,23 +17,27 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/e2e.mjs",
     "validate:archive": "node scripts/validate-archive.mjs",
     "import:archive": "node --env-file=.env.local scripts/import-archive.mjs",
     "import:archive:dry": "node scripts/import-archive.mjs --dry-run",
     "typegen": "sanity schema extract --enforce-required-fields --force && sanity typegen generate",
     "typegen:check": "npm run typegen && git diff --exit-code sanity.types.ts",
+    "verify": "npm run format:check && npm run validate:archive && npm run lint && npm run typecheck && npm run typegen:check && npm run test && npm run test:e2e",
     "prepare": "husky"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@sanity/document-internationalization": "^6.2.35",
     "@sanity/image-url": "^2.1.1",
     "@sanity/language-filter": "^5.0.18",
     "@sanity/vision": "^6.12.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "gsap": "3.15.1",
     "next": "16.3.4",
     "next-intl": "^4.14.2",
     "next-sanity": "^13.3.4",
-    "next-themes": "^0.4.6",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "sanity": "^6.12.0",
@@ -42,6 +47,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.50.0",
     "@sanity/schema": "^6.12.0",
     "@tailwindcss/postcss": "^4.3.3",
@@ -55,6 +61,7 @@
     "lint-staged": "^15.5.0",
     "prettier": "^3.4.2",
     "prettier-plugin-tailwindcss": "^0.6.11",
+    "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^5",
     "vitest": "^3.0.0"

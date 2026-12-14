@@ -1,91 +1,90 @@
-import {useLocale, useTranslations} from 'next-intl';
+'use client';
+
+import {clsx} from 'cn/lite';
+import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
+import {NAV, SITE} from '@/lib/site';
 import {LanguageSwitch} from './language-switch';
-import {ThemeToggle} from './theme-toggle';
+import {LomeClock} from './lome-clock';
+import {NavLink} from './nav-link';
+import {SiteMenu} from './site-menu';
+import {useCompact} from './use-compact';
 
-const LINKS = [
-  {href: '/expertise', key: 'expertise'},
-  {href: '/work', key: 'work'},
-  {href: '/about', key: 'about'},
-  {href: '/writing', key: 'writing'},
-  {href: '/contact', key: 'contact'},
-] as const;
-
+/**
+ * Barre posée sur la page : seuls ses éléments prennent les clics.
+ *
+ * Elle s'adapte à sa largeur comptée en `rem`, donc aussi à la taille de texte du
+ * visiteur : sous 58rem les liens laissent la place à Menu, sous 20 la langue part
+ * dans le menu, et sous 15, que seul un texte agrandi atteint, le nom passe sur deux
+ * lignes et les marges, en px, cessent de grossir.
+ */
 export function SiteHeader() {
   const t = useTranslations('nav');
-  const locale = useLocale();
+  const compact = useCompact();
+  // Ce qui s'efface au défilement garde sa place : le nom et Menu ne bougent pas.
+  const fold = clsx(
+    '[transition:opacity_220ms_ease,visibility_220ms]',
+    compact && 'invisible opacity-0',
+  );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md transition-colors">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3.5">
-        {/* Monogram Brand Mark */}
-        <Link
-          href="/"
-          className="group inline-flex items-center gap-2 font-mono text-sm tracking-tight text-ink transition-opacity hover:opacity-85"
-        >
-          <span className="flex h-6 items-center justify-center rounded-sm border border-line bg-paper px-1.5 text-[11px] font-bold tracking-wider text-accent shadow-2xs transition-colors group-hover:border-accent">
-            FT
-          </span>
-          <span className="font-sans text-sm font-semibold tracking-tight text-ink">
-            Florentin<span className="font-normal text-muted">.TCHANGAI</span>
-          </span>
-        </Link>
+    // Sans JavaScript, elle ne peut pas se réduire : elle reste en haut de la page.
+    <header
+      data-passage="bar"
+      className="@container pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center gap-[14px] px-gutter py-[16px] text-sm/[1.6] *:pointer-events-auto md:gap-6 print:absolute noscript:absolute"
+    >
+      <Link
+        href="/"
+        className={clsx(
+          'inline-flex min-h-11 items-center rounded-full font-display text-base font-semibold tracking-[-0.01em] whitespace-nowrap md:text-[1.125rem] @max-[15rem]:leading-[1.1] @max-[15rem]:whitespace-normal',
+          compact &&
+            '-mx-3 bg-background px-3 md:-mx-4 md:px-4 @max-[15rem]:-mx-[10px] @max-[15rem]:rounded-[20px] @max-[15rem]:px-[10px]',
+        )}
+      >
+        {SITE.name}
+      </Link>
 
-        {/* Navigation & Controls */}
-        <div className="flex items-center gap-3 sm:gap-5">
-          <nav
-            aria-label={t('primaryLabel')}
-            className="hidden items-center gap-4 md:flex lg:gap-5"
+      <nav
+        aria-label={t('primaryLabel')}
+        className={clsx('mx-auto hidden gap-1 lg:@min-[58rem]:flex', fold)}
+      >
+        {NAV.map(({href, key}) => (
+          <NavLink
+            key={href}
+            href={href}
+            className="group inline-flex min-h-11 items-center px-3.25 text-muted-foreground [transition:color_180ms_ease] hover:text-foreground aria-[current]:text-foreground"
           >
-            {LINKS.map(({href, key}) => (
-              <Link
-                key={href}
-                href={href}
-                className="font-mono text-xs tracking-wider text-muted uppercase transition-colors hover:text-ink"
-              >
-                {t(key)}
-              </Link>
-            ))}
-          </nav>
-
-          {/* Book a Call Pill CTA */}
-          <Link
-            href="/contact"
-            className="hidden items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 font-sans text-xs font-medium text-paper shadow-2xs transition-all hover:bg-ink/85 active:scale-95 sm:inline-flex"
-          >
-            <span>{t('bookCall')}</span>
-            <svg
-              className="h-3 w-3"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-            >
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </Link>
-
-          <div className="flex items-center gap-2 border-l border-line pl-3">
-            <LanguageSwitch current={locale} />
-            <ThemeToggle />
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Navigation bar */}
-      <div className="flex overflow-x-auto border-t border-line/40 px-6 py-2 md:hidden">
-        <nav aria-label={t('primaryLabel')} className="flex items-center gap-4 whitespace-nowrap">
-          {LINKS.map(({href, key}) => (
-            <Link
-              key={href}
-              href={href}
-              className="font-mono text-[11px] tracking-wider text-muted uppercase transition-colors hover:text-ink"
-            >
+            <span className="relative pb-0.75">
               {t(key)}
-            </Link>
-          ))}
-        </nav>
+              <span
+                aria-hidden
+                data-passage="now"
+                className="absolute inset-x-0 -bottom-px hidden h-px bg-primary group-aria-[current]:block"
+              />
+            </span>
+          </NavLink>
+        ))}
+      </nav>
+
+      <span
+        className={clsx(
+          'hidden whitespace-nowrap text-muted-foreground tabular-nums lg:@min-[58rem]:block',
+          fold,
+        )}
+      >
+        <LomeClock />
+      </span>
+
+      <div
+        className={clsx(
+          'ml-auto @max-[20rem]:hidden lg:@min-[58rem]:ml-0 max-md:[&_a]:px-2.25',
+          fold,
+        )}
+      >
+        <LanguageSwitch />
       </div>
+
+      <SiteMenu />
     </header>
   );
 }

@@ -1,196 +1,203 @@
 {
   "meta": {
-    "title": "Florentin Tchangai — Architecte technologique",
-    "description": "Florentin Tchangai conçoit, construit et fait évoluer des systèmes numériques depuis Lomé, au Togo. Portfolio bilingue d'un architecte et consultant technologique."
+    "title": "Florentin Tchangai — Ingénieur logiciel et architecte de solutions",
+    "template": "%s — Florentin Tchangai, ingénieur logiciel",
+    "description": "Florentin Tchangai conçoit, construit et fait évoluer des systèmes logiciels depuis Lomé, au Togo. Portfolio bilingue d’un ingénieur logiciel et architecte de solutions."
   },
   "nav": {
-    "primaryLabel": "Navigation principale",
+    "primaryLabel": "Principale",
     "home": "Accueil",
+    "work": "Projets",
+    "about": "À propos",
     "expertise": "Expertise",
-    "work": "Travaux",
-    "about": "Parcours",
-    "writing": "Écrits",
     "contact": "Contact",
-    "bookCall": "Prendre rendez-vous"
+    "menu": "Menu",
+    "close": "Fermer"
   },
-  "theme": {
-    "toggle": "Changer de thème",
-    "light": "Clair",
-    "dark": "Sombre"
+  "links": {
+    "email": "Email",
+    "cv": "Télécharger le CV"
   },
   "language": {
-    "label": "Changer de langue",
-    "fr": "Français",
-    "en": "Anglais"
+    "label": "Changer de langue"
   },
   "footer": {
-    "rights": "Tous droits réservés.",
-    "builtWith": "Conçu et développé à Lomé."
+    "navLabel": "Pied de page",
+    "elsewhereLabel": "Ailleurs",
+    "backToTop": "Retour en haut"
   },
   "a11y": {
-    "skipToContent": "Aller au contenu principal"
+    "skipToContent": "Aller au contenu"
   },
   "notFound": {
     "title": "Page introuvable"
   },
-  "home": {
-    "status": "Disponible pour nouveaux projets d'architecture",
-    "location": "Lomé, Togo",
-    "titlePrefix": "Je conçois, construis et fais évoluer des",
-    "titleAccent": "systèmes numériques.",
-    "subtitle": "Architecte logiciel & ingénieur full-stack. J'accompagne les entreprises et institutions dans la conception de plateformes scalables, d'architectures bancaires robustes et d'outils intelligents.",
-    "ctaWork": "Explorer les travaux",
-    "ctaContact": "Échanger sur un projet",
-    "ctaSchedule": "Prendre rendez-vous (30 min)",
-    "statsExperience": "4+ ans",
-    "statsExperienceLabel": "d'expérience en architecture logicielle",
-    "statsVolume": "$50M+",
-    "statsVolumeLabel": "de transactions traitées (SmartLoan)",
-    "statsProjects": "10+",
-    "statsProjectsLabel": "systèmes & plateformes déployés",
-    "statsDelivery": "100%",
-    "statsDeliveryLabel": "focus sur la fiabilité & maintenabilité",
-    "worksTitle": "Travaux Sélectionnés",
-    "worksSubtitle": "Une sélection de systèmes, d'outils et de plateformes conçus pour durer.",
-    "viewProject": "Voir le projet",
-    "viewCode": "Code source",
-    "viewLive": "Aperçu en ligne",
-    "architectureLabel": "Architecture clé",
-    "impactLabel": "Impact mesuré",
-    "stackLabel": "Technologies",
-    "servicesTag": "02 / EXPERTISE",
-    "servicesTitle": "L'Arc d'Expertise",
-    "servicesSubtitle": "Des fondations de données jusqu'à l'expérience utilisateur, j'interviens sur chaque maillon critique.",
-    "s1Number": "01",
-    "s1Title": "Architecture de Systèmes & Core Banking",
-    "s1Desc": "Conception de backends critiques, modélisation de domaines complexes (DDD) et intégration aux systèmes bancaires centraux.",
-    "s1Focus": "Haute disponibilité, procédures SQL optimisées, sécurité & auditabilité bancaire.",
-    "s2Number": "02",
-    "s2Title": "Ingénierie Web & Expériences Tactiles",
-    "s2Desc": "Développement front-end et full-stack de niveau craft. Interfaces réactives, design systems rigoureux et performances mesurables.",
-    "s2Focus": "Next.js 16, React 19, TypeScript, WCAG AA, interactions réactives au clavier.",
-    "s3Number": "03",
-    "s3Title": "Data Engineering & Moteurs Décisionnels",
-    "s3Desc": "Structuration de schémas de données relationnels, optimisation de requêtes complexes et tableaux de bord d'aide à la décision.",
-    "s3Focus": "SQL Server, PostgreSQL, Redis, modélisation OLTP/OLAP, reporting Power BI.",
-    "s4Number": "04",
-    "s4Title": "Outils Développeurs, CLI & IA",
-    "s4Desc": "Création d'outils en ligne de commande pour l'écosystème open-source, pipelines CI/CD et intégrations intelligentes (Vision, Agents).",
-    "s4Focus": "Node.js CLI, packages npm, workflows automatisés, intégration OpenCV/TensorFlow.",
-    "stackTag": "03 / TECHNOLOGIES",
-    "stackTitle": "Architecture & Stack par Couches",
-    "stackSubtitle": "Des technologies éprouvées, choisies pour leur robustesse, leur maintenabilité et leur vélocité d'exécution.",
-    "stackLayer1Title": "Couche 01 — Interface & Craft Visuel",
-    "stackLayer1Items": "Next.js (App Router), React 19, TypeScript, Tailwind CSS v4, Radix UI, Framer Motion",
-    "stackLayer2Title": "Couche 02 — Runtime & Logique Métier",
-    "stackLayer2Items": "Node.js, Express, Python, .NET Core / C#, REST & GraphQL APIs",
-    "stackLayer3Title": "Couche 03 — Données, État & Persistance",
-    "stackLayer3Items": "SQL Server, PostgreSQL, Redis (Caching), Prisma ORM, Sanity CMS",
-    "stackLayer4Title": "Couche 04 — DevOps, Outils & Agents IA",
-    "stackLayer4Items": "Docker, Linux, GitHub Actions, Vercel, npm, OpenCV / TensorFlow",
-    "philosophyTag": "04 / PHILOSOPHIE",
-    "philosophyTitle": "Principes d'Ingénierie & Lectures Clés",
-    "philosophySubtitle": "Construire des systèmes pérennes requiert une rigueur conceptuelle et un apprentissage perpétuel.",
-    "p1Title": "La simplicité avant l'artifice",
-    "p1Desc": "La complexité inutile est la première source de dette technique. Les meilleures architectures sont limpides et faciles à appréhender.",
-    "p2Title": "Concevoir pour la défaillance",
-    "p2Desc": "Tout composant distant, réseau ou base finira par échouer. Un système robuste prévoit toujours sa dégradation contrôlée.",
-    "p3Title": "Le souci du détail & du craft",
-    "p3Desc": "Du schéma relationnel jusqu'à l'accessibilité au clavier, l'excellence découle de la somme de petites attentions constantes.",
-    "readingTitle": "Lectures de référence",
-    "contactTag": "05 / COLLABORATION",
-    "contactTitle": "Concevons votre prochain système.",
-    "contactSubtitle": "Que vous ayez besoin d'une architecture bancaire résiliente, d'une refonte web craft ou d'un conseil technique, échangeons.",
-    "contactEmailBtn": "Copier l'adresse email",
-    "contactEmailCopied": "Email copié dans le presse-papier !",
-    "contactScheduleBtn": "Prendre rendez-vous (30 min)",
-    "contactTimezone": "Fuseau horaire : GMT+0 (Lomé, Togo)",
-    "contactAvailability": "Statut : Disponible pour missions d'architecture & conseil",
-    "allRights": "Tous droits réservés."
-  },
-  "work": {
-    "tag": "CATALOGUE / PROJETS",
-    "title": "Systèmes & Projets d'Ingénierie",
-    "subtitle": "Une rétrospective de plateformes bancaires, d'outils CLI open-source, de modèles de vision par ordinateur et d'applications d'entreprise.",
-    "filterAll": "Tous",
-    "filterFintech": "Fintech & Core Banking",
-    "filterAI": "Computer Vision & IA",
-    "filterDevTools": "Outils Dev & CLI",
-    "filterWeb": "Web Craft & Plateformes",
-    "viewCaseStudy": "Lire l'étude d'architecture",
-    "architectureTag": "Architecture clé",
-    "impactTag": "Impact mesuré",
-    "backToWork": "← Tous les projets",
-    "projectNotFound": "Projet introuvable",
-    "projectNotFoundDesc": "Le projet demandé n'existe pas ou a été archivé.",
-    "clientLabel": "Organisation",
-    "yearLabel": "Période",
-    "roleLabel": "Rôle assumé",
-    "contextTitle": "Contexte & Problématique",
-    "constraintsTitle": "Contraintes & Exigences Techniques",
-    "decisionsTitle": "Décisions d'Architecture",
-    "outcomesTitle": "Impact & Résultats Mesurés",
-    "stackTitle": "Stack Technologique",
-    "linksTitle": "Accès & Ressources",
-    "viewLive": "Accéder à l'application",
-    "viewCode": "Explorer le code source (GitHub)",
-    "viewNpm": "Consulter sur npm registry"
+  "pages": {
+    "expertise": "Expertise",
+    "work": "Projets",
+    "about": "À propos",
+    "contact": "Contact"
   },
   "contact": {
-    "tag": "05 / PRISE DE CONTACT",
-    "title": "Discutons de vos enjeux techniques",
-    "subtitle": "Disponible pour missions d'architecture logicielle, audit de performance et développements full-stack sur mesure.",
-    "formTitle": "Transmettre un message",
-    "formName": "Votre nom complet",
-    "formNamePlaceholder": "Ex. Alex Koffi",
-    "formEmail": "Adresse email professionnelle",
-    "formEmailPlaceholder": "alex@entreprise.com",
-    "formSubject": "Nature du projet",
-    "formSubjectPlaceholder": "Architecture, refonte Next.js, audit SQL...",
-    "formMessage": "Description du contexte et de votre besoin",
-    "formMessagePlaceholder": "Parlez-moi de votre projet, de vos contraintes et de vos objectifs...",
-    "formSubmit": "Envoyer le message",
-    "formSending": "Transmission en cours...",
-    "formSuccess": "Message envoyé avec succès ! Je reviens vers vous sous 24 heures.",
-    "formError": "Une erreur est survenue lors de l'envoi. Veuillez réessayer ou m'écrire par email.",
-    "directCardTitle": "Coordonnées Directes",
-    "directEmailLabel": "Courriel",
-    "directCopyEmail": "Copier l'email",
-    "directEmailCopied": "Email copié !",
-    "directLocationLabel": "Localisation",
-    "directLocationValue": "Lomé, Togo",
-    "directTimezoneLabel": "Fuseau horaire",
-    "directTimezoneValue": "GMT+0 (Afrique de l'Ouest)",
-    "directStatusLabel": "Disponibilité",
-    "directStatusValue": "Disponible pour contrats & advisory",
-    "directMeetingTitle": "Échange synchrone",
-    "directMeetingDesc": "Besoin d'un premier cadrage rapide ? Réservez directement un créneau de 30 minutes.",
-    "directMeetingBtn": "Prendre rendez-vous"
+    "intro": "Un produit à construire, un système à démêler, des données à faire parler. Écrivez en français ou en anglais.",
+    "fields": {
+      "name": "Nom",
+      "email": "Email",
+      "subject": "Sujet",
+      "message": "Message"
+    },
+    "trap": "Laissez ce champ vide",
+    "send": "Envoyer le message",
+    "sending": "Envoi en cours",
+    "errors": {
+      "required": {
+        "name": "Indiquez votre nom.",
+        "email": "Indiquez votre e-mail pour que je puisse répondre.",
+        "subject": "Dites en quelques mots de quoi il s’agit.",
+        "message": "Écrivez quelques mots sur votre projet."
+      },
+      "email": "Indiquez une adresse complète, comme nom@exemple.com.",
+      "tooLong": "Restez sous les {max, number} caractères."
+    },
+    "sent": {
+      "title": "Message envoyé",
+      "text": "Il est en route vers ma boîte. Je répondrai à l’adresse que vous avez donnée."
+    },
+    "unavailable": {
+      "title": "Message non envoyé",
+      "text": "Votre texte est toujours là. Réessayez, ou <mail>écrivez-moi par e-mail</mail>."
+    },
+    "tooMany": {
+      "title": "Message non envoyé",
+      "text": "Trop de messages en quelques minutes. Votre texte est toujours là. Attendez dix minutes, ou <mail>écrivez-moi par e-mail</mail>."
+    }
+  },
+  "categories": {
+    "finance": "Fintech et finance",
+    "platforms": "Plateformes",
+    "software": "Ingénierie logicielle",
+    "infrastructure": "Architecture et infrastructure",
+    "data": "Données et analyse",
+    "transformation": "Transformation numérique"
   },
   "about": {
-    "tag": "04 / PARCOURS & IDENTITÉ",
-    "title": "Architecte logiciel, bâtisseur & artisan du web.",
-    "subtitle": "Concepteur de systèmes basé à Lomé, Togo. Focus sur la simplicité, la rigueur de modélisation et la pérennité du code.",
-    "bioP1": "Ingénieur diplômé d'un Master en Architecture Logicielle de l'ESGIS, j'interviens depuis plus de 4 ans sur la conception et l'exploitation de plateformes numériques critiques.",
-    "bioP2": "Au sein d'Ecobank Transnational Incorporated, j'ai notamment contribué au développement et à l'optimisation de SmartLoan, un système bancaire traitant plus de 50 millions de dollars de demandes de prêts avec des exigences strictes de tolérance aux pannes.",
-    "bioP3": "Mon approche privilégie la clarté conceptuelle, l'évitement de l'artifice et la performance réelle : des schémas relationnels solides, des APIs prévisibles et des interfaces web d'un haut niveau de finition.",
-    "experienceTitle": "Expériences professionnelles",
-    "educationTitle": "Formation académique",
-    "philosophyTitle": "Philosophie de conception",
-    "downloadCv": "Télécharger le CV (PDF)",
-    "cvFrench": "Version française",
-    "cvEnglish": "English version"
+    "intro": "Ingénieur logiciel à Lomé, au Togo. Je construis des applications web, ainsi que les données et l’architecture qui les portent.",
+    "otherCv": "Version anglaise",
+    "career": "Depuis <em>{year}</em>",
+    "sides": {
+      "title": "<line>Deux côtés,</line> <line>un <em>système</em></line>",
+      "business": {
+        "title": "Le métier",
+        "text": "Un système existe pour changer quelque chose pour quelqu’un. Je pars de là : qui attend, qui décide, ce qui se perd en route."
+      },
+      "technical": {
+        "title": "La technique",
+        "text": "Vient ensuite la structure : des responsabilités claires, des données fiables, et aussi peu de pièces que le problème le permet."
+      }
+    },
+    "learning": {
+      "title": "Formation et langues",
+      "languages": "Langues",
+      "levels": "Français (langue maternelle), anglais (professionnel)",
+      "french": {
+        "name": "Français",
+        "level": "Langue maternelle"
+      },
+      "english": {
+        "name": "Anglais",
+        "level": "Professionnel"
+      }
+    }
   },
   "expertise": {
-    "tag": "02 / SAVOIR-FAIRE",
-    "title": "Domaines d'Intervention & Conseil",
-    "subtitle": "Accompagnement technique de bout en bout pour concevoir, assainir et faire monter en charge vos plateformes.",
-    "ctaProject": "Discuter d'une mission"
+    "intro": "Cinq domaines qui travaillent ensemble. Pour chacun : le problème qu’il résout, ce que je fais, et avec quels outils.",
+    "domains": "Domaines",
+    "problem": "Le problème",
+    "action": "Ce que je fais",
+    "tools": "Avec",
+    "seen": "Où"
   },
-  "writing": {
-    "tag": "06 / PUBLICATIONS",
-    "title": "Écrits & Retours d'Expérience",
-    "subtitle": "Notes de terrain, analyses d'architecture système et réflexions sur l'artisanat du logiciel.",
-    "emptyState": "Les premiers articles de fond sont en cours de rédaction. Revenez très bientôt."
+  "work": {
+    "intro": "Chaque projet s’ouvre sur un résumé, puis sur l’étude de cas quand elle existe.",
+    "filterLabel": "Filtrer les projets",
+    "all": "Tous",
+    "result": "{filter} : {count, plural, one {# projet} other {# projets}}"
+  },
+  "preview": {
+    "context": "Contexte",
+    "problem": "Problème",
+    "solution": "Solution",
+    "role": "Mon rôle",
+    "contributions": "Contributions",
+    "stack": "Technologies",
+    "study": "Lire l’étude de cas",
+    "live": "Voir le site",
+    "source": "Code sur GitHub"
+  },
+  "study": {
+    "category": "Catégorie",
+    "builtWith": "Construit avec",
+    "role": "Rôle",
+    "released": "Publié",
+    "licence": "Licence",
+    "gives": "Ce que ça apporte",
+    "costs": "Ce que ça coûte",
+    "next": "Projet suivant",
+    "copy": "Copier",
+    "copied": "Copié",
+    "selected": "Sélectionné, appuyez sur Ctrl + C"
+  },
+  "home": {
+    "hero": {
+      "title": "Je bâtis des systèmes numériques qui comptent.",
+      "line1": "Je bâtis",
+      "line2": "des systèmes",
+      "line3": "numériques",
+      "line4": "qui",
+      "accent": "comptent.",
+      "intro": "Je transforme des problèmes complexes en solutions fiables, évolutives et utiles.",
+      "work": "Voir mes projets",
+      "contact": "Me contacter"
+    },
+    "beyond": {
+      "title": "<line><word>Au-delà</word></line> <line><word>du</word> <word><em>code.</em></word></line>",
+      "text": "Tout système commence emmêlé : une question métier, des contraintes, des données, des gens. Le travail consiste à trouver la structure qui s’y cache."
+    },
+    "work": {
+      "title": "Projets <em>choisis</em>",
+      "all": "Voir tous les projets"
+    },
+    "approach": {
+      "title": "Ma <em>méthode</em>",
+      "understand": {
+        "name": "Comprendre",
+        "text": "Ce dont l’entreprise a besoin, qui s’en servira, et ce qui existe déjà."
+      },
+      "define": {
+        "name": "Définir",
+        "text": "Ce que la solution doit faire, ce qu’elle ne fera pas, et comment on saura qu’elle fonctionne."
+      },
+      "design": {
+        "name": "Concevoir",
+        "text": "L’architecture, les données et les compromis, posés par écrit avant de construire."
+      },
+      "build": {
+        "name": "Construire et valider",
+        "text": "Par petites étapes, chacune testée puis montrée à ceux qui s’en serviront."
+      },
+      "improve": {
+        "name": "Améliorer et élargir",
+        "text": "Mesurer l’usage réel, corriger ce qui freine, puis étendre ce qui marche."
+      }
+    },
+    "career": {
+      "title": "Expérience <line><em>depuis {year}</em></line>",
+      "all": "Voir tout le parcours"
+    },
+    "talk": {
+      "title": "<line>Vous avez</line> <line>un défi</line> <line>en <em>tête ?</em></line>",
+      "text": "Transformons vos idées en solutions qui fonctionnent.",
+      "send": "Envoyer un message"
+    }
   }
 }

@@ -1,0 +1,173 @@
+/* Porté de docs/design/pages/pages-contact.html, et de fil.css pour « .note ». */
+
+.talk {
+  position: relative;
+  container: talk / inline-size;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 100svh;
+  padding-block: 116px var(--spacing-section-lg);
+}
+
+.threads {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--thread);
+  stroke-opacity: 0.5;
+  stroke-width: 1.1px;
+  pointer-events: none;
+}
+
+.edge {
+  stroke: var(--primary);
+  stroke-opacity: 0.85;
+}
+
+.title {
+  font-size: 12.2vw;
+}
+
+.line {
+  display: block;
+}
+
+.line:nth-child(2) {
+  margin-left: 2.2vw;
+}
+
+.line:nth-child(3) {
+  margin-left: 9vw;
+}
+
+.intro {
+  max-width: 38ch;
+  margin-block: 32px 16px;
+  color: var(--muted-foreground);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+/* La place du nœud, que dessine `ContactThreads`. */
+.room {
+  height: 170px;
+}
+
+/* Sans formulaire, les faisceaux finissent sous l'adresse, sur une ligne à toutes les largeurs. */
+.mail {
+  display: inline-flex;
+  align-items: flex-end;
+  min-height: 44px;
+  padding-bottom: 0.22em;
+  border-bottom: 2px solid var(--primary);
+  font-family: var(--font-display);
+  font-size: clamp(min(1.5rem, 6.35vw), 3.15vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  transition: color 180ms ease;
+}
+
+.mail span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mail:hover {
+    color: var(--mint-light);
+  }
+}
+
+.note {
+  padding: 24px;
+  border-top: 2px solid var(--primary);
+  background: var(--card);
+  transition:
+    opacity 320ms var(--ease-out),
+    translate 320ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+.failed {
+  border-color: var(--destructive);
+}
+
+.noteTitle {
+  margin-bottom: 6px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.noteText {
+  color: var(--muted-foreground);
+  font-size: 1rem;
+}
+
+.noteText a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--primary);
+  text-underline-offset: 4px;
+}
+
+/* Texte très agrandi : le libellé passe à la ligne plutôt que de sortir de l'écran. */
+.send {
+  justify-self: start;
+  padding-block: 12px;
+  white-space: normal;
+}
+
+/* Ni lu ni atteint au clavier non plus (`inert`). Pas `display: none`, que les robots voient. */
+.trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (min-width: 820px) {
+  .talk {
+    padding-top: 148px;
+  }
+
+  /* Texte très agrandi : les deux colonnes ne tiennent plus, elles se suivent. */
+  @container talk (width >= 40rem) {
+    .columns {
+      display: grid;
+      grid-template-columns: 5.6fr 5.8fr;
+      column-gap: 5%;
+      align-items: start;
+    }
+  }
+
+  .title {
+    font-size: clamp(2.75rem, 6.3vw, 6rem);
+  }
+
+  /* Seule dans sa colonne, l'adresse se pose à mi-hauteur, entre le titre et le nœud. */
+  .alone {
+    align-self: center;
+  }
+
+  .room {
+    height: clamp(200px, 25vw, 330px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note {
+    transition-duration: 160ms;
+  }
+}

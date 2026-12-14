@@ -9,6 +9,9 @@ export default [
       'node_modules/**',
       'playwright-report/**',
       'test-results/**',
+      '.claude/**',
+      '.superpowers/**',
+      'docs/design/**',
       // Généré par `npm run typegen` (voir `sanity-typegen.json`) : ne pas
       // linter du code qu'on ne modifie jamais à la main.
       'sanity.types.ts',

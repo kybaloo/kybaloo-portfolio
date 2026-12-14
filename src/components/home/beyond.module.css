@@ -1,0 +1,83 @@
+/* Porté de docs/design/pages/pages-accueil.html. Les deux états : voir hero.module.css. */
+
+.beyond {
+  z-index: 4;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-height: 100svh;
+  padding: 0 var(--spacing-gutter);
+}
+
+.title {
+  font-size: min(10.2vw, 19svh);
+  font-weight: 800;
+  font-stretch: 104%;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.title em {
+  color: var(--primary);
+  font-family: var(--font-serif);
+  font-size: 1.1em;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  text-transform: none;
+}
+
+.line {
+  display: block;
+}
+
+.word {
+  display: inline-block;
+  margin: -0.04em 0 -0.16em;
+  padding: 0.04em 0.06em 0.16em 0;
+  vertical-align: top;
+}
+
+.word > span {
+  display: inline-block;
+}
+
+.beyond p {
+  max-width: 40ch;
+  margin: 4svh 0 0 auto;
+  font-size: clamp(1.0625rem, 1.5vw, 1.4375rem);
+  line-height: 1.5;
+}
+
+@media (max-width: 819px) {
+  .title {
+    font-size: 16vw;
+  }
+
+  .title:lang(fr) {
+    font-size: 14vw;
+  }
+
+  .beyond p {
+    margin-left: 0;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :global(html.js:not(.scene-off)) .beyond {
+    position: absolute;
+    inset: 0;
+    /* La scène le montre à son tour. Transparent et non `hidden` : il reste lu. */
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :global(html.js:not(.scene-off)) .word {
+    overflow: clip;
+    overflow-clip-margin: 0.02em;
+  }
+
+  :global(html.js:not(.scene-off)) .word > span {
+    will-change: transform;
+  }
+}

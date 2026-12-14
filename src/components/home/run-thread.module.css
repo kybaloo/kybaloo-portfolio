@@ -1,0 +1,51 @@
+/* Porté de docs/design/pages/pages-accueil.html, « Un seul fil, de la méthode au contact ».
+   Les quatre encres des fils : bord et intérieur d'un faisceau, et le fil qui le mène. */
+
+.thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.thread path {
+  fill: none;
+  stroke-width: 1.1;
+}
+
+.core {
+  stroke: var(--thread);
+  stroke-opacity: 0.5;
+}
+
+.edge {
+  stroke: var(--primary);
+  stroke-opacity: 0.8;
+}
+
+.thread .lead {
+  stroke-opacity: 0.95;
+  stroke-width: 1.4;
+}
+
+/* Un poste terminé est un anneau : son fond cache les fils derrière lui. */
+.node {
+  fill: var(--background);
+  stroke: var(--primary);
+  stroke-width: 1.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 320ms var(--ease-out),
+    opacity 200ms ease;
+}
+
+.current {
+  fill: var(--primary);
+}
+
+.off {
+  opacity: 0;
+  transform: scale(0.45);
+}

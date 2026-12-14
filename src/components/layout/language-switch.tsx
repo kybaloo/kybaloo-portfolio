@@ -1,47 +1,58 @@
 'use client';
 
-import {useTranslations} from 'next-intl';
-import {useParams} from 'next/navigation';
+import {useLocale, useTranslations} from 'next-intl';
+import {useSearchParams} from 'next/navigation';
+import {Suspense} from 'react';
 import {Link, usePathname} from '@/i18n/navigation';
-import {routing} from '@/i18n/routing';
+import {routing, type Locale} from '@/i18n/routing';
+import type {InMenu} from './nav-link';
 
-export function LanguageSwitch({current}: {current: string}) {
+/** Chaque langue se nomme elle-même : c'est ce que cherche qui ne lit pas l'autre. */
+const NAMES: Record<Locale, string> = {en: 'English', fr: 'Français'};
+
+function Links({search, onStay, transitionTypes}: InMenu & {search: string}) {
   const t = useTranslations('language');
-  // Chemin interne, sans préfixe de langue : réutilisable pour l'autre locale.
+  const current = useLocale();
+  // Chemin sans préfixe de langue : le même dans l'autre langue.
   const pathname = usePathname();
-  // Requis dès qu'une route dynamique (ex. /work/[slug]) figure dans
-  // `routing.pathnames` : Link exige alors {pathname, params}, pas une
-  // simple chaîne. Voir la doc next-intl sur la navigation typée.
-  const params = useParams();
 
   return (
-    <nav aria-label={t('label')} className="flex items-center gap-1">
-      {routing.locales.map((locale, index) => (
-        <span key={locale} className="flex items-center gap-1">
-          {index > 0 && (
-            <span aria-hidden className="text-muted">
-              /
-            </span>
-          )}
-          <Link
-            // @ts-expect-error -- TypeScript vérifie que seuls des `params`
-            // connus sont utilisés avec un `pathname` donné. Les deux
-            // correspondent toujours pour la route courante, la
-            // vérification est donc sans risque ici.
-            href={{pathname, params}}
-            locale={locale}
-            hrefLang={locale}
-            aria-current={locale === current ? 'true' : undefined}
-            className={
-              locale === current
-                ? 'font-mono text-xs tracking-widest text-accent uppercase'
-                : 'font-mono text-xs tracking-widest text-muted uppercase hover:text-ink'
-            }
-          >
-            {locale}
-          </Link>
-        </span>
+    <div role="group" aria-label={t('label')} className="flex">
+      {routing.locales.map((locale) => (
+        <Link
+          key={locale}
+          href={`${pathname}${search}`}
+          locale={locale}
+          lang={locale}
+          hrefLang={locale}
+          aria-label={`${locale.toUpperCase()}, ${NAMES[locale]}`}
+          aria-current={locale === current ? 'true' : undefined}
+          transitionTypes={transitionTypes}
+          onNavigate={(event) => {
+            if (locale !== current || !onStay) return;
+            event.preventDefault();
+            onStay();
+          }}
+          className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-muted-foreground [transition:color_180ms_ease] hover:text-foreground in-[.on-forest]:text-on-forest aria-[current]:font-semibold aria-[current]:text-foreground"
+        >
+          {locale.toUpperCase()}
+        </Link>
       ))}
-    </nav>
+    </div>
+  );
+}
+
+function WithSearch(props: InMenu) {
+  const query = useSearchParams().toString();
+  return <Links search={query ? `?${query}` : ''} {...props} />;
+}
+
+export function LanguageSwitch(props: InMenu) {
+  // `useSearchParams` rend la page dynamique sans Suspense : en attendant,
+  // le sélecteur sert déjà la page courante, sans la chaîne de requête.
+  return (
+    <Suspense fallback={<Links search="" {...props} />}>
+      <WithSearch {...props} />
+    </Suspense>
   );
 }

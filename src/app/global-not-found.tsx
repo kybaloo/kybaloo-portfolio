@@ -1,32 +1,45 @@
+import type {Metadata, Viewport} from 'next';
+import {useTranslations} from 'next-intl';
+import {getLocale, getTranslations} from 'next-intl/server';
+import {SiteFrame} from '@/components/layout/site-frame';
+import {buttonVariants} from '@/components/ui/button';
+import {PALETTE} from '@/fil/palette';
 import {Link} from '@/i18n/navigation';
-import {routing} from '@/i18n/routing';
 import {fontVariables} from '@/lib/fonts';
+import {SITE} from '@/lib/site';
 import '@/styles/globals.css';
 
-// Racine dédiée (convention `global-not-found`, activée par
-// `experimental.globalNotFound` dans next.config.ts) pour les 404 qui
-// échappent complètement au groupe (site) — c'est-à-dire tout ce qui
-// n'atteint jamais (site)/[locale]/layout.tsx, donc n'a pas de <html lang>
-// ni de style sans ce fichier. La locale n'est pas connue à cet endroit : on
-// retombe sur la langue par défaut du site plutôt que de laisser `lang`
-// absent (échec WCAG 3.1.1).
-//
-// Pour les 404 *à l'intérieur* d'une locale valide (ex. /fr/page-inexistante),
-// voir plutôt (site)/[locale]/[...rest]/page.tsx et .../not-found.tsx, qui
-// rendent la version localisée et stylée normalement.
-export default function GlobalNotFound() {
+export const viewport: Viewport = {themeColor: PALETTE.background, colorScheme: 'dark'};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('notFound');
+  return {title: `${t('title')} — ${SITE.name}`};
+}
+
+function NotFound() {
+  const t = useTranslations();
   return (
-    <html lang={routing.defaultLocale} className={fontVariables}>
-      <body className="flex min-h-screen flex-col items-center justify-center gap-3 bg-paper px-6 text-center text-ink">
-        <p className="font-mono text-xs tracking-widest text-muted uppercase">404</p>
-        <h1 className="font-serif text-3xl">Page introuvable</h1>
-        <Link
-          href="/"
-          locale={routing.defaultLocale}
-          className="mt-3 inline-block text-accent underline underline-offset-4"
-        >
-          Accueil
-        </Link>
+    <div className="mx-auto max-w-page px-gutter pt-29 pb-section md:pt-37">
+      <h1 className="text-3xl">{t('notFound.title')}</h1>
+      <Link href="/" className={buttonVariants({variant: 'link', className: 'mt-6'})}>
+        {t('nav.home')}
+      </Link>
+    </div>
+  );
+}
+
+// La seule page 404 du site, hors du dossier `[locale]` : Next.js la sert quand
+// aucune route ne correspond (`experimental.globalNotFound`, next.config.ts).
+// La langue vient du proxy ; sans elle (/foo.txt), c'est celle par défaut.
+export default async function GlobalNotFound() {
+  const locale = await getLocale();
+
+  return (
+    <html lang={locale} className={fontVariables}>
+      <body id="top" className="flex min-h-svh flex-col">
+        <SiteFrame>
+          <NotFound />
+        </SiteFrame>
       </body>
     </html>
   );

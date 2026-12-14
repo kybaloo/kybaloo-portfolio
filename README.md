@@ -1,18 +1,26 @@
 # Florentin Tchangai — Portfolio
 
-Bilingual (French/English) portfolio for Florentin Tchangai, positioned as a
-**Technology Architect / Technology Consultant** — someone who designs,
-builds, and evolves digital systems, based in Lomé, Togo.
+Bilingual (English/French) portfolio of Florentin Tchangai, a
+**software engineer and solution architect** based in Lomé, Togo.
 
-## Status
+## Pages
 
-This branch delivers the foundations: a bilingual shell with routing,
-design tokens, theming, redirects from the old site's URLs, and a CI
-pipeline — no content management system yet, and only the home page is
-built. The content pages (`/expertise`, `/work` (`/travaux`), `/about`
-(`/parcours`), `/writing` (`/ecrits`), `/contact`) are defined in the
-routing configuration but intentionally not implemented; they ship in a
-later phase, backed by a headless CMS.
+Same paths in both languages, under `/en` (default) and `/fr`:
+
+- `/` — the home page, with its WebGL scene
+- `/work` — the projects; `?preview=<slug>` opens one in a panel
+- `/work/<slug>` — one project: a full case study, or a short page
+- `/about`, `/expertise`, `/contact`
+
+The URLs of the previous site redirect to these. A Sanity setup (Studio at
+`/studio`, draft mode) is in place but no page reads from it: the content
+lives in `src/content`.
+
+## Content and drafts
+
+Projects, jobs and education entries carry a `status`. A `draft` shows up in
+development, on Vercel previews and when building with `SHOW_DRAFTS=1`, never
+in production. `npm run build` first checks the content and stops on an error.
 
 ## Tech stack
 
@@ -20,10 +28,12 @@ later phase, backed by a headless CMS.
 - **React 19**
 - **TypeScript**, strict mode
 - **Tailwind CSS v4**, CSS-first design tokens (semantic color roles only —
-  no raw hex values or absolute colors in components)
-- **next-intl** — localized routing (`/fr`, `/en`, with per-language slugs)
-- **next-themes** — light/dark mode, toggled by class, not by system
-  preference
+  no raw hex values or absolute colors in components), and CSS modules for the
+  composed pages
+- **Base UI**, through restyled shadcn components
+- **WebGL 2 and GSAP** — the home scene, loaded after the title
+- **next-intl** — localized routing (`/en`, `/fr`)
+- **Resend** — contact form delivery
 - **Vitest** — unit tests
 - **Playwright** — end-to-end tests
 - **ESLint 9** (flat config) and **Prettier**
@@ -46,11 +56,15 @@ or `/en` depending on the browser's language.
 
 ## Environment variables
 
-See `.env.example`. The only variable in use is `NEXT_PUBLIC_SITE_URL`, the
-canonical site URL used to build absolute URLs (metadata, sitemap,
-`robots.txt`). It is optional: in its absence the app falls back to
-Vercel's `VERCEL_PROJECT_PRODUCTION_URL` in production, then to
-`http://localhost:3000`.
+See `.env.example`. `NEXT_PUBLIC_SITE_URL` is the canonical site URL used to
+build absolute URLs (metadata, sitemap, `robots.txt`). It is optional: in its
+absence the app falls back to Vercel's `VERCEL_PROJECT_PRODUCTION_URL` in
+production, then to `http://localhost:3000`.
+
+`RESEND_API_KEY`, `CONTACT_TO` and `CONTACT_FROM` let the contact form send
+messages through [Resend](https://resend.com). Without the first two, the
+page shows the email address and no form. It decides at build time, so
+redeploy after setting them.
 
 ## Scripts
 
@@ -65,7 +79,8 @@ Vercel's `VERCEL_PROJECT_PRODUCTION_URL` in production, then to
 | `npm run format:check`     | Check formatting without writing (used in CI)         |
 | `npm test`                 | Unit tests (Vitest)                                   |
 | `npm run test:watch`       | Unit tests, watch mode                                |
-| `npm run test:e2e`         | End-to-end tests (Playwright)                         |
+| `npm run test:e2e`         | End-to-end tests, with drafts then as published       |
+| `npm run verify`           | Every check above, as CI runs them                    |
 | `npm run validate:archive` | Verify the archived content in `docs/content-archive` |
 
 ## Project layout
@@ -73,24 +88,36 @@ Vercel's `VERCEL_PROJECT_PRODUCTION_URL` in production, then to
 ```
 src/
   app/
-    (site)/[locale]/   Routes for the bilingual site (layout, home, 404)
-    admin/              Legacy admin path — returns 410 Gone
-    robots.ts           robots.txt
-    sitemap.ts          sitemap.xml
+    (site)/[locale]/       Routes for the bilingual site (layout, pages)
+    (studio)/studio/       Sanity Studio
+    fil/[name]/            The drawn threads, served as static SVG files
+    global-not-found.tsx   The only 404 page, in the visitor's language
+    admin/                 Legacy admin path — returns 410 Gone
+    robots.ts              robots.txt
+    sitemap.ts             sitemap.xml
   components/
-    layout/              Header, footer, skip link, theme toggle, language switch
-  i18n/                  next-intl routing, navigation, request config
-  lib/                   Site metadata, legacy redirects
-  styles/globals.css     Tailwind v4 tokens (light/dark color roles)
+    home/                  Sections of the home page
+    layout/                Header, menu, footer, page transitions
+    ui/                    shadcn components (Base UI), restyled
+  modules/                 One folder per feature: projects, case-study, about,
+                           expertise, contact
+  fil/                     The thread drawings, and the WebGL scene (`scene/`)
+  content/                 Projects, career and domains, checked before every build
+  i18n/                    next-intl routing, navigation, request config
+  lib/                     Site metadata, legacy redirects
+  sanity/                  Schemas, queries and client, unused by the pages
+  fonts/                   Newsreader display cut and its license
+  styles/globals.css       Tailwind v4 tokens: the single, dark palette
 messages/
-  fr.json, en.json        Translated strings — kept in sync, same keys in both files
+  en.json, fr.json         Translated strings — kept in sync, same keys in both files
 docs/
-  content-archive/         Content extracted from the pre-refonte site; source
-                            data for the upcoming content phase
-  superpowers/              Planning specs and implementation plans for this rebuild
+  mesures.md               Page weight and Lighthouse scores, as measured
+  design/                  Approved mockups, the reference for every page
+  content-archive/         Content extracted from the previous site
+  superpowers/             Specs and implementation plans
 tests/
   unit/                    Vitest
-  e2e/                     Playwright
+  e2e/                     Playwright; `budget.spec.ts` caps the page weight
 ```
 
 ## License

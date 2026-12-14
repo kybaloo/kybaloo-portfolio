@@ -1,0 +1,246 @@
+/* Porté de docs/design/pages/fil.css, « Aperçu ». */
+
+.sheet {
+  --outside: translateX(100%);
+
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 50;
+  container: sheet / size;
+  width: min(760px, 62vw);
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--background);
+  outline: none;
+}
+
+/* En se fermant, il n'écoute plus : le voile, dessous, garde les clics pour lui. */
+.sheet[data-closed] {
+  pointer-events: none;
+}
+
+.content {
+  --side: clamp(22px, 3vw, 44px);
+
+  height: 100%;
+  overflow: auto;
+  overflow-wrap: break-word;
+}
+
+/* Tirer le texte vers le bas ne recharge pas la page. Sur `html`, pas sur ce qui défile : agrandie
+   au pincement, la page ne se déplacerait plus sous le doigt. */
+html:has(> body > * > .sheet[data-open]) {
+  overscroll-behavior: contain;
+}
+
+/* Sans hauteur : l'image commence en haut, sous le bouton. */
+.close {
+  position: sticky;
+  top: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  height: 0;
+  margin-right: 16px;
+}
+
+.cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 2;
+  max-height: 50cqh; /* téléphone couché : le nom et la phrase restent à l'écran */
+  overflow: hidden;
+  background-color: var(--shot);
+  user-select: none;
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+/* Le croisement des fils est au milieu du motif. */
+.cover .motif {
+  object-position: center;
+}
+
+.grab {
+  display: none;
+}
+
+.text {
+  padding: 30px var(--side);
+}
+
+.title {
+  width: fit-content; /* le passage vers l'étude l'agrandit sans le déformer */
+  overflow-wrap: anywhere; /* un nom long d'un seul tenant ne l'élargit pas */
+  /* Le plus long nom d'un seul tenant tient toujours sur la largeur. */
+  font-size: clamp(min(2.375rem, 15cqw), 4.4vw, 4.25rem);
+  font-weight: 800;
+  font-stretch: 104%;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.category {
+  margin-top: 12px;
+  color: var(--primary);
+  font-size: 1rem;
+}
+
+.lead {
+  margin: 22px 0 30px;
+  color: inherit;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.facts {
+  border-top: 1px solid var(--border);
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.facts dt {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+}
+
+.facts dd {
+  max-width: 60ch;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.facts li + li {
+  margin-top: 6px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: 30px calc(-1 * var(--side)) -30px;
+  padding: 16px var(--side) 20px;
+  border-top: 1px solid var(--border);
+  background-color: var(--background);
+}
+
+/* Texte très agrandi : le libellé passe à la ligne plutôt que de sortir de l'écran. */
+.actions > * {
+  flex-shrink: 1;
+  white-space: normal;
+}
+
+/* Les actions restent sous la main, sauf si elles prendraient la place du texte : téléphone
+   couché, ou texte agrandi. */
+@container sheet (height >= 30rem) {
+  .actions {
+    position: sticky;
+    bottom: 0;
+  }
+}
+
+@container sheet (width < 30rem) {
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+@media (max-width: 819px) {
+  .sheet {
+    --outside: translateY(100%);
+
+    inset: auto 0 0;
+    width: 100%;
+    height: 92dvh;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .grab {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    z-index: 1;
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 4px;
+    background-color: var(--foreground);
+    opacity: 0.8;
+    mix-blend-mode: difference; /* ivoire sur un motif sombre, sombre sur une capture blanche */
+  }
+}
+
+/* ---------- Mouvement ----------
+   Des transitions, jamais des `@keyframes` : coupées en route, elles repartent de la position
+   visible. `data-dragging` et `data-returning` viennent du doigt (`use-swipe-to-close.tsx`),
+   qui pose la position en `style` : `!important` l'emporte au moment de sortir. */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    transition: transform 440ms var(--ease-panel);
+  }
+
+  .sheet[data-returning] {
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .sheet[data-ending-style] {
+    transition: transform var(--leave, 260ms) var(--ease-panel);
+  }
+
+  .sheet[data-starting-style],
+  .sheet[data-ending-style] {
+    transform: var(--outside) !important;
+  }
+
+  .veil {
+    transition: opacity 240ms ease;
+  }
+
+  .veil[data-returning],
+  .veil[data-ending-style] {
+    transition-duration: 200ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .veil {
+    transition: opacity 160ms ease;
+  }
+
+  .sheet[data-starting-style],
+  .sheet[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+.veil[data-starting-style],
+.veil[data-ending-style] {
+  opacity: 0 !important;
+}
+
+.sheet[data-dragging]:not([data-ending-style]),
+.veil[data-dragging]:not([data-ending-style]) {
+  transition: none;
+}

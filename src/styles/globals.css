@@ -1,101 +1,441 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source('..'); /* src/ seulement : les maquettes et les plans de docs/ n'en sont pas */
 
-/* Mode sombre piloté par la classe posée par next-themes, pas par la
-   préférence système : l'utilisateur doit pouvoir choisir. */
-@custom-variant dark (&:where(.dark, .dark *));
-
-@theme {
-  /* ---- Familles ---- */
-  --font-serif: var(--font-newsreader), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-
-  /* ---- Échelle typographique, ratio 1.25 ancré sur 16px ---- */
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.563rem;
-  --text-2xl: 1.953rem;
-  --text-3xl: 2.441rem;
-  --text-4xl: 3.052rem;
-  --text-5xl: 3.815rem;
-
-  /* ---- Espacement : uniquement des multiples de 4px ---- */
-  --spacing: 0.25rem;
-
-  /* ---- Rayons discrets : une direction éditoriale n'a pas de gros arrondis ---- */
-  --radius-sm: 3px;
-  --radius-md: 5px;
-  --radius-lg: 8px;
-
-  /* ---- Rôles de couleur, mode clair ----
-     Aucun composant n'écrit d'hexadécimal : tout passe par ces rôles. */
-  --color-paper: #f6f7f4;
-  --color-ink: #111512;
-  --color-muted: #828a84;
-  --color-line: #e3e6e1;
-  --color-accent: #1f5140;
-  --color-highlight: #d9a441;
-  --color-highlight-ink: #111512;
+/* Au doigt, un survol resterait collé après l'appui : il est réservé à la souris. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
 }
 
-/* ---- Mêmes rôles, valeurs sombres ---- */
-.dark {
-  --color-paper: #0f1211;
-  --color-ink: #e7eae6;
-  --color-muted: #767e79;
-  --color-line: #1f2422;
-  --color-accent: #6cc3a2;
-  --color-highlight: #d9a441;
-  --color-highlight-ink: #0f1211;
+/* ---------- Palette Forest Digital ----------
+   Seule source des couleurs du site, qui n'existe qu'en sombre. Les noms sont
+   ceux de shadcn ; aucun composant n'écrit de valeur. */
+:root {
+  --background: #101512;
+  --foreground: #e9e8e0;
+  --ivory-light: #ffffff; /* survol d'un aplat ivoire, et d'un lien sur la forêt */
+
+  /* Trois surfaces, jamais d'ombre */
+  --card: #171f1a;
+  --card-foreground: var(--foreground);
+  --popover: #202b24;
+  --popover-foreground: var(--foreground);
+  --muted: var(--popover);
+  --muted-foreground: #a2ada5; /* interdit sur la forêt : contraste 3,9 */
+  --accent: var(--popover);
+  --accent-foreground: var(--foreground);
+
+  --primary: #6cc3a2; /* menthe ; interdite en texte courant sur la forêt */
+  --primary-foreground: var(--background);
+  --mint-light: #9fe3c8;
+
+  --secondary: #1f5140; /* forêt */
+  --secondary-foreground: var(--foreground);
+  --on-forest: rgb(233 232 224 / 0.86); /* texte secondaire sur la forêt */
+  --line-forest: rgb(233 232 224 / 0.24); /* filet sur la forêt */
+
+  /* Fils éteints, du plus sombre au plus clair : la menthe vient après. */
+  --thread-deep: #2c6b55;
+  --thread: #3f8a70;
+  --thread-bright: #55a98a;
+
+  --shot: #173f31; /* fond d'une capture avant qu'elle n'arrive */
+  --duotone: #8fd3b9; /* clair d'une capture en deux tons */
+
+  --border: #29352d; /* décoratif : contraste trop faible pour un contour utile */
+  --input: #6b7b71;
+  --ring: #d6ff58;
+  --destructive: #ff9c82;
+  --overlay: rgb(8 12 10 / 0.62); /* voile derrière un panneau */
+
+  --radius: 4px;
+}
+
+@theme inline {
+  /* Pas de palette Tailwind : `bg-red-500` ne produit rien. */
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ivory-light: var(--ivory-light);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-mint-light: var(--mint-light);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-on-forest: var(--on-forest);
+  --color-line-forest: var(--line-forest);
+  --color-thread-deep: var(--thread-deep);
+  --color-thread: var(--thread);
+  --color-thread-bright: var(--thread-bright);
+  --color-shot: var(--shot);
+  --color-duotone: var(--duotone);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-overlay: var(--overlay);
+
+  --radius-*: initial;
+  --radius-md: var(--radius);
+}
+
+/* `static` : ces variables servent aussi aux fichiers `.module.css`, que
+   Tailwind compile à part et ne compterait pas comme des usages. */
+@theme static {
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-plex), ui-monospace, monospace;
+
+  /* Échelle de la conception sous les noms de Tailwind : `cn` prendrait un nom
+     inventé (`text-intro`) pour une couleur et le retirerait. */
+  --text-*: initial;
+  --text-xs: 0.8125rem; /* 13 px, le minimum */
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem; /* 15 px, petits libellés */
+  --text-sm--line-height: 1.45;
+  --text-base: 1.0625rem; /* 17 px, texte */
+  --text-base--line-height: 1.6;
+  --text-lg: clamp(1.125rem, 1.5vw, 1.4375rem); /* introduction, 18 à 23 px */
+  --text-lg--line-height: 1.5;
+  --text-xl: clamp(1.5rem, 2.4vw, 2.25rem); /* titre 3, 24 à 36 px */
+  --text-xl--line-height: 1.1;
+  --text-xl--letter-spacing: -0.025em;
+  --text-xl--font-weight: 700;
+  /* Titre 2, 32 à 64 px. Avec un texte très agrandi, ses mots tiennent encore sur un téléphone. */
+  --text-2xl: clamp(min(2rem, 11.5vw), 4.4vw, 4rem);
+  --text-2xl--line-height: 1;
+  --text-2xl--letter-spacing: -0.035em;
+  --text-2xl--font-weight: 700;
+  /* Titre de page, 44 à 88 px. Avec un texte très agrandi, il tient encore sur un téléphone. */
+  --text-3xl: clamp(min(2.75rem, 17vw), 6.1vw, 5.5rem);
+  --text-3xl--line-height: 0.95;
+  --text-3xl--letter-spacing: -0.04em;
+  --text-3xl--font-weight: 800;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --breakpoint-*: initial;
+  --breakpoint-md: 820px;
+  --breakpoint-lg: 1200px;
+
+  /* De 4 à 48 px, l'échelle de Tailwind suffit (`gap-2`, `p-6`). Au-delà : */
+  --spacing-gutter: clamp(20px, 4vw, 72px);
+  --spacing-block: 72px;
+  --spacing-section: 112px;
+  --spacing-section-lg: 168px;
+  --container-page: 1440px;
+
+  --shadow-*: initial;
+}
+
+@theme {
+  --animate-pull: pull 1.1s var(--ease-out) infinite alternate;
+
+  @keyframes pull {
+    from {
+      transform: scaleX(0.2);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* Surface forêt. Les liens `Button` reconnaissent cette classe et y tendent un
+   fil ivoire, la menthe s'y détachant mal. */
+@utility on-forest {
+  background-color: var(--secondary);
+}
+
+/* Titre de section d'affiche, écrit en phrase dans les messages : les capitales
+   sont un habillage. Un mot accentué par titre, dans `<em>`. */
+@utility title-section {
+  font-size: min(9vw, 8.125rem);
+  font-weight: 800;
+  font-stretch: 104%;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+
+  &:lang(fr) {
+    font-stretch: 92%;
+    line-height: 0.99; /* la place des accents */
+  }
+
+  & em {
+    color: var(--primary);
+    font-family: var(--font-serif);
+    font-size: 1.12em;
+    font-weight: 300;
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    text-transform: none;
+  }
+
+  .on-forest & em {
+    color: inherit;
+  }
+
+  @media (max-width: 819px) {
+    font-size: 12.8vw;
+
+    /* Newsreader n'a ici que sa coupe d'affiche, plus large à cette taille que
+       celle de la maquette : sans cela, « Projets choisis » se coupe à 320 px. */
+    & em {
+      letter-spacing: -0.055em;
+    }
+  }
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    color-scheme: light;
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
   }
 
-  html.dark {
+  html {
     color-scheme: dark;
+    background-color: var(--background);
+    scroll-padding-top: 96px;
   }
 
   body {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
-    font-family: var(--font-sans);
+    position: relative; /* le voile d'un dialogue en a besoin sur iOS 26 */
+    overflow-x: clip;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-synthesis-weight: none; /* Newsreader n'existe qu'en 300 : pas de faux gras */
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Focus visible sur tout élément interactif — exigence d'accessibilité. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 66ch;
+    text-wrap: pretty;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+}
+
+@media (max-width: 819px) {
+  :root {
+    --spacing-block: 48px;
+    --spacing-section: 72px;
+    --spacing-section-lg: 112px;
+  }
+}
+
+/* ---------- Barre sur la couverture d'une étude ----------
+   Le gris et la menthe s'y liraient mal. Par la feuille de style seule : la couleur est là dès
+   le premier affichage, et dès le début d'un passage. Plus bas dans la page, la barre se réduit
+   et n'emploie plus ces couleurs. */
+[data-passage='bar']:has(+ main > [data-passage='page'] > [data-part='introduction']) {
+  --muted-foreground: var(--on-forest);
+  --primary: var(--foreground);
+}
+
+/* ---------- Passages entre pages ----------
+   380 ms au plus. `page` est la classe que pose `PageTransition`. La barre et le
+   fil du lien courant sont à part : l'une reste en place, l'autre glisse. */
+[data-passage='bar'] {
+  view-transition-name: bar;
+}
+
+[data-passage='now'] {
+  view-transition-name: now;
+}
+
+::view-transition {
+  pointer-events: none; /* sinon les clics se perdent pendant le passage */
+}
+
+::view-transition-group(*) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* L'ancienne page s'efface d'abord : deux textes ne se lisent jamais l'un sur l'autre. */
+::view-transition-old(root),
+::view-transition-old(.page) {
+  animation: page-out 120ms ease both;
+}
+
+::view-transition-new(root),
+::view-transition-new(.page) {
+  animation: page-in 240ms ease 60ms both;
+}
+
+::view-transition-group(bar) {
+  z-index: 5;
+  animation: none;
+}
+
+/* Sans animation, la barre d'avant resterait entière sous la nouvelle, pastille du nom comprise. */
+::view-transition-old(bar) {
+  display: none;
+}
+
+::view-transition-group(now) {
+  z-index: 6;
+}
+
+/* De l'aperçu à l'étude : le panneau s'élargit en couverture, le nom grandit avec lui, et les fils
+   de devant arrivent ensuite. La couverture recouvre l'aperçu au lieu de s'y mélanger, et le reste
+   de la page, dessous, ne change qu'une fois caché. */
+html:active-view-transition-type(etude) [data-passage='dessus'] {
+  view-transition-name: dessus;
+}
+
+::view-transition-group(couverture) {
+  z-index: 2;
+}
+
+::view-transition-group(nom) {
+  z-index: 3;
+}
+
+::view-transition-group(dessus) {
+  z-index: 4;
+}
+
+::view-transition-image-pair(couverture) {
+  overflow: clip;
+}
+
+::view-transition-old(couverture),
+::view-transition-new(couverture) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+::view-transition-old(nom),
+::view-transition-new(nom) {
+  width: 100%;
+  height: 100%;
+}
+
+::view-transition-old(nom) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:active-view-transition-type(etude)::view-transition-group(couverture),
+  html:active-view-transition-type(etude)::view-transition-group(nom) {
+    animation-duration: 620ms;
   }
 
-  /* Grille de points pour la texture d'espace de travail (Workspace Canvas) */
-  .bg-grid-dots {
-    background-image: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23000000' fill-opacity='0.06'/%3E%3C/svg%3E");
-    background-size: 24px 24px;
+  html:active-view-transition-type(etude)::view-transition-old(root),
+  html:active-view-transition-type(etude)::view-transition-old(couverture),
+  html:active-view-transition-type(etude)::view-transition-new(nom) {
+    animation: none;
   }
 
-  .dark .bg-grid-dots,
-  .dark.bg-grid-dots {
-    background-image: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23ffffff' fill-opacity='0.07'/%3E%3C/svg%3E");
-    background-size: 24px 24px;
+  html:active-view-transition-type(etude)::view-transition-new(couverture) {
+    animation: page-in 260ms ease 20ms both;
   }
 
-  /* Aucune animation n'est déclarée dans ce projet, mais une transition de
-     thème reste possible : la couper pour qui la refuse. */
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+  html:active-view-transition-type(etude)::view-transition-new(root) {
+    animation: page-in 10ms linear 600ms both;
+  }
+
+  html:active-view-transition-type(etude)::view-transition-new(dessus) {
+    animation: page-in 400ms ease 560ms both;
+  }
+}
+
+/* De l'étude à la liste, par son lien : 200 ms en tout. */
+html:active-view-transition-type(retour)::view-transition-group(*) {
+  animation-duration: 200ms;
+}
+
+html:active-view-transition-type(retour)::view-transition-old(root),
+html:active-view-transition-type(retour)::view-transition-old(.page) {
+  animation-duration: 80ms;
+}
+
+html:active-view-transition-type(retour)::view-transition-new(root),
+html:active-view-transition-type(retour)::view-transition-new(.page) {
+  animation-duration: 120ms;
+  animation-delay: 80ms;
+}
+
+/* Filtres de Work : les planches glissent à leur nouvelle place, le reste de la page ne bouge pas.
+   `planche…` sont les classes que pose `PlateBoard`. */
+::view-transition-group(.planche) {
+  animation-duration: 420ms;
+}
+
+::view-transition-old(.planche-sort) {
+  animation: page-out 160ms ease both;
+}
+
+::view-transition-new(.planche-entre) {
+  animation: page-in 260ms ease 140ms both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Mouvement réduit : les déplacements disparaissent, les fondus et les couleurs restent. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-property: opacity, color, background-color !important;
+    animation: none !important;
+  }
+
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+
+  ::view-transition-old(couverture) {
+    display: none; /* sans mouvement, l'aperçu prendrait d'un coup la taille de la page */
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 160ms !important;
+    animation-delay: 0s !important;
   }
 }

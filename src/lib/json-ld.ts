@@ -1,44 +1,24 @@
-import {siteUrl, SITE} from './site';
-import type {Project} from './projects-data';
+import type {Project} from '@/content/types';
+import {routing, type Locale} from '@/i18n/routing';
+import {pageUrl} from './metadata';
+import {SITE, siteUrl} from './site';
 
-export function getPersonJsonLd() {
+// Rien ici que la page ne dise déjà : ni employeur, ni diplôme, ni portrait tant qu'ils ne
+// sont pas confirmés.
+
+const PERSON = {'@type': 'Person', name: SITE.name, url: siteUrl};
+
+export function getPersonJsonLd(locale: Locale) {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: SITE.name,
-    jobTitle: SITE.role,
-    url: siteUrl,
-    image: `${siteUrl}/about-me.png`,
-    description:
-      'Technology Architect & Full-Stack Engineer based in Lomé, Togo. Specializing in high-concurrency systems, core banking architectures, and resilient data infrastructure.',
+    ...PERSON,
+    jobTitle: SITE.role[locale],
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Lomé',
       addressCountry: 'Togo',
     },
-    worksFor: {
-      '@type': 'Organization',
-      name: 'Ecobank Transnational Incorporated',
-    },
-    alumniOf: [
-      {
-        '@type': 'EducationalOrganization',
-        name: 'ESGIS (École Supérieure de Gestion, d’Informatique et des Sciences)',
-      },
-    ],
-    sameAs: [SITE.github, SITE.linkedin, 'https://www.npmjs.com/~kybaloo'],
-    knowsAbout: [
-      'Software Architecture',
-      'System Design',
-      'Core Banking Systems',
-      'Next.js',
-      'React',
-      'TypeScript',
-      'SQL Server',
-      'PostgreSQL',
-      'Computer Vision',
-      'High Availability',
-    ],
+    sameAs: [SITE.github, SITE.linkedin, SITE.npm],
   };
 }
 
@@ -46,46 +26,28 @@ export function getWebSiteJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Florentin Tchangai — Portfolio',
+    name: SITE.name,
     url: siteUrl,
-    inLanguage: ['fr', 'en'],
-    author: {
-      '@type': 'Person',
-      name: SITE.name,
-    },
+    inLanguage: [...routing.locales],
+    author: PERSON,
   };
 }
 
-export function getProjectJsonLd(project: Project, locale: string) {
-  const isFr = locale === 'fr';
-  const description = isFr ? project.summary.fr : project.summary.en;
+/** `contributor`, et non `author` : c'est vrai de chaque projet, mené seul ou en équipe. */
+export function getProjectJsonLd(project: Project, locale: Locale) {
+  const {slug, name, lead, stack, links} = project;
+  const elsewhere = [links.live?.url, links.source].filter((url) => url !== undefined);
 
   return {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareSourceCode',
-    name: project.title,
-    description,
-    programmingLanguage: project.stack,
-    creator: {
-      '@type': 'Person',
-      name: SITE.name,
-      url: siteUrl,
-    },
-    codeRepository:
-      project.links.github && project.links.github !== '#' ? project.links.github : undefined,
-    url: project.links.live && project.links.live !== '#' ? project.links.live : undefined,
-  };
-}
-
-export function getBreadcrumbJsonLd(items: {name: string; url: string}[]) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: item.url,
-    })),
+    '@type': links.source ? 'SoftwareSourceCode' : 'CreativeWork',
+    name,
+    description: lead[locale],
+    url: pageUrl(`/work/${slug}`, locale),
+    inLanguage: locale,
+    keywords: stack,
+    contributor: PERSON,
+    ...(links.source && {codeRepository: links.source}),
+    ...(elsewhere.length > 0 && {sameAs: elsewhere}),
   };
 }

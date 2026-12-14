@@ -1,5 +1,8 @@
 import {defineConfig, devices} from '@playwright/test';
 
+// `npm run test:e2e` (scripts/e2e.mjs) construit le site, lance le serveur et
+// donne son adresse. Seul, `npx playwright test` vise un serveur déjà lancé ou,
+// avec PLAYWRIGHT_BASE_URL, un aperçu Vercel.
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -18,14 +21,10 @@ export default defineConfig({
     // déterministe sans toucher au routage i18n lui-même.
     locale: 'fr-FR',
   },
-  projects: [{name: 'chromium', use: {...devices['Desktop Chrome']}}],
-  // Pas de serveur à démarrer si l'on teste une URL d'aperçu Vercel.
-  webServer: process.env.PLAYWRIGHT_BASE_URL
-    ? undefined
-    : {
-        command: process.env.CI ? 'npm start' : 'npm run build && npm start',
-        url: 'http://localhost:3000',
-        reuseExistingServer: !process.env.CI,
-        timeout: 120_000,
-      },
+  projects: [
+    {
+      name: 'chromium',
+      use: {...devices['Desktop Chrome'], channel: process.env.CI ? undefined : 'chrome'},
+    },
+  ],
 });

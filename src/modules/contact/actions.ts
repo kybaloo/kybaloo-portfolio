@@ -1,61 +1,48 @@
 'use server';
 
-import {z} from 'zod';
+import {headers} from 'next/headers';
+import {allow} from './rate-limit';
+import {readValues, TRAP, validate, type ContactState, type Values} from './schema';
+import {sendMessage} from './send';
 
-const contactSchema = z.object({
-  name: z.string().min(2, {message: 'Nom trop court (minimum 2 caractères)'}),
-  email: z.string().email({message: 'Adresse email invalide'}),
-  subject: z.string().min(3, {message: 'Veuillez préciser le sujet (minimum 3 caractères)'}),
-  message: z.string().min(10, {message: 'Votre message doit contenir au moins 10 caractères'}),
-});
+/**
+ * L'adresse du visiteur. Vercel écrit lui-même `x-forwarded-for` et écarte ce que le visiteur y
+ * aurait mis. Derrière un autre hébergeur, qui ajouterait l'adresse à la suite, seule la dernière
+ * est de lui : c'est elle qui compte. Elle ne sert qu'à la limite de fréquence.
+ */
+async function visitorAddress(): Promise<string> {
+  const forwarded = (await headers()).get('x-forwarded-for') ?? '';
+  return forwarded.split(',').at(-1)!.trim().slice(0, 64);
+}
 
-export type ContactFormState = {
-  success: boolean;
-  message?: string;
-  errors?: Record<string, string[]>;
-};
+/**
+ * Reçoit le formulaire. N'importe qui peut l'appeler sans passer par la page : rien de ce qui
+ * arrive n'est cru, et la réponse ne dit rien du serveur.
+ */
+export async function submitContact(
+  _previous: ContactState,
+  data: FormData,
+): Promise<ContactState> {
+  // La réponse d'un vrai envoi : le robot n'apprend pas que le piège existe.
+  if (data.get(TRAP)) {
+    // Sans rien de son contenu : si un navigateur remplissait ce champ tout seul, cela se verrait.
+    console.warn('[contact] champ piège rempli : message écarté');
+    return {status: 'sent'};
+  }
 
-export async function submitContactForm(
-  _prevState: ContactFormState,
-  formData: FormData,
-): Promise<ContactFormState> {
-  const rawData = {
-    name: formData.get('name'),
-    email: formData.get('email'),
-    subject: formData.get('subject'),
-    message: formData.get('message'),
+  const values = readValues(data);
+  const errors = validate(values);
+  if (errors) return {status: 'invalid', errors, values};
+  if (!allow(await visitorAddress(), Date.now())) {
+    return {status: 'failed', reason: 'too-many', values};
+  }
+
+  const message: Values = {
+    name: values.name.trim(),
+    email: values.email.trim(),
+    subject: values.subject.trim(),
+    message: values.message.trim(),
   };
-
-  const parsed = contactSchema.safeParse(rawData);
-
-  if (!parsed.success) {
-    return {
-      success: false,
-      errors: parsed.error.flatten().fieldErrors,
-    };
-  }
-
-  // Simuler ou transmettre l'email (si RESEND_API_KEY est configuré en production)
-  try {
-    // Log serveur sécurisé
-    console.info(
-      `[Contact Form Submission] From: ${parsed.data.name} <${parsed.data.email}> — Subject: ${parsed.data.subject}`,
-    );
-
-    // Si une clé Resend est présente, nous pouvons l'utiliser
-    if (process.env.RESEND_API_KEY) {
-      // resend call if configured
-    }
-
-    return {
-      success: true,
-      message: 'Message reçu ! Je vous recontacterai dans les plus brefs délais.',
-    };
-  } catch (err) {
-    console.error('[Contact Form Error]', err);
-    return {
-      success: false,
-      message: 'Une erreur technique est survenue. Veuillez réessayer ou m’écrire directement.',
-    };
-  }
+  const {ok} = await sendMessage(message);
+  return ok ? {status: 'sent'} : {status: 'failed', reason: 'unavailable', values};
 }

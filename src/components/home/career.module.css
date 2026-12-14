@@ -1,0 +1,49 @@
+/* Porté de docs/design/pages/pages-accueil.html, « past » et « jobs ». */
+
+.career {
+  margin-top: var(--spacing-section-lg);
+}
+
+.since {
+  display: block;
+  margin-left: 20vw;
+}
+
+.jobs {
+  margin-top: 48px;
+}
+
+.job {
+  align-items: start;
+  padding-block: 32px;
+}
+
+.job h3 {
+  font-size: clamp(min(1.625rem, 11vw), 3.1vw, 2.875rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.period {
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.role {
+  margin-bottom: 4px;
+  color: var(--foreground);
+}
+
+.facts > li + li {
+  margin-top: 4px;
+}
+
+@media (max-width: 819px) {
+  .since {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,86 @@
+/* Porté de docs/design/pages/pages-expertise.html, « dom ». */
+
+.domain {
+  container: domain / inline-size;
+  padding-top: var(--spacing-block);
+}
+
+.drawing {
+  height: clamp(190px, 27vw, 420px);
+}
+
+.drawing img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.text {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: 24px;
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+
+.name {
+  max-width: 9ch;
+  font-size: clamp(min(2.125rem, 12vw), 5.6vw, 5.5rem);
+  font-weight: 800;
+  font-stretch: 104%;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+
+.name:lang(fr) {
+  max-width: 10ch;
+  font-stretch: 92%;
+}
+
+.facts {
+  margin-top: -10px;
+  border-top: 0;
+}
+
+.seen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 20px;
+}
+
+/* Chaque lien fait 44 px de haut ; les marges alignent quand même son texte sur le libellé. */
+.seen:has(a) {
+  margin-block: -7px -13px;
+}
+
+@media (max-width: 819px) {
+  .text {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Texte agrandi : le nom et les faits sortiraient de leur colonne. */
+@container domain (width < 50rem) {
+  .text {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Le dessin se découvre de gauche à droite, une fois ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :global(html.js) .drawing img {
+    animation: uncover 1100ms var(--ease-in-out) var(--patience) backwards;
+  }
+}
+
+@keyframes uncover {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
