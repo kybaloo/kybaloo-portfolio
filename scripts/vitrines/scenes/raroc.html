@@ -1,0 +1,37 @@
+<div class="scene" style="--fond: #d9d9cf">
+  <i data-ruban="RAROC" data-encre="#1f5140" data-ampleur="0.36"></i>
+  <!-- Le site coupe les bords : la composition garde une marge. -->
+  <div class="pose marge" style="--echelle: 0.92">
+    <div
+      class="pose feuille"
+      style="
+        left: 168px;
+        top: 112px;
+        width: 560px;
+        height: 500px;
+        padding: 34px;
+        --papier: #101512;
+        --encre: #e9e8e0;
+      "
+    >
+      <h2 lang="en" style="font-size: 46px">Risk, <em style="font-size: 52px">line by line</em></h2>
+      <h2 lang="fr" style="font-size: 46px">
+        Le risque, <em style="font-size: 52px">ligne à ligne</em>
+      </h2>
+      <div
+        data-carreaux="7x9"
+        style="display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin-top: 34px"
+      ></div>
+    </div>
+    <pre
+      class="pose feuille requete"
+      style="left: 520px; top: 404px; width: 512px"
+    ><b>SELECT</b> portfolio,
+  (<b>SUM</b>(income)
+    - <b>SUM</b>(costs)
+    - <b>SUM</b>(expected_loss))
+  / <b>SUM</b>(capital) <b>AS</b> raroc
+<b>FROM</b> loans
+<b>GROUP BY</b> portfolio;</pre>
+  </div>
+</div>

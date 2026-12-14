@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Système de design, Le fil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,200..500&display=swap" rel="stylesheet">
+<style>
+  /* ============ Jetons : la seule source de valeurs ============ */
+  :root {
+    --bg: #101512; --surface: #171F1A; --raised: #202B24; --forest: #1F5140;
+    --mint: #6CC3A2; --mint-light: #9FE3C8; --ivory: #E9E8E0; --muted: #A2ADA5;
+    --line: #29352D; --field: #6B7B71; --acid: #D6FF58; --alert: #FF9C82;
+    --on-forest: rgba(233,232,224,.86);
+
+    --display: 'Archivo', system-ui, sans-serif; --serif: 'Newsreader', Georgia, serif;
+    --body: 'Inter', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+    --t-page: clamp(44px, 6.1vw, 88px); --t-h2: clamp(32px, 4.4vw, 64px); --t-h3: clamp(24px, 2.4vw, 36px);
+    --t-intro: clamp(18px, 1.5vw, 23px); --t-text: 17px; --t-small: 15px; --t-label: 13px;
+
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px; --s10: 168px;
+    --gutter: clamp(20px, 4vw, 72px);
+    --r-field: 4px; --r-sheet: 18px; --r-pill: 999px;
+
+    --out: cubic-bezier(.23, 1, .32, 1); --panel: cubic-bezier(.32, .72, 0, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--bg); scroll-padding-top: 96px; }
+  body { color: var(--ivory); font: 400 var(--t-text)/1.6 var(--body); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  h1, h2 { font-family: var(--display); font-weight: 800; font-stretch: 104%; letter-spacing: -.045em; line-height: .92; text-wrap: balance; }
+  h1 { font-size: min(11.4vw, 164px); }
+  h2 { font-size: clamp(44px, 7vw, 112px); }
+  h3 { font: 700 var(--t-h3)/1.1 var(--display); letter-spacing: -.025em; }
+  p { max-width: 66ch; text-wrap: pretty; }
+  a { color: inherit; }
+  ul { list-style: none; padding: 0; }
+  code, .mono { font: 400 14px/1.5 var(--mono); }
+  .soft { color: var(--muted); }
+  .wrap { max-width: 1440px; margin-inline: auto; padding-inline: var(--gutter); }
+  .part { padding-top: var(--s10); }
+  .lede { margin-top: var(--s5); margin-bottom: var(--s8); font-size: var(--t-intro); line-height: 1.5; color: var(--muted); max-width: 54ch; }
+  :focus-visible, .is-focus { outline: 2px solid var(--acid); outline-offset: 4px; }
+
+  /* ============ Barre ============ */
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); padding: 22px var(--gutter); font-size: var(--t-small); }
+  .bar .id { font: 600 18px var(--display); letter-spacing: -.01em; }
+  .bar nav { display: flex; gap: 4px; margin-inline: auto; }
+  .bar nav a { padding: 11px 13px; color: var(--muted); text-decoration: none; }
+  .bar nav a[aria-current] { color: var(--ivory); }
+  .bar nav a[aria-current] span { border-bottom: 1px solid var(--mint); padding-bottom: 4px; }
+  .lang { display: flex; } .lang a { padding: 11px 8px; color: var(--muted); text-decoration: none; } .lang a[aria-current] { color: var(--ivory); font-weight: 600; }
+
+  /* ============ Boutons ============ */
+  .btn { --fill: var(--mint); --ink: var(--bg); display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--ink); font: 600 16px/1 var(--body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .14s var(--out), background-color .18s ease; }
+  .btn.sm { min-height: 44px; padding: 0 18px; font-size: 15px; font-weight: 500; }
+  .btn.ivory { --fill: var(--ivory); }
+  .btn:active, .btn.is-active { transform: scale(.97); }
+  .btn.is-hover { background: var(--mint-light); } .btn.ivory.is-hover { background: #fff; }
+  .btn[disabled] { background: var(--raised); color: var(--muted); cursor: not-allowed; transform: none; }
+  .btn[aria-busy=true] { cursor: progress; background: var(--raised); color: var(--ivory); }
+  .tlink { display: inline-flex; align-items: center; min-height: 44px; font: 500 16px/1 var(--body); text-decoration: none; background: none; border: 0; color: var(--ivory); padding: 0; cursor: pointer; }
+  .tlink span { padding-bottom: 6px; background: linear-gradient(var(--mint), var(--mint)) 0 100% / 100% 1px no-repeat; transition: background-size .35s var(--out); }
+  .tlink.is-hover span { background-size: 100% 2px; color: var(--mint-light); }
+  .on-forest .tlink span { background-image: linear-gradient(var(--ivory), var(--ivory)); }
+  @media (hover: hover) and (pointer: fine) {
+    .bar nav a, .lang a { transition: color .18s ease; } .bar nav a:hover, .lang a:hover { color: var(--ivory); }
+    .btn:not([disabled]):not([aria-busy=true]):hover { background: var(--mint-light); } .btn.ivory:hover { background: #fff; }
+    .tlink:hover span { background-size: 100% 2px; color: var(--mint-light); } .on-forest .tlink:hover span { color: #fff; }
+  }
+  /* Attente : trois fils qui se tendent l'un après l'autre */
+  .wait { display: inline-grid; gap: 3px; width: 18px; } .wait i { height: 1.5px; background: var(--mint); transform-origin: 0 50%; animation: pull 1.1s var(--out) infinite alternate; }
+  .wait i:nth-child(2) { animation-delay: .14s; } .wait i:nth-child(3) { animation-delay: .28s; }
+  @keyframes pull { from { transform: scaleX(.2); } to { transform: scaleX(1); } }
+
+  /* ============ Champs : trois fils se tendent au focus ============ */
+  .field { display: grid; gap: var(--s2); }
+  .field label { font-weight: 500; font-size: var(--t-small); }
+  .field .in { position: relative; display: block; }
+  .field input, .field textarea { width: 100%; min-height: 54px; padding: 14px 16px 18px; background: var(--surface); color: var(--ivory); border: 0; border-bottom: 1px solid var(--field); border-radius: var(--r-field) var(--r-field) 0 0; font: 400 17px/1.4 var(--body); resize: vertical; display: block; }
+  .field textarea { min-height: 148px; }
+  .field ::placeholder { color: var(--muted); opacity: 1; }
+  .field .in::after, .field .in::before { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: var(--mint); transform: scaleX(0); transform-origin: 0 50%; transition: transform .42s var(--out), bottom .42s var(--out); pointer-events: none; }
+  .field .in::before { transition-delay: .05s; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--mint); }
+  .field .in:focus-within::after, .field.is-on .in::after { transform: scaleX(1); bottom: 4px; }
+  .field .in:focus-within::before, .field.is-on .in::before { transform: scaleX(1); bottom: 8px; }
+  .field .in:focus-within, .field.is-on .in { outline: 2px solid var(--acid); outline-offset: 4px; }
+  .field.is-on input { border-color: var(--mint); }
+  .field .hint { font-size: var(--t-small); line-height: 1.45; color: var(--muted); }
+  .field.bad input, .field.bad textarea { border-bottom: 2px solid var(--alert); }
+  .field .err { display: flex; gap: 8px; font-size: var(--t-small); line-height: 1.45; color: var(--alert); }
+  .field .err svg { flex: none; margin-top: 2px; }
+  .field input[disabled] { color: var(--muted); border-bottom-style: dashed; cursor: not-allowed; }
+
+  /* ============ Messages ============ */
+  .note { padding: var(--s5); background: var(--surface); border-top: 2px solid var(--mint); } .note.bad { border-color: var(--alert); }
+  .note b { display: block; font: 700 20px/1.2 var(--display); letter-spacing: -.015em; margin-bottom: 6px; }
+  .note p { color: var(--muted); font-size: 16px; }
+
+  /* ============ Projets ============ */
+  .on-forest { background: var(--forest); }
+  .proj { display: grid; grid-template-columns: 7fr 4fr; gap: 3vw; align-items: baseline; padding: 26px 0; border-top: 1px solid rgba(233,232,224,.24); text-decoration: none; }
+  .proj b { font: 700 clamp(30px, 4.3vw, 62px)/1 var(--display); letter-spacing: -.035em; transition: transform .35s var(--out); display: inline-block; }
+  .proj span { color: var(--on-forest); font-size: 16px; line-height: 1.45; transition: opacity .2s ease; }
+  .proj.is-dim { opacity: .55; } .proj.is-hover b { transform: translateX(18px); }
+  @media (hover: hover) and (pointer: fine) { .live .proj { transition: opacity .2s ease; } .live:hover .proj:not(:hover) { opacity: .55; } .live .proj:hover b { transform: translateX(18px); } }
+  .facts { border-top: 1px solid var(--line); } .facts > div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .facts dt { color: var(--muted); font-size: var(--t-small); } .facts dd { margin: 0; font-size: 16px; line-height: 1.55; }
+  .filter { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter button { min-height: 44px; padding: 0 18px; border-radius: var(--r-pill); border: 1px solid var(--field); background: none; color: var(--ivory); font: 500 15px var(--body); cursor: pointer; transition: transform .14s var(--out); }
+  .filter button:active { transform: scale(.97); } .filter button[aria-pressed=true] { background: var(--ivory); border-color: var(--ivory); color: var(--bg); }
+
+  /* ============ Mise en page de la planche ============ */
+  .open { position: relative; padding-top: clamp(56px, 12vh, 120px); min-height: 88svh; overflow: clip; }
+  .open svg.rib { position: absolute; left: 0; width: 100%; bottom: 0; height: 66%; }
+  .open .wrap { position: relative; }
+  .open p { margin-top: var(--s6); font-size: var(--t-intro); line-height: 1.5; }
+
+  .dose { display: grid; grid-template-columns: 58fr 18fr 11fr 7fr 4.6fr 1.4fr; height: min(56svh, 520px); }
+  .dose > div { padding: var(--s4); display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; font-size: var(--t-small); line-height: 1.4; }
+  .dose b { font-weight: 600; } .dose code { opacity: .9; }
+  .dose .slim { writing-mode: vertical-rl; justify-content: flex-start; align-items: flex-end; padding: var(--s4) 0; }
+  .chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--s5); margin-top: var(--s6); }
+  .chip i { display: block; height: 64px; margin-bottom: 10px; border: 1px solid transparent; } .chip b { display: block; font-weight: 600; font-size: 15px; } .chip p { font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .pairs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: var(--s8); background: var(--line); border: 1px solid var(--line); }
+  .pair { padding: var(--s5); min-height: 190px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .pair .w { font: 700 34px/1 var(--display); letter-spacing: -.03em; } .pair p { font-size: 15px; line-height: 1.45; }
+
+  .type { display: grid; } .type > div { display: grid; grid-template-columns: 1fr; gap: 14px; padding: var(--s6) 0; border-top: 1px solid var(--line); }
+  .type > .two { grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s7); }
+  .type .spec { display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: var(--t-small); color: var(--muted); }
+  .type .spec b { color: var(--ivory); font-weight: 500; }
+  .clip { overflow: hidden; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); } .duo > div { container-type: inline-size; background: var(--surface); padding: 5% 5% 4%; }
+  .stairs { font-family: var(--display); font-weight: 800; letter-spacing: -.045em; line-height: .86; font-size: 13.2cqw; } .stairs div { white-space: nowrap; }
+  .stairs em { font: italic 300 1.13em/.7 var(--serif); letter-spacing: -.05em; }
+  .duo p { margin-top: 20px; font-size: 15px; color: var(--muted); }
+
+  .space { display: grid; gap: var(--s4); } .space div { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: var(--s4); }
+  .space i { display: block; height: 12px; background: var(--mint); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8) var(--s7); }
+  .grids { display: grid; grid-template-columns: 3.2fr 1.9fr 1fr; gap: var(--s6); align-items: start; margin-top: var(--s9); }
+  .grids .g { display: grid; gap: 4%; padding: 0 4%; background: var(--surface); height: 250px; } .grids .g i { background: rgba(108,195,162,.2); border-inline: 1px solid rgba(108,195,162,.55); }
+  .grids b { display: block; margin-top: 14px; font-weight: 600; } .grids p { font-size: 15px; line-height: 1.5; color: var(--muted); }
+  .shapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s5); margin-top: var(--s9); } .shapes i { display: block; height: 130px; background: var(--raised); margin-bottom: 14px; } .shapes p { font-size: 15px; line-height: 1.5; color: var(--muted); } .shapes b { color: var(--ivory); font-weight: 600; display: block; }
+
+  .states { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: var(--s6) var(--s5); align-items: start; padding: var(--s6) 0; border-top: 1px solid var(--line); }
+  .states > div { display: grid; gap: 14px; justify-items: start; } .states small, .lab { font-size: 14px; color: var(--muted); }
+  .bleed { padding-block: var(--s8); margin-top: var(--s7); } .bleed .states { border-color: rgba(233,232,224,.24); } .bleed small { color: var(--on-forest); }
+  .stack { display: grid; gap: var(--s7); }
+  .frame { border: 1px solid var(--line); }
+  .mini { background: var(--forest); padding: var(--s6) var(--gutter) var(--s7); } .mini a { display: table; min-height: 44px; font: 800 clamp(40px, 6.4vw, 92px)/1 var(--display); font-stretch: 104%; letter-spacing: -.045em; text-transform: uppercase; text-decoration: none; }
+  .mini a[aria-current] { font: italic 300 clamp(44px, 7vw, 100px)/.92 var(--serif); text-transform: none; letter-spacing: -.04em; color: var(--mint-light); }
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s7) var(--s6); align-items: start; }
+  .formtry { display: grid; grid-template-columns: 7fr 5fr; gap: var(--s8); margin-top: var(--s9); align-items: start; } .formtry form { display: grid; gap: var(--s5); }
+
+  .fam { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--s8) var(--s5); } .fam figure { margin: 0; } .fam svg { display: block; width: 100%; height: auto; background: var(--surface); } .fam svg.eq { height: clamp(220px, 27vw, 390px); } .fam figcaption { margin-top: 14px; font-size: 16px; line-height: 1.5; color: var(--muted); max-width: 58ch; } .fam figcaption b { color: var(--ivory); font-weight: 600; }
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s7); } .rules li { padding-top: var(--s4); border-top: 1px solid var(--line); }
+  .new { background: var(--forest); margin-top: var(--s10); padding-block: var(--s9); } .new ul { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s8); margin-top: var(--s7); } .new h3 { margin-bottom: 8px; } .new p { color: var(--on-forest); }
+
+  .bar .id { white-space: nowrap; }
+  @media (max-width: 1199px) { .bar nav { display: none; } .bar .lang { margin-left: auto; } .states { grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--s6) var(--s7); } .chips { grid-template-columns: repeat(3, 1fr); } .pairs { grid-template-columns: 1fr 1fr; } .fields { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 819px) {
+    :root { --s8: 48px; --s9: 72px; --s10: 112px; }
+    .dose { height: auto; grid-template-columns: 1fr; } .dose > div { min-height: 60px; } .dose > div:nth-child(1) { min-height: 240px; } .dose > div:nth-child(2) { min-height: 120px; } .dose .slim { writing-mode: initial; align-items: flex-start; padding: 12px var(--s4); min-height: 44px; }
+    .type > .two, .duo, .two, .formtry, .rules, .new ul, .fields { grid-template-columns: 1fr; } .chips, .shapes { grid-template-columns: 1fr 1fr; }
+    .pairs { grid-template-columns: 1fr; } .pair { min-height: 150px; }
+    .grids { grid-template-columns: 1fr; } .grids .g { height: 120px; }
+    .states { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--s6) var(--s5); } .proj { grid-template-columns: 1fr; gap: 8px; } .facts > div { grid-template-columns: 1fr; gap: 4px; }
+    .fam > * { grid-column: 1 / -1 !important; } .fam .wide { overflow-x: auto; } .fam .wide svg { min-width: 640px; }
+  }
+  @media (max-width: 479px) { .frame.bar { padding-inline: 14px; gap: 10px; } .bar .id { font-size: 16px; } }
+  @media (max-width: 359px) { .bar .lang { display: none; } .bar .btn { margin-left: auto; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="open">
+  <svg class="rib" id="rib" viewBox="0 0 1600 560" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="wrap">
+    <h1>Système de design</h1>
+    <p>Toutes les pièces du site, avec leurs règles et leurs états. Les boutons, les champs et les listes de cette page réagissent : survole-les, clique, ou parcours-les avec la touche Tab.</p>
+  </div>
+</header>
+
+<!-- ================= COULEUR ================= -->
+<section class="part">
+  <div class="wrap">
+    <h2>Couleur</h2>
+    <p class="lede">La largeur de chaque bande donne sa place dans le site. Le sombre porte tout, la forêt marque les grands moments, la menthe agit, l'acide ne fait que signaler.</p>
+  </div>
+  <div class="dose">
+    <div style="background:var(--bg);border-block:1px solid var(--line)"><b>Fond</b><code>#101512</code></div>
+    <div style="background:var(--forest)"><b>Forêt</b><code>#1F5140</code></div>
+    <div style="background:var(--ivory);color:var(--bg)"><b>Ivoire</b><code>#E9E8E0</code></div>
+    <div style="background:var(--raised)"><b>Surfaces</b><code>#171F1A<br>#202B24</code></div>
+    <div class="slim" style="background:var(--mint);color:var(--bg)"><b>Menthe #6CC3A2</b></div>
+    <div class="slim" style="background:var(--acid);color:var(--bg)"><b>Acide</b></div>
+  </div>
+  <div class="wrap">
+    <div class="chips">
+      <div class="chip"><i style="background:var(--mint)"></i><b>Menthe</b><code>#6CC3A2</code><p>Action principale, fils, liens.</p></div>
+      <div class="chip"><i style="background:var(--mint-light)"></i><b>Menthe claire</b><code>#9FE3C8</code><p>Survol, et accent sur la forêt.</p></div>
+      <div class="chip"><i style="background:var(--muted)"></i><b>Texte secondaire</b><code>#A2ADA5</code><p>Sur fond sombre seulement.</p></div>
+      <div class="chip"><i style="background:var(--field)"></i><b>Contour de champ</b><code>#6B7B71</code><p>Ligne des champs et des filtres.</p></div>
+      <div class="chip"><i style="background:var(--acid)"></i><b>Acide</b><code>#D6FF58</code><p>Contour de focus, quelques points du ruban.</p></div>
+      <div class="chip"><i style="background:var(--alert)"></i><b>Alerte</b><code>#FF9C82</code><p>Erreurs de formulaire, rien d'autre.</p></div>
+    </div>
+    <div class="pairs" id="pairs"></div>
+  </div>
+</section>
+
+<!-- ================= TYPOGRAPHIE ================= -->
+<section class="part wrap">
+  <h2>Typographie</h2>
+  <p class="lede">Archivo parle fort, Inter explique, Newsreader intervient une fois par écran. IBM Plex Mono ne sert qu'aux données réellement techniques.</p>
+  <div class="type">
+    <div><div class="clip" style="font:800 min(11.4vw,164px)/.9 var(--display);font-stretch:104%;letter-spacing:-.045em">I BUILD</div><div class="spec"><b>Titre d'accueil</b><span>Archivo 800, largeur 104 %</span><span>164 px à 1440, 219 px à 1920</span></div></div>
+    <div><div class="clip" style="font:800 min(9vw,130px)/.95 var(--display);font-stretch:104%;letter-spacing:-.045em">SELECTED <em style="font:italic 300 1.12em/.8 var(--serif);letter-spacing:-.04em">work</em></div><div class="spec"><b>Titre de section</b><span>130 px à 1440, un mot en Newsreader italique</span></div></div>
+    <div><div style="font:800 var(--t-page)/.95 var(--display);font-stretch:104%;letter-spacing:-.04em">About</div><div class="spec"><b>Titre de page</b><span>44 à 88 px</span></div></div>
+    <div><div style="font:700 clamp(30px,4.3vw,62px)/1 var(--display);letter-spacing:-.035em">Solution architecture</div><div class="spec"><b>Domaine ou projet</b><span>30 à 62 px, graisse 700</span></div></div>
+    <div class="two"><div style="display:grid;gap:14px"><div style="font:700 var(--t-h2)/1 var(--display);letter-spacing:-.035em">How I work</div><div class="spec"><b>Titre 2</b><span>32 à 64 px</span></div></div><div style="display:grid;gap:14px;align-content:end"><h3>Understand</h3><div class="spec"><b>Titre 3</b><span>24 à 36 px</span></div></div></div>
+    <div class="two">
+      <div style="display:grid;gap:14px;align-content:start"><p style="font-size:var(--t-intro);line-height:1.5">Every system starts tangled: a business question, constraints, data, people. The work is finding the structure inside it.</p><div class="spec"><b>Introduction</b><span>Inter, 18 à 23 px</span></div></div>
+      <div style="display:grid;gap:14px;align-content:start"><p>Moving issues between repositories by hand loses their labels and their discussion. One tool copies them, from the terminal or inside a CI workflow, and skips the ones already there.</p><div class="spec"><b>Texte</b><span>Inter, 15 à 17 px, 66 caractères par ligne au plus</span></div></div>
+    </div>
+    <div><p class="mono" style="font-size:16px">npm install issuesync</p><div class="spec"><b>Technique</b><span>IBM Plex Mono : technologies, dates, schémas, commandes. Jamais au-dessus d'un titre.</span></div></div>
+  </div>
+  <h3 style="margin:var(--s9) 0 var(--s5)">Le même titre tient dans les deux langues</h3>
+  <div class="duo">
+    <div><div class="stairs" lang="en" style="font-stretch:104%"><div>I BUILD</div><div style="margin-left:11%">DIGITAL</div><div style="margin-left:26%">SYSTEMS</div><div style="margin-left:20%">THAT <em>matter.</em></div></div><p>Anglais : Archivo à 104 % de largeur.</p></div>
+    <div><div class="stairs" lang="fr" style="font-stretch:86%;font-size:12.1cqw"><div>JE BÂTIS</div><div style="margin-left:6%">DES SYSTÈMES</div><div style="margin-left:20%">NUMÉRIQUES</div><div style="margin-left:17%">QUI <em>comptent.</em></div></div><p>Français : la lettre se resserre à 86 %, le titre ne rétrécit que de 8 %.</p></div>
+  </div>
+</section>
+
+<!-- ================= ESPACE ================= -->
+<section class="part wrap">
+  <h2>Espace et formes</h2>
+  <p class="lede">Dix espacements, trois grilles, quatre bords. La profondeur vient des surfaces, jamais d'une ombre.</p>
+  <div class="two">
+    <div class="space" id="space"></div>
+    <div><h3>Petit à l'intérieur, grand autour</h3><p class="soft" style="margin-top:14px">4 à 24 px relient ce qui va ensemble : un libellé et son champ, un nom et sa description. 32 à 72 px séparent les blocs. 112 et 168 px séparent les sections ; sur mobile, ils passent à 72 et 112 px.</p></div>
+  </div>
+  <div class="grids">
+    <div><div class="g" id="g12"></div><b>Ordinateur, dès 1200 px</b><p>12 colonnes, contenu limité à 1440 px. Le premier écran et les aplats vont d'un bord à l'autre.</p></div>
+    <div><div class="g" id="g8"></div><b>Tablette, 820 à 1199 px</b><p>8 colonnes. Les liens de la barre passent dans le menu.</p></div>
+    <div><div class="g" id="g4"></div><b>Mobile, jusqu'à 819 px</b><p>4 colonnes, marges de 20 px. Sous 360 px, la langue passe aussi dans le menu.</p></div>
+  </div>
+  <div class="shapes">
+    <div><i></i><p><b>Angle droit</b>Images, aplats, planches.</p></div>
+    <div><i style="height:54px;margin-top:38px;margin-bottom:52px;border-radius:4px 4px 0 0;border-bottom:1px solid var(--field)"></i><p><b>4 px en haut</b>Champs, posés sur un fil.</p></div>
+    <div><i style="border-radius:18px 18px 0 0"></i><p><b>18 px en haut</b>Aperçu de projet sur mobile.</p></div>
+    <div><i style="height:48px;margin-top:41px;margin-bottom:55px;border-radius:999px;background:var(--mint)"></i><p><b>Pilule</b>Tout ce qui se clique comme un bouton.</p></div>
+  </div>
+</section>
+
+<!-- ================= BOUTONS ================= -->
+<section class="part">
+  <div class="wrap">
+    <h2>Boutons</h2>
+    <p class="lede">Un seul bouton plein par écran. L'action secondaire est un lien souligné d'un fil, qui s'épaissit au survol.</p>
+    <div class="states">
+      <div><button class="btn">Explore my work</button><small>Repos</small></div>
+      <div><button class="btn is-hover">Explore my work</button><small>Survol</small></div>
+      <div><button class="btn is-active">Explore my work</button><small>Appui, échelle 0,97</small></div>
+      <div><button class="btn is-focus">Explore my work</button><small>Focus clavier</small></div>
+      <div><button class="btn" aria-busy="true"><span class="wait" aria-hidden="true"><i></i><i></i><i></i></span>Sending</button><small>En cours</small></div>
+      <div><button class="btn" disabled>Send message</button><small>Désactivé</small></div>
+    </div>
+    <div class="states">
+      <div><a class="tlink" href="#nav"><span>Let's connect</span></a><small>Repos</small></div>
+      <div><a class="tlink is-hover" href="#nav"><span>Let's connect</span></a><small>Survol</small></div>
+      <div><a class="tlink is-focus" href="#nav"><span>Let's connect</span></a><small>Focus clavier</small></div>
+      <div><button class="btn ivory sm">Menu</button><small>Compact, 44 px</small></div>
+      <div><div class="filter" id="filter"><button aria-pressed="true">All</button><button aria-pressed="false">Web</button><button aria-pressed="false">Open source</button></div><small>Filtres de la page Work</small></div>
+    </div>
+  </div>
+  <div class="on-forest bleed"><div class="wrap"><div class="states" style="border:0;padding:0">
+    <div><button class="btn ivory">View full case study</button><small>Sur la forêt, le bouton passe en ivoire</small></div>
+    <div><button class="btn ivory is-focus">View full case study</button><small>Focus clavier</small></div>
+    <div><a class="tlink" href="#nav"><span>Source on GitHub</span></a><small>Lien</small></div>
+  </div></div></div>
+</section>
+
+<!-- ================= NAVIGATION ================= -->
+<section class="part" id="nav">
+  <div class="wrap">
+    <h2>Navigation</h2>
+    <p class="lede">La barre accompagne, puis s'efface. Après un quart d'écran, il ne reste que le nom et le menu.</p>
+    <div class="stack">
+      <div><div class="frame bar"><span class="id">Florentin Tchangai</span><nav aria-label="Exemple de barre"><a href="#nav"><span>Home</span></a><a href="#nav" aria-current="page"><span>Work</span></a><a href="#nav"><span>About</span></a><a href="#nav"><span>Expertise</span></a><a href="#nav"><span>Contact</span></a></nav><div class="lang"><a href="#nav" aria-current="true" lang="en">EN</a><a href="#nav" lang="fr">FR</a></div><button class="btn ivory sm">Menu</button></div><p class="lab" style="margin-top:12px">En haut de page. La page courante est soulignée d'un fil.</p></div>
+      <div><div class="frame bar"><span class="id">Florentin Tchangai</span><button class="btn ivory sm">Menu</button></div><p class="lab" style="margin-top:12px">Pendant le défilement.</p></div>
+      <div><div class="mini"><a href="#nav">Home</a><a href="#nav" aria-current="page">Work</a><a href="#nav">About</a></div><p class="lab" style="margin-top:12px">Menu plein écran. La page courante passe en italique.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROJETS ================= -->
+<section class="part">
+  <div class="wrap"><h2>Projets</h2><p class="lede">Le nom d'abord. Au survol, il avance, les autres reculent, et l'image apparaît près du curseur.</p></div>
+  <div class="on-forest bleed" style="margin-top:0"><div class="wrap live">
+    <a class="proj" href="#nav"><b>SmartLoan</b><span>Loan request automation for bank staff</span></a>
+    <a class="proj" href="#nav"><b>IssueSync</b><span>Command line tool that syncs GitHub issues</span></a>
+    <a class="proj" href="#nav"><b>Expo MIT 2023</b><span>Website for the Made in Togo exhibition</span></a>
+  </div></div>
+  <div class="wrap two" style="margin-top:var(--s8)">
+    <div><h3>Fiche d'aperçu</h3><p class="soft" style="margin:14px 0 24px">Une ligne sans contenu vérifié disparaît, elle n'est jamais remplie par défaut.</p>
+      <dl class="facts"><div><dt>Business problem</dt><dd>Moving issues between repositories by hand loses their labels and their discussion.</dd></div><div><dt>Solution</dt><dd>One tool that copies them from the terminal or inside a CI workflow, and skips the ones already there.</dd></div><div><dt>Technologies</dt><dd class="mono" style="font-size:15px">Node.js, npm</dd></div></dl></div>
+    <div><h3>Planche</h3><p class="soft" style="margin:14px 0 24px">Page Work. L'image domine, les formats varient, le bord reste droit.</p><img src="../prototype-le-fil/p-issue.webp" alt="Page npm du paquet IssueSync" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;display:block"><p style="margin-top:14px;font:700 30px/1.1 var(--display);letter-spacing:-.03em">IssueSync</p><p class="soft" style="font-size:16px">Command line tool that syncs GitHub issues</p></div>
+  </div>
+</section>
+
+<!-- ================= CHAMPS ================= -->
+<section class="part wrap">
+  <h2>Formulaire</h2>
+  <p class="lede">Un champ est un fil. Quand tu écris dedans, deux autres viennent se tendre au-dessus. Le succès ne s'affiche que si le message est vraiment parti.</p>
+  <div class="fields">
+    <div class="field"><label for="f1">Name</label><span class="in"><input id="f1" autocomplete="off"></span><span class="lab">Repos</span></div>
+    <div class="field is-on"><label for="f2">Name</label><span class="in"><input id="f2" autocomplete="off" value="Ama"></span><span class="lab">Focus</span></div>
+    <div class="field bad"><label for="f3">Email</label><span class="in"><input id="f3" autocomplete="off" value="ama@" aria-invalid="true" aria-describedby="e3"></span><span class="err" id="e3"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M9 4.6v5.2M9 12.4v.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Enter a full address, like name@example.com.</span><span class="lab">Erreur : couleur, icône et phrase utile</span></div>
+    <div class="field"><label for="f4">Subject</label><span class="in"><input id="f4" value="Data platform" disabled></span><span class="lab">Désactivé pendant l'envoi</span></div>
+    <div class="note"><b>Message sent</b><p>It is in my inbox. I will reply to the address you gave.</p></div>
+    <div class="note bad"><b>Message not sent</b><p>Your text is still here. Try again, or write to me by email.</p></div>
+  </div>
+  <div class="formtry">
+    <form id="try" novalidate>
+      <h3>À essayer</h3>
+      <div class="field"><label for="t1">Email</label><span class="in"><input id="t1" type="email" autocomplete="off" aria-describedby="t1e"></span><span class="err" id="t1e" role="alert" hidden></span></div>
+      <div class="field"><label for="t2">Message</label><span class="in"><textarea id="t2" aria-describedby="t2e"></textarea></span><span class="err" id="t2e" role="alert" hidden></span></div>
+      <div><button class="btn">Check the form</button></div>
+      <p class="soft" id="tok" role="status" style="font-size:16px"></p>
+    </form>
+    <div class="soft"><h3 style="color:var(--ivory);margin-bottom:14px">Règles</h3><p>Le libellé reste toujours visible. L'erreur apparaît à l'envoi, puis se corrige pendant la saisie. Elle dit quoi faire, sans s'excuser. Le texte saisi n'est jamais perdu.</p></div>
+  </div>
+</section>
+
+<!-- ================= FAMILLE ================= -->
+<section class="part wrap">
+  <h2>La famille du fil</h2>
+  <p class="lede">Une seule fonction dessine toutes ces images. Changer la graine change la forme, pas le style.</p>
+  <div class="fam">
+    <figure style="grid-column:span 8"><svg viewBox="0 0 960 420" preserveAspectRatio="none" class="eq" id="m1" aria-hidden="true"></svg><figcaption><b>Motif de projet.</b> Remplace une capture absente ou confidentielle. Ici, celui de SmartLoan.</figcaption></figure>
+    <figure style="grid-column:span 4"><svg viewBox="0 0 460 420" preserveAspectRatio="none" class="eq" id="m2" aria-hidden="true"></svg><figcaption><b>Même fonction, autre nom.</b> Le motif de VA-Hire.</figcaption></figure>
+    <figure style="grid-column:span 12"><div class="wide"><svg viewBox="0 0 1300 240" id="m3" role="img" aria-label="Un fil emmêlé qui se redresse au fil des cinq étapes de la méthode"></svg></div><figcaption><b>Méthode.</b> Le fil arrive emmêlé et repart droit, d'une étape à l'autre.</figcaption></figure>
+    <figure style="grid-column:span 12"><div class="wide"><svg viewBox="0 0 1300 400" id="m4" role="img" aria-label="Schéma : le terminal et le workflow CI appellent issuesync, qui lit le dépôt source et écrit dans le dépôt cible"></svg></div><figcaption><b>Schéma d'architecture.</b> Emprunté à la direction « Le plan » : mêmes fils, nœuds nommés en IBM Plex Mono. Le point de décision porte le seul trait acide.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ================= ACCESSIBILITÉ ================= -->
+<section class="part wrap">
+  <h2>Pour tout le monde</h2>
+  <p class="lede">Ces règles sont vérifiées par des tests, pas laissées à l'appréciation.</p>
+  <ul class="rules">
+    <li>Texte courant : contraste de 4,5 au moins. Grands titres, icônes et contours de champ : 3 au moins.</li>
+    <li>Contour de focus acide de 2 px, décalé de 4 px, jamais supprimé.</li>
+    <li>Cibles tactiles de 44 px au moins.</li>
+    <li>La couleur ne porte jamais une information seule.</li>
+    <li>Sans animation : le ruban est fixe, les transitions sont coupées, rien ne disparaît.</li>
+    <li>Le texte peut être agrandi à 200 % sans couper ni masquer un contenu.</li>
+  </ul>
+</section>
+
+<section class="new">
+  <div class="wrap">
+    <h2>Ce qui est nouveau ici</h2>
+    <ul>
+      <li><h3>Une couleur d'alerte</h3><p>La palette n'en avait pas, et un formulaire en a besoin. Ce corail reste lisible sur tous les fonds sombres et ne sert qu'aux erreurs.</p></li>
+      <li><h3>Des champs posés sur un fil</h3><p>Trois traits se tendent quand on écrit. C'est la signature du site, ramenée à la taille d'un champ.</p></li>
+      <li><h3>Un bouton ivoire sur la forêt</h3><p>La menthe s'y détache mal. L'ivoire y devient la couleur d'action, comme pour le bouton Menu.</p></li>
+      <li><h3>Trois paliers d'écran</h3><p>820 et 1200 px. Les liens de la barre n'apparaissent qu'à partir de 1200 px : en dessous, ils ne tiennent pas en français.</p></li>
+    </ul>
+  </div>
+</section>
+<div style="height:var(--s9)"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+/* ---- Contrastes : calculés, jamais recopiés ---- */
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const C = { bg: '#101512', surface: '#171F1A', raised: '#202B24', forest: '#1F5140', mint: '#6CC3A2', light: '#9FE3C8', ivory: '#E9E8E0', muted: '#A2ADA5', alert: '#FF9C82', acid: '#D6FF58' };
+const pairs = [['ivory', 'bg', 'Ivoire sur fond'], ['muted', 'bg', 'Secondaire sur fond'], ['muted', 'raised', 'Secondaire sur surface haute'], ['bg', 'mint', 'Texte du bouton principal'], ['ivory', 'forest', 'Ivoire sur forêt'], ['light', 'forest', 'Menthe claire sur forêt'], ['mint', 'forest', 'Menthe sur forêt'], ['muted', 'forest', 'Secondaire sur forêt'], ['alert', 'bg', 'Alerte sur fond'], ['alert', 'surface', 'Alerte sur surface'], ['acid', 'forest', 'Focus sur forêt'], ['bg', 'ivory', 'Texte du bouton ivoire']];
+window.__contrast = {};
+$('#pairs').innerHTML = pairs.map(([f, b, n]) => {
+  const r = ratio(hex(C[f]), hex(C[b])), v = r >= 4.5 ? 'Tout usage' : r >= 3 ? 'Grands titres et traits seulement' : 'Interdit'; window.__contrast[n] = +r.toFixed(2);
+  return `<div class="pair" style="background:${C[b]};color:${C[f]}"><span class="w">${r.toFixed(1).replace('.', ',')}</span><p style="color:${b === 'mint' || b === 'ivory' ? C.bg : C.ivory}">${n}<br>${v}</p></div>`;
+}).join('');
+$('#space').innerHTML = [4, 8, 12, 16, 24, 32, 48, 72, 112, 168].map(n => `<div><code>${n}</code><i style="width:${n}px"></i></div>`).join('');
+[['g12', 12], ['g8', 8], ['g4', 4]].forEach(([id, n]) => { const e = $('#' + id); e.style.gridTemplateColumns = `repeat(${n}, 1fr)`; e.style.gap = n > 8 ? '2%' : '4%'; e.innerHTML = '<i></i>'.repeat(n); });
+
+/* ---- Le fil : une seule géométrie ---- */
+const seed = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) ^ (h >>> 13)) >>> 0) / 4294967296; };
+function ribbon(name, w, h, n = 46, amp = .3) {
+  const r = seed(name), a = r() * 6.28, b = r() * 6.28, f = .8 + r() * .7, tw = 1.1 + r() * 1.2, tilt = (r() - .5) * .5; let out = '';
+  for (let i = 0; i < n; i++) {
+    const v = i / (n - 1) * 2 - 1; let d = '';
+    for (let k = 0; k <= 60; k++) { const u = k / 60, t = u * 6.28, width = Math.cos(a + u * 3.14 * tw); const y = .5 + tilt * (u - .5) + amp * .55 * Math.sin(b + t * f) + v * amp * width + .03 * v * Math.sin(t * 2 + a); d += (k ? 'L' : 'M') + (u * (w + 80) - 40).toFixed(1) + ' ' + (y * h).toFixed(1); }
+    const edge = Math.abs(v); out += `<path d="${d}" fill="none" stroke="${edge > .93 ? '#6CC3A2' : '#3f8a70'}" stroke-opacity="${(.28 + edge * .6).toFixed(2)}" stroke-width="1.1" vector-effect="non-scaling-stroke"/>`;
+  }
+  return out;
+}
+$('#rib').innerHTML = ribbon('le fil', 1600, 560, 70, .23);
+$('#m1').innerHTML = ribbon('SmartLoan', 960, 420); $('#m2').innerHTML = ribbon('VA-Hire', 460, 420, 34);
+
+/* Méthode : l'amplitude des boucles décroît jusqu'à zéro */
+(() => {
+  const steps = ['Understand', 'Define', 'Design', 'Build and validate', 'Improve and scale']; let out = '';
+  for (let s = 0; s < 5; s++) { let d = ''; for (let k = 0; k <= 620; k++) { const u = k / 620, e = Math.max(0, 1 - u / .8) ** 1.5, p = s * 1.3, t = u * 46; const x = 20 + u * 1260 + e * 62 * Math.sin(t + p), y = 92 + (s - 2) * 5 + e * (58 * Math.cos(t * .83 + p * 1.7) + 12 * Math.sin(t * 2.1 + p)); d += (k ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } out += `<path d="${d}" fill="none" stroke="${s === 2 ? '#6CC3A2' : '#4a9b7e'}" stroke-width="1.3" stroke-opacity="${s === 2 ? 1 : .7}"/>`; }
+  steps.forEach((t, i) => { out += `<text x="${24 + i * 258}" y="214" font-family="Archivo" font-weight="700" font-size="24" letter-spacing="-.6" fill="#E9E8E0">${t}</text>`; });
+  $('#m3').innerHTML = out;
+})();
+
+/* Schéma : des faisceaux de trois fils relient les nœuds */
+(() => {
+  const N = { term: [40, 60, 250, 'terminal'], ci: [40, 270, 250, 'CI workflow'], core: [525, 165, 250, 'issuesync'], src: [1010, 60, 250, 'source repository'], dst: [1010, 270, 250, 'target repository'] };
+  const link = (a, b) => [-5, 0, 5].map(o => { const x1 = a[0] + a[2], y1 = a[1] + 35 + o, x2 = b[0], y2 = b[1] + 35 + o, m = (x1 + x2) / 2; return `<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}" fill="none" stroke="#6CC3A2" stroke-opacity="${o ? .55 : 1}" stroke-width="1.3"/>`; }).join('');
+  let out = link(N.term, N.core) + link(N.ci, N.core) + link(N.core, N.src) + link(N.core, N.dst);
+  for (const k in N) { const [x, y, w, t] = N[k]; out += `<rect x="${x}" y="${y}" width="${w}" height="70" fill="#202B24" stroke="${k === 'core' ? '#D6FF58' : '#6B7B71'}" stroke-width="${k === 'core' ? 2 : 1}"/><text x="${x + w / 2}" y="${y + 41}" text-anchor="middle" font-family="IBM Plex Mono" font-size="18" fill="#E9E8E0">${t}</text>`; }
+  out += [[870, 108, 'read issues'], [870, 306, 'write issues']].map(([x, y, t]) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="IBM Plex Mono" font-size="15" fill="#A2ADA5">${t}</text>`).join('');
+  $('#m4').innerHTML = out;
+})();
+
+/* ---- Essais ---- */
+$('#filter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) for (const x of $('#filter').children) x.setAttribute('aria-pressed', x === b); });
+document.querySelectorAll('a[href="#nav"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+const rules = { t1: v => !v.trim() ? 'Enter your email so I can reply.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Enter a full address, like name@example.com.', t2: v => v.trim() ? '' : 'Write a few words about your project.' };
+const check = id => { const i = $('#' + id), m = rules[id](i.value), e = $('#' + id + 'e'); e.hidden = !m; e.textContent = m; i.closest('.field').classList.toggle('bad', !!m); i.toggleAttribute('aria-invalid', !!m); if (m) i.setAttribute('aria-invalid', 'true'); return !m; };
+let sent = false;
+$('#try').addEventListener('submit', e => { e.preventDefault(); sent = true; const bad = ['t1', 't2'].filter(id => !check(id)); $('#tok').textContent = bad.length ? '' : 'Both fields are valid. Nothing is sent from this page.'; if (bad.length) $('#' + bad[0]).focus(); });
+$('#try').addEventListener('input', e => { if (sent && rules[e.target.id]) { check(e.target.id); $('#tok').textContent = ''; } });
+</script>
+</body>
+</html>

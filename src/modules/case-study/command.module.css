@@ -1,0 +1,65 @@
+/* Porté de docs/design/pages/pages-issuesync.html, « .cmd ». */
+
+.command {
+  margin-top: var(--spacing-block);
+  padding-block: var(--spacing-block);
+  background-color: var(--card);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  column-gap: 32px;
+  align-items: baseline;
+}
+
+.line code {
+  font-size: clamp(0.9375rem, 1.9vw, 1.75rem);
+  line-height: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.line:first-child code {
+  color: var(--primary);
+}
+
+.line:not(:first-child) code {
+  padding-left: 2ch;
+}
+
+.note {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+/* Le fil qui relie l'option à sa note. */
+.note::before {
+  flex: none;
+  width: 48px;
+  border-top: 1px solid var(--primary);
+  content: '';
+}
+
+@media (max-width: 819px) {
+  .line {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 0;
+  }
+
+  .line code {
+    line-height: 1.5;
+  }
+
+  .note {
+    padding-left: 2ch;
+  }
+
+  .note::before {
+    width: 22px;
+  }
+}

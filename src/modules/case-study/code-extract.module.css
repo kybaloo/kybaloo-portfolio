@@ -1,0 +1,44 @@
+/* Porté de docs/design/pages/pages-issuesync.html, « pre ». */
+
+.extract {
+  min-width: 0;
+  overflow-x: auto;
+  padding: 32px;
+  background-color: var(--card);
+  font-size: var(--text-sm);
+  line-height: 1.75;
+}
+
+.extract pre {
+  width: max-content;
+  min-width: 100%;
+}
+
+.extract pre + pre {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.extract b {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.extract i {
+  color: var(--muted-foreground);
+  font-style: normal;
+}
+
+/* Le cadre défile : son contour de focus se pose à l'intérieur pour rester entier. */
+.extract:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 819px) {
+  .extract {
+    margin-inline: calc(-1 * var(--spacing-gutter));
+    padding: 20px var(--spacing-gutter);
+    font-size: 0.84375rem;
+  }
+}

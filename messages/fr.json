@@ -1,0 +1,208 @@
+{
+  "meta": {
+    "title": "Florentin Tchangai — Ingénieur logiciel et architecte de solutions",
+    "template": "%s — Florentin Tchangai, ingénieur logiciel",
+    "description": "Florentin Tchangai conçoit, construit et fait évoluer des systèmes logiciels depuis Lomé, au Togo. Portfolio bilingue d’un ingénieur logiciel et architecte de solutions."
+  },
+  "nav": {
+    "primaryLabel": "Principale",
+    "home": "Accueil",
+    "work": "Projets",
+    "about": "À propos",
+    "expertise": "Expertise",
+    "contact": "Contact",
+    "menu": "Menu",
+    "close": "Fermer"
+  },
+  "links": {
+    "email": "Email",
+    "cv": "Télécharger le CV"
+  },
+  "language": {
+    "label": "Changer de langue"
+  },
+  "footer": {
+    "navLabel": "Pied de page",
+    "elsewhereLabel": "Ailleurs",
+    "backToTop": "Retour en haut"
+  },
+  "a11y": {
+    "skipToContent": "Aller au contenu"
+  },
+  "notFound": {
+    "title": "Page introuvable"
+  },
+  "pages": {
+    "expertise": "Expertise",
+    "work": "Projets",
+    "about": "À propos",
+    "contact": "Contact"
+  },
+  "contact": {
+    "intro": "Un produit à construire, un système à démêler, des données à faire parler. Écrivez en français ou en anglais.",
+    "fields": {
+      "name": "Nom",
+      "email": "Email",
+      "subject": "Sujet",
+      "message": "Message"
+    },
+    "trap": "Laissez ce champ vide",
+    "send": "Envoyer le message",
+    "sending": "Envoi en cours",
+    "errors": {
+      "required": {
+        "name": "Indiquez votre nom.",
+        "email": "Indiquez votre e-mail pour que je puisse répondre.",
+        "subject": "Dites en quelques mots de quoi il s’agit.",
+        "message": "Écrivez quelques mots sur votre projet."
+      },
+      "email": "Indiquez une adresse complète, comme nom@exemple.com.",
+      "tooLong": "Restez sous les {max, number} caractères."
+    },
+    "sent": {
+      "title": "Message envoyé",
+      "text": "Il est en route vers ma boîte. Je répondrai à l’adresse que vous avez donnée."
+    },
+    "unavailable": {
+      "title": "Message non envoyé",
+      "text": "Votre texte est toujours là. Réessayez, ou <mail>écrivez-moi par e-mail</mail>."
+    },
+    "tooMany": {
+      "title": "Message non envoyé",
+      "text": "Trop de messages en quelques minutes. Votre texte est toujours là. Attendez dix minutes, ou <mail>écrivez-moi par e-mail</mail>."
+    }
+  },
+  "categories": {
+    "finance": "Fintech et finance",
+    "platforms": "Plateformes",
+    "software": "Ingénierie logicielle",
+    "infrastructure": "Architecture et infrastructure",
+    "data": "Données et analyse",
+    "transformation": "Transformation numérique"
+  },
+  "about": {
+    "intro": "Ingénieur logiciel et architecte de solutions à Lomé, au Togo. Je travaille là où le métier, le logiciel et la donnée se rencontrent.",
+    "otherCv": "Version anglaise",
+    "career": "Depuis <em>{year}</em>",
+    "sides": {
+      "title": "<line>Deux côtés,</line> <line>un <em>système</em></line>",
+      "business": {
+        "title": "Le métier",
+        "text": "Un système existe pour changer quelque chose pour quelqu’un. Je pars de là : qui attend, qui décide, ce qui se perd en route."
+      },
+      "technical": {
+        "title": "La technique",
+        "text": "Vient ensuite la structure : des responsabilités claires, des données fiables, et aussi peu de pièces que le problème le permet."
+      }
+    },
+    "learning": {
+      "title": "Formation et langues",
+      "languages": "Langues",
+      "levels": "Français (courant), anglais (professionnel), espagnol (notions)",
+      "french": {
+        "name": "Français",
+        "level": "Courant"
+      },
+      "english": {
+        "name": "Anglais",
+        "level": "Professionnel"
+      },
+      "spanish": {
+        "name": "Espagnol",
+        "level": "Notions"
+      }
+    }
+  },
+  "expertise": {
+    "intro": "Cinq domaines qui travaillent ensemble. Pour chacun : le problème qu’il résout, ce que je fais, et avec quels outils.",
+    "domains": "Domaines",
+    "problem": "Le problème",
+    "action": "Ce que je fais",
+    "tools": "Avec",
+    "seen": "Où"
+  },
+  "work": {
+    "intro": "Chaque projet s’ouvre sur un résumé, puis sur l’étude de cas quand elle existe.",
+    "filterLabel": "Filtrer les projets",
+    "all": "Tous",
+    "result": "{filter} : {count, plural, one {# projet} other {# projets}}"
+  },
+  "preview": {
+    "context": "Contexte",
+    "problem": "Problème",
+    "solution": "Solution",
+    "role": "Mon rôle",
+    "contributions": "Contributions",
+    "stack": "Technologies",
+    "study": "Lire l’étude de cas",
+    "live": "Voir le site",
+    "source": "Code sur GitHub",
+    "illustration": "Illustration, avec des données fictives."
+  },
+  "study": {
+    "category": "Catégorie",
+    "builtWith": "Construit avec",
+    "role": "Rôle",
+    "released": "Publié",
+    "licence": "Licence",
+    "gives": "Ce que ça apporte",
+    "costs": "Ce que ça coûte",
+    "next": "Projet suivant",
+    "copy": "Copier",
+    "copied": "Copié",
+    "selected": "Sélectionné, appuyez sur Ctrl + C"
+  },
+  "home": {
+    "hero": {
+      "title": "Je bâtis des systèmes numériques qui comptent.",
+      "line1": "Je bâtis",
+      "line2": "des systèmes",
+      "line3": "numériques",
+      "line4": "qui",
+      "accent": "comptent.",
+      "intro": "Je transforme des problèmes complexes en solutions fiables, évolutives et utiles.",
+      "work": "Voir mes projets",
+      "contact": "Me contacter"
+    },
+    "beyond": {
+      "title": "<line><word>Au-delà</word></line> <line><word>du</word> <word><em>code.</em></word></line>",
+      "text": "Tout système commence emmêlé : une question métier, des contraintes, des données, des gens. Le travail consiste à trouver la structure qui s’y cache."
+    },
+    "work": {
+      "title": "Projets <em>choisis</em>",
+      "all": "Voir tous les projets"
+    },
+    "approach": {
+      "title": "Ma <em>méthode</em>",
+      "understand": {
+        "name": "Comprendre",
+        "text": "Ce dont l’entreprise a besoin, qui s’en servira, et ce qui existe déjà."
+      },
+      "define": {
+        "name": "Définir",
+        "text": "Ce que la solution doit faire, ce qu’elle ne fera pas, et comment on saura qu’elle fonctionne."
+      },
+      "design": {
+        "name": "Concevoir",
+        "text": "L’architecture, les données et les compromis, posés par écrit avant de construire."
+      },
+      "build": {
+        "name": "Construire et valider",
+        "text": "Par petites étapes, chacune testée puis montrée à ceux qui s’en serviront."
+      },
+      "improve": {
+        "name": "Améliorer et élargir",
+        "text": "Mesurer l’usage réel, corriger ce qui freine, puis étendre ce qui marche."
+      }
+    },
+    "career": {
+      "title": "Expérience <line><em>depuis {year}</em></line>",
+      "all": "Voir tout le parcours"
+    },
+    "talk": {
+      "title": "<line>Vous avez</line> <line>un défi</line> <line>en <em>tête ?</em></line>",
+      "text": "Transformons vos idées en solutions qui fonctionnent.",
+      "send": "Envoyer un message"
+    }
+  }
+}

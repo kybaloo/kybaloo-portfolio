@@ -1,0 +1,110 @@
+/* Porté de docs/design/pages/pages-accueil.html. Les deux états : voir hero.module.css. */
+
+.domains {
+  z-index: 4;
+  padding: 10svh var(--spacing-gutter);
+}
+
+/* Sans les fils de la scène, un trait tient chaque ligne. */
+.item {
+  border-bottom: 1px solid var(--primary);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 7fr 4fr;
+  align-items: end;
+  gap: 3vw;
+  height: 100%;
+  padding: 3svh 0;
+}
+
+.row h3 {
+  font-size: min(4.3vw, 8.6svh);
+  font-weight: 700;
+  font-stretch: 102%;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.row h3:lang(fr) {
+  font-stretch: 92%;
+}
+
+.row p {
+  color: var(--muted-foreground);
+  font-size: clamp(0.875rem, 1.15vw, 1.125rem);
+  line-height: 1.45;
+}
+
+@media (max-width: 819px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    gap: 6px;
+  }
+
+  .row h3 {
+    font-size: 6.7vw;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row p {
+    transition: color 180ms ease;
+  }
+
+  .row:hover p {
+    color: var(--foreground);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .row h3 {
+    transition: transform 350ms var(--ease-out);
+  }
+
+  .row:hover h3 {
+    transform: translateX(18px);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :global(html.js:not(.scene-off)) .domains {
+    position: absolute;
+    inset: 0;
+    padding-top: 12svh;
+    padding-bottom: 7svh;
+    /* La scène les montre à leur tour. Transparents et non `hidden` : ils restent lus, et le
+       clavier les atteint. */
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :global(html.js:not(.scene-off)) .list {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  :global(html.js:not(.scene-off)) .item {
+    flex: 1;
+    border-bottom: 0;
+  }
+
+  :global(html.js:not(.scene-off)) .row {
+    padding: 0 0 3svh;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (max-width: 819px) {
+  :global(html.js:not(.scene-off)) .domains {
+    padding-top: 13svh;
+    padding-bottom: 72px;
+  }
+
+  :global(html.js:not(.scene-off)) .row {
+    padding-bottom: 12px;
+  }
+}

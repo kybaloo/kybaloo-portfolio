@@ -1,0 +1,208 @@
+{
+  "meta": {
+    "title": "Florentin Tchangai — Software engineer and solution architect",
+    "template": "%s — Florentin Tchangai, software engineer",
+    "description": "Florentin Tchangai designs, builds, and evolves software systems from Lomé, Togo. Bilingual portfolio of a software engineer and solution architect."
+  },
+  "nav": {
+    "primaryLabel": "Main",
+    "home": "Home",
+    "work": "Work",
+    "about": "About",
+    "expertise": "Expertise",
+    "contact": "Contact",
+    "menu": "Menu",
+    "close": "Close"
+  },
+  "links": {
+    "email": "Email",
+    "cv": "Download CV"
+  },
+  "language": {
+    "label": "Change language"
+  },
+  "footer": {
+    "navLabel": "Footer",
+    "elsewhereLabel": "Elsewhere",
+    "backToTop": "Back to top"
+  },
+  "a11y": {
+    "skipToContent": "Skip to content"
+  },
+  "notFound": {
+    "title": "Page not found"
+  },
+  "pages": {
+    "expertise": "Expertise",
+    "work": "Work",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "contact": {
+    "intro": "A product to build, a system to untangle, data that should be telling you something. Write in English or in French.",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "subject": "Subject",
+      "message": "Message"
+    },
+    "trap": "Leave this field empty",
+    "send": "Send message",
+    "sending": "Sending",
+    "errors": {
+      "required": {
+        "name": "Enter your name.",
+        "email": "Enter your email so I can reply.",
+        "subject": "Say in a few words what it is about.",
+        "message": "Write a few words about your project."
+      },
+      "email": "Enter a full address, like name@example.com.",
+      "tooLong": "Keep it under {max, number} characters."
+    },
+    "sent": {
+      "title": "Message sent",
+      "text": "It is on its way to me. I will reply to the address you gave."
+    },
+    "unavailable": {
+      "title": "Message not sent",
+      "text": "Your text is still here. Try again, or <mail>write to me by email</mail>."
+    },
+    "tooMany": {
+      "title": "Message not sent",
+      "text": "Too many messages in a few minutes. Your text is still here. Wait ten minutes, or <mail>write to me by email</mail>."
+    }
+  },
+  "categories": {
+    "finance": "Fintech and finance",
+    "platforms": "Platforms",
+    "software": "Software engineering",
+    "infrastructure": "Architecture and infrastructure",
+    "data": "Data and analytics",
+    "transformation": "Digital transformation"
+  },
+  "about": {
+    "intro": "Software engineer and solution architect in Lomé, Togo. I work where business, software and data meet.",
+    "otherCv": "French version",
+    "career": "Since <em>{year}</em>",
+    "sides": {
+      "title": "<line>Two sides,</line> <line>one <em>system</em></line>",
+      "business": {
+        "title": "The business side",
+        "text": "A system exists to change something for someone. I start there: who waits, who decides, what gets lost on the way."
+      },
+      "technical": {
+        "title": "The technical side",
+        "text": "Then comes the structure: clear responsibilities, data you can trust, and as few moving parts as the problem allows."
+      }
+    },
+    "learning": {
+      "title": "Education and languages",
+      "languages": "Languages",
+      "levels": "French (fluent), English (professional), Spanish (basics)",
+      "french": {
+        "name": "French",
+        "level": "Fluent"
+      },
+      "english": {
+        "name": "English",
+        "level": "Professional"
+      },
+      "spanish": {
+        "name": "Spanish",
+        "level": "Basics"
+      }
+    }
+  },
+  "expertise": {
+    "intro": "Five domains that work together. For each one: the problem it solves, what I do, and the tools I use.",
+    "domains": "Domains",
+    "problem": "The problem",
+    "action": "What I do",
+    "tools": "With",
+    "seen": "Where"
+  },
+  "work": {
+    "intro": "Each project opens with a summary, then the full case study when there is one.",
+    "filterLabel": "Filter projects",
+    "all": "All",
+    "result": "{filter}: {count, plural, one {# project} other {# projects}}"
+  },
+  "preview": {
+    "context": "Context",
+    "problem": "Business problem",
+    "solution": "Solution",
+    "role": "My role",
+    "contributions": "Contributions",
+    "stack": "Technologies",
+    "study": "View full case study",
+    "live": "Visit live project",
+    "source": "Source on GitHub",
+    "illustration": "Illustration, with fictional data."
+  },
+  "study": {
+    "category": "Category",
+    "builtWith": "Built with",
+    "role": "Role",
+    "released": "Released",
+    "licence": "Licence",
+    "gives": "What it gives",
+    "costs": "What it costs",
+    "next": "Next project",
+    "copy": "Copy",
+    "copied": "Copied",
+    "selected": "Selected, press Ctrl + C"
+  },
+  "home": {
+    "hero": {
+      "title": "I build digital systems that matter.",
+      "line1": "I build",
+      "line2": "digital",
+      "line3": "systems",
+      "line4": "that",
+      "accent": "matter.",
+      "intro": "I transform complex challenges into reliable, scalable and meaningful technology solutions.",
+      "work": "Explore my work",
+      "contact": "Let’s connect"
+    },
+    "beyond": {
+      "title": "<line><word>Beyond</word></line> <line><word>writing</word> <word><em>code.</em></word></line>",
+      "text": "Every system starts tangled: a business question, constraints, data, people. The work is finding the structure inside it."
+    },
+    "work": {
+      "title": "Selected <em>work</em>",
+      "all": "See all projects"
+    },
+    "approach": {
+      "title": "My <em>approach</em>",
+      "understand": {
+        "name": "Understand",
+        "text": "What the business needs, who will use it, and what already exists."
+      },
+      "define": {
+        "name": "Define",
+        "text": "What the solution must do, what it will not do, and how we will know it works."
+      },
+      "design": {
+        "name": "Design",
+        "text": "The architecture, the data and the trade-offs, written down before building starts."
+      },
+      "build": {
+        "name": "Build and validate",
+        "text": "In small steps, each one tested and shown to the people who will use it."
+      },
+      "improve": {
+        "name": "Improve and scale",
+        "text": "Measure real use, fix what slows it down, then grow what works."
+      }
+    },
+    "career": {
+      "title": "Experience <line><em>since {year}</em></line>",
+      "all": "See the full career"
+    },
+    "talk": {
+      "title": "<line>Have a</line> <line>challenge</line> <line>in <em>mind?</em></line>",
+      "text": "Let’s turn your ideas into working solutions.",
+      "send": "Send a message"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+/* Porté de docs/design/pages/fil-scene.js, « Le dernier mot, tissé ». La maquette
+   mesure la ligne de base par script ; ici, un élément vide s'y pose tout seul. */
+
+.word {
+  position: relative;
+  display: inline-block;
+}
+
+.baseline {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+.threads {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+
+.threads text {
+  fill: var(--thread-color);
+  stroke: var(--thread-color);
+  stroke-width: var(--thread-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Le mot garde sa place, donc la largeur de sa ligne. */
+.space {
+  visibility: hidden;
+}

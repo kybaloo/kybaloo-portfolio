@@ -1,0 +1,79 @@
+/* Porté de docs/design/pages/pages-issuesync.html, « plan() ». */
+
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-mono);
+}
+
+.tall {
+  max-width: 460px;
+}
+
+@media (max-width: 1199.98px) {
+  .wide {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .tall {
+    display: none;
+  }
+}
+
+.box {
+  fill: var(--popover);
+  stroke: var(--input);
+}
+
+/* Le seul trait acide du schéma. */
+.decision {
+  stroke: var(--ring);
+  stroke-width: 2;
+}
+
+.title {
+  fill: var(--foreground);
+  font-size: calc(var(--title) * 1px);
+  text-anchor: middle;
+}
+
+.note {
+  fill: var(--muted-foreground);
+  font-size: calc(var(--note) * 1px);
+}
+
+.centered {
+  text-anchor: middle;
+}
+
+.link path {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 1.3;
+}
+
+.link path:not(:nth-child(2)) {
+  stroke-opacity: 0.55;
+}
+
+/* ---------- Tracé ----------
+   `data-trace` vient de `Traced`. Sans lui, imprimé ou sans mouvement, les liens sont entiers. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-trace] > .drawing .link path {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+
+  [data-trace='drawing'] > .drawing .link path {
+    animation: draw 380ms var(--ease-in-out) calc(120ms + var(--step) * 240ms) both;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,200..500&display=swap" rel="stylesheet">
+<link rel="expect" href="#fin" blocking="render">
+<script src="fil-pass.js"></script>
+<link rel="stylesheet" href="fil.css">
+<title>Work, maquette « Le fil »</title>
+<style>
+  .top { padding-top: 148px; }
+  .top .wrap { display: grid; grid-template-columns: 7fr 5fr; gap: var(--s6) var(--s5); align-items: end; }
+  .top p { color: var(--muted); }
+  .filter { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s5); }
+  .filter button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--field); background: none; color: var(--ivory); font: 500 15px var(--body); cursor: pointer; transition: transform .14s var(--out); }
+  .filter button:active { transform: scale(.97); } .filter button[aria-pressed=true] { background: var(--ivory); border-color: var(--ivory); color: var(--bg); }
+
+  /* Planches : formats inégaux, décalages, une ligne de base différente à chaque rangée */
+  .plates { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--s9) var(--s5); padding-block: var(--s8) var(--s10); }
+  .plate { text-decoration: none; display: block; grid-column: var(--c); margin-top: var(--d, 0); align-self: start; }
+  .plate .shot { aspect-ratio: var(--r, 16/10); }
+  .plate b { display: block; font: 700 clamp(28px, 3.3vw, 50px)/1.02 var(--display); letter-spacing: -.035em; margin-top: 18px; transition: transform .35s var(--out); }
+  .plate .what { display: block; color: var(--muted); margin-top: 8px; font-size: 17px; line-height: 1.5; max-width: 44ch; }
+  .plates[data-n="7"] > :nth-child(1) { --c: 1 / 10; --r: 16/9; } .plates[data-n="7"] > :nth-child(2) { --c: 10 / 13; --r: 3/4; --d: 24vw; }
+  .plates[data-n="7"] > :nth-child(3) { --c: 2 / 7; --r: 1/1; } .plates[data-n="7"] > :nth-child(4) { --c: 7 / 13; --r: 16/10; --d: 11vw; }
+  .plates[data-n="7"] > :nth-child(5) { --c: 1 / 8; --r: 16/10; } .plates[data-n="7"] > :nth-child(6) { --c: 9 / 13; --r: 4/5; --d: 8vw; } .plates[data-n="7"] > :nth-child(7) { --c: 4 / 13; --r: 2/1; }
+  .plates[data-n="5"] > :nth-child(1) { --c: 1 / 10; --r: 16/9; } .plates[data-n="5"] > :nth-child(2) { --c: 10 / 13; --r: 3/4; --d: 24vw; } .plates[data-n="5"] > :nth-child(3) { --c: 2 / 8; } .plates[data-n="5"] > :nth-child(4) { --c: 9 / 13; --r: 4/5; --d: 8vw; } .plates[data-n="5"] > :nth-child(5) { --c: 4 / 13; --r: 2/1; }
+  .plates[data-n="1"] > :nth-child(1) { --c: 1 / 11; --r: 16/8; }
+  .plate .shot img { transition: filter .4s ease; }
+  @media (hover: hover) and (pointer: fine) { .plate:hover b { transform: translateX(18px); } .plate .duo { transition: background-color .4s ease; } .plate:hover .duo { background: #fff; } .plate:hover .duo img { filter: none; } }
+  @media (max-width: 819px) { .top { padding-top: 116px; } .top .wrap { grid-template-columns: 1fr; } .plates { gap: var(--s9) 0; } .plates > .plate { --d: 0 !important; grid-column: 1 / -1; margin-top: 0; } .plates > .plate .shot { aspect-ratio: 16/10; } .plates > .plate:nth-child(3n) .shot { aspect-ratio: 1/1; } }
+</style>
+</head>
+<body data-page="work">
+<main id="main">
+  <header class="top"><div class="wrap">
+    <h1 class="h-page" data-fr="Projets">Work</h1>
+    <p class="intro" data-fr="Des plateformes, des outils et des systèmes internes. Chacun s’ouvre sur un résumé, puis sur l’étude de cas quand elle existe.">Platforms, tools and internal systems. Each one opens with a summary, then the full case study when there is one.</p>
+    <div class="filter" id="filter" role="group" aria-label="Filter projects" data-fr-label="Filtrer les projets"></div>
+  </div></header>
+  <div class="wrap"><div class="plates" id="plates" aria-live="polite"></div></div>
+  <section data-end></section>
+</main>
+<script src="fil.js"></script>
+<script>
+const ORDER = ['expo-mit', 'issuesync', 'smartloan', 'univ-check', 'va-hire', 'sapientia', 'codarena'].map(id => PROJECTS.find(p => p.id === id));
+const GROUPS = [['all', 'All', 'Tous'], ['finance', 'Fintech and finance', 'Fintech et finance'], ['platforms', 'Platforms', 'Plateformes'], ['software', 'Software engineering', 'Ingénierie logicielle']];
+$('#filter').innerHTML = GROUPS.map(([k, e, f], i) => `<button data-k="${k}" aria-pressed="${!i}">${L(e, f)}</button>`).join('');
+function show(k) {
+  const l = ORDER.filter(p => k === 'all' || p.group === k), g = $('#plates'); g.dataset.n = l.length;
+  g.innerHTML = l.map(p => `<a class="plate" data-proj="${p.id}" href="${p.page ? p.page + (FR ? '?fr' : '') : '#'}" aria-haspopup="dialog"${p.check ? ` data-check="${p.check}"` : ''}>${shot(p, true)}<b>${p.name}</b><span class="what">${T(p.what)}</span></a>`).join('');
+}
+const tag = on => $$('.plate').forEach(p => { p.style.viewTransitionName = on ? 'p-' + p.dataset.proj : ''; p.style.viewTransitionClass = on ? 'plate' : ''; });
+$('#filter').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
+  const swap = () => { for (const x of $('#filter').children) x.setAttribute('aria-pressed', x === b); show(b.dataset.k); count(); };
+  if (still || !document.startViewTransition) return swap();
+  tag(true); const t = document.startViewTransition(() => { swap(); tag(true); }); if (t.types) t.types.add('tri'); slowPass(t); t.finished.finally(() => tag(false));
+};
+show('all'); count();
+</script>
+<i id="fin" hidden></i>
+</body>
+</html>

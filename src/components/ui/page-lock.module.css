@@ -1,0 +1,17 @@
+/* À poser sur un panneau qui couvre la page, avec `data-scrollbar={hasScrollbar()}` mesuré à
+   l'ouverture. Le menu et l'aperçu s'en servent.
+
+   `:has(> body > * > .lock)` : la place exacte du panneau, jamais `:has(.lock)`. Sinon, ajouter
+   un seul élément n'importe où fait recalculer les styles de toute la page. */
+
+/* La page ne défile pas derrière le panneau. Le verrou de Base UI remettrait, en se levant, la
+   position de lecture de la page quittée ; celui-ci ne touche à rien et disparaît avec le
+   panneau. */
+html:has(> body > * > .lock[data-open]) {
+  overflow: hidden;
+}
+
+/* La place de la barre de défilement reste prise, sinon la page se décale. */
+html:has(> body > * > .lock[data-open][data-scrollbar]) {
+  scrollbar-gutter: stable;
+}

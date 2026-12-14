@@ -1,0 +1,81 @@
+/* Porté de docs/design/pages/pages-work.html. Les places viennent de plate-layout.ts. */
+
+.board {
+  container: board / inline-size;
+  padding-block: var(--spacing-block) var(--spacing-section-lg);
+}
+
+.plates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--spacing-section);
+}
+
+.place {
+  container-type: inline-size;
+  align-self: start;
+}
+
+.plate {
+  display: block;
+  overflow-wrap: break-word;
+}
+
+.shot {
+  display: block;
+  aspect-ratio: var(--phone-ratio);
+  overflow: hidden;
+  background-color: var(--shot);
+}
+
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* au centre : l'essentiel d'une scène et d'un motif y est */
+}
+
+.name {
+  margin-top: 18px;
+  /* Le plus long nom d'un seul tenant tient toujours sur la planche la plus étroite. */
+  font-size: clamp(min(1.75rem, 15cqi), 3.3vw, 3.125rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.tagline {
+  max-width: 44ch;
+  margin-top: 8px;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+
+/* Formats inégaux, décalages, une ligne de départ différente à chaque rangée. Avec un texte très
+   agrandi, les planches étroites ne tiendraient plus leur texte : elles restent à la suite. */
+@media (min-width: 820px) {
+  @container board (width >= 36rem) {
+    .plates {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+
+    .place {
+      grid-column: var(--columns);
+      margin-top: var(--drop);
+    }
+
+    .shot {
+      aspect-ratio: var(--ratio);
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .name {
+    transition: transform 350ms var(--ease-out);
+  }
+
+  .plate:hover .name {
+    transform: translateX(18px);
+  }
+}

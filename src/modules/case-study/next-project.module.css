@@ -1,0 +1,57 @@
+/* Porté de docs/design/pages/pages-issuesync.html, « .next ». */
+
+.next {
+  position: relative;
+  container: next / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  justify-content: space-between;
+  min-height: 62svh;
+  overflow: clip;
+  padding: var(--spacing-block) var(--spacing-gutter);
+}
+
+/* Le contour de focus d'un bandeau d'un bord à l'autre sortirait de l'écran. */
+.next:focus-visible {
+  outline-offset: -6px;
+}
+
+.ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.intro {
+  position: relative;
+  color: var(--on-forest);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.name {
+  position: relative;
+  width: max-content;
+  margin-left: -0.04em;
+  /* Comme sur la couverture : `--ems` est la largeur du nom. */
+  font-size: min(15vw, 226px, 100cqw / (var(--ems) - 0.04));
+  font-weight: 800;
+  font-stretch: 104%;
+  line-height: 0.85;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .name {
+    transition: transform 500ms var(--ease-out);
+  }
+
+  .next:hover .name {
+    transform: translateX(18px);
+  }
+}

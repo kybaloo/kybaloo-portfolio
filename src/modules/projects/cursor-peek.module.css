@@ -1,0 +1,39 @@
+/* Porté de docs/design/pages/fil.css, « peek ». */
+
+.peek {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1; /* au-dessus de l'index, dans sa section */
+  width: min(30vw, 440px);
+  aspect-ratio: 16 / 10;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+  will-change: transform;
+}
+
+.peek[data-open] {
+  opacity: 1;
+  transition-duration: 150ms;
+}
+
+/* Les images sont empilées. Celle qu'on demande se découvre de haut en bas sur les autres. */
+.peek > * {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.peek > [data-top] {
+  animation: uncover 450ms var(--ease-out);
+}
+
+@keyframes uncover {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
