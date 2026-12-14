@@ -1,4 +1,8 @@
 const nextConfig = {
+  // Les CV ne sont plus en ligne : un ancien lien mène au parcours.
+  async redirects() {
+    return [{ source: "/resume", destination: "/about", permanent: false }];
+  },
   images: {
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",

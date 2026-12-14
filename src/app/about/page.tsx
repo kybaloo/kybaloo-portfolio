@@ -3,7 +3,7 @@
 import { useLanguage } from "@/context/LanguageContext";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 interface Experience {
   id: string;
@@ -120,24 +120,8 @@ const experiences: Experience[] = [
 export default function AboutPage() {
   const { t } = useLanguage();
   const [activeExperience, setActiveExperience] = useState(experiences[0].id);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const currentExperience = experiences.find((exp) => exp.id === activeExperience) || experiences[0];
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsDropdownOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
 
   return (
     <main className="min-h-screen py-20">
@@ -205,67 +189,6 @@ export default function AboutPage() {
               </div>{" "}
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-4">
-                {/* CV Download Dropdown */}
-                <div className="relative" ref={dropdownRef}>
-                  <button
-                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="inline-flex items-center px-6 py-3 font-medium text-white transition-all duration-200 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:opacity-90 group"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="w-5 h-5 mr-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                      />
-                    </svg>
-                    {t.about.downloadResume}
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className={`w-4 h-4 ml-2 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </button>
-
-                  {/* Dropdown Menu */}
-                  {isDropdownOpen && (
-                    <div className="absolute left-0 z-10 w-48 mt-2 overflow-hidden bg-white border border-gray-200 rounded-lg shadow-lg top-full dark:bg-gray-800 dark:border-gray-700">
-                      <a
-                        href="/cv.pdf"
-                        download="CV_TCHANGAI_Kybaloo_Francais.pdf"
-                        className="flex items-center px-4 py-3 text-gray-700 transition-colors dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 group"
-                        onClick={() => setIsDropdownOpen(false)}
-                      >
-                        <span className="flex items-center justify-center w-6 h-6 mr-3 transition-colors bg-blue-100 rounded-full dark:bg-blue-900/30 group-hover:bg-blue-200 dark:group-hover:bg-blue-800/50">
-                          🇫🇷
-                        </span>
-                        <span className="font-medium">{t.about.downloadResumeFrench}</span>
-                      </a>
-                      <a
-                        href="/resume.pdf"
-                        download="Resume_TCHANGAI_Kybaloo_English.pdf"
-                        className="flex items-center px-4 py-3 text-gray-700 transition-colors dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 group"
-                        onClick={() => setIsDropdownOpen(false)}
-                      >
-                        <span className="flex items-center justify-center w-6 h-6 mr-3 transition-colors bg-purple-100 rounded-full dark:bg-purple-900/30 group-hover:bg-purple-200 dark:group-hover:bg-purple-800/50">
-                          🇺🇸
-                        </span>
-                        <span className="font-medium">{t.about.downloadResumeEnglish}</span>
-                      </a>
-                    </div>
-                  )}
-                </div>
-
                 <a
                   href="https://linkedin.com/in/kybaloo"
                   className="inline-flex items-center px-6 py-3 font-medium text-blue-600 transition-colors border border-blue-600 rounded-lg dark:text-blue-400 dark:border-blue-400 hover:bg-blue-600/10"
