@@ -35,12 +35,12 @@ export const NAV = [
 ] as const;
 
 /**
- * URL canonique. Vercel fournit VERCEL_PROJECT_PRODUCTION_URL. `||` et non `??` : copiée de
- * `.env.example`, une variable est vide plutôt qu'absente.
+ * URL canonique. Sur Vercel, l'adresse du projet et non VERCEL_PROJECT_PRODUCTION_URL : celle-ci
+ * donne le plus court des domaines rattachés, même quand il n'est plus enregistré. Avec un domaine
+ * qui répond, définir NEXT_PUBLIC_SITE_URL. `||` et non `??` : copiée de `.env.example`, une
+ * variable est vide plutôt qu'absente.
  */
 export const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : 'http://localhost:3000')
+  (process.env.VERCEL ? 'https://kybaloo.vercel.app' : 'http://localhost:3000')
 ).replace(/\/$/, '');

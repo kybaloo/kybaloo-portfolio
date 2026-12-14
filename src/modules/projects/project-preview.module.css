@@ -48,7 +48,7 @@ html:has(> body > * > .sheet[data-open]) {
 .cover {
   position: relative;
   width: 100%;
-  aspect-ratio: 5 / 2;
+  aspect-ratio: 16 / 9;
   max-height: 50cqh; /* téléphone couché : le nom et la phrase restent à l'écran */
   overflow: hidden;
   background-color: var(--shot);
@@ -58,13 +58,7 @@ html:has(> body > * > .sheet[data-open]) {
 .cover img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: top left;
-}
-
-/* Le croisement des fils est au milieu du motif. */
-.cover .motif {
-  object-position: center;
+  object-fit: cover; /* au centre : l'essentiel d'une scène et d'un motif y est */
 }
 
 .grab {
@@ -97,6 +91,13 @@ html:has(> body > * > .sheet[data-open]) {
   color: inherit;
   font-size: var(--text-lg);
   line-height: 1.5;
+}
+
+/* « Illustration, avec des données fictives. » */
+.note {
+  margin: -14px 0 26px;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
 }
 
 .facts {

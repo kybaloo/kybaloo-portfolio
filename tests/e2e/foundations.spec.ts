@@ -59,7 +59,10 @@ test('le sélecteur de langue garde la page courante', async ({page}) => {
 
 test('le sélecteur de langue garde aussi la chaîne de requête', async ({page}) => {
   await page.goto('/fr/about?ref=test');
-  await page.getByRole('banner').getByRole('link', {name: 'English'}).click();
+  const english = page.getByRole('banner').getByRole('link', {name: 'English'});
+  // La page est statique : la chaîne de requête n'arrive qu'avec React, sur un lien neuf.
+  await expect(english).toHaveAttribute('href', '/en/about?ref=test');
+  await english.click();
   await expect(page).toHaveURL(/\/en\/about\?ref=test$/);
 });
 

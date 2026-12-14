@@ -1,105 +1,150 @@
 import type {Job, Localized, Status} from './types';
 
+// Du plus récent au plus ancien ; une courte mission suit le poste pendant lequel elle a eu lieu.
 // Un poste passe à `published` quand il est confirmé. Les questions ouvertes sont dans
 // `docs/a-confirmer.local.md`, hors du dépôt.
 export const JOBS: Job[] = [
   {
-    company: 'Ecobank Transnational',
-    status: 'draft',
-    from: '2024-11',
-    role: {en: 'Web and SQL developer', fr: 'Développeur web et SQL'},
+    company: 'FACAM Stairway Togo',
+    status: 'published',
+    from: '2025-12',
+    to: '2026-11',
+    role: {en: 'IT, data and support manager', fr: 'Responsable IT, data et support'},
     facts: {
       en: [
-        'Automated risk assessment for loan portfolios, with VBA and .NET',
-        'SQL functions that compute the risk indicators',
-        'Support for credit portfolio analysis',
+        'IT and data initiatives, from the business need to the tool in use',
+        'Design and development of SYNERGY, the internal ERP',
+        'Automation of purchasing and supply chain processes',
+        'User support, access management and deployments',
       ],
       fr: [
-        'Évaluation automatisée du risque des portefeuilles de prêts, avec VBA et .NET',
-        'Fonctions SQL qui calculent les indicateurs de risque',
-        'Appui à l’analyse des portefeuilles de crédit',
+        'Initiatives IT et data, du besoin métier à l’outil utilisé',
+        'Conception et développement de SYNERGY, l’ERP interne',
+        'Automatisation des processus achats et supply chain',
+        'Support aux utilisateurs, gestion des accès et déploiements',
+      ],
+    },
+  },
+  {
+    company: 'LONATO',
+    status: 'published',
+    from: '2026-07',
+    to: '2026-08',
+    role: {
+      en: 'Assistant trainer, Android development',
+      fr: 'Assistant formateur en développement Android',
+    },
+    facts: {
+      en: [
+        'Training in Android development with Kotlin, at the IT department',
+        'Support for the participants in their practice',
+      ],
+      fr: [
+        'Formation au développement Android avec Kotlin, à la direction des systèmes d’information',
+        'Accompagnement des participants dans la pratique',
+      ],
+    },
+  },
+  {
+    company: 'Ecobank Transnational Incorporated',
+    status: 'published',
+    from: '2024-11',
+    to: '2025-11',
+    role: {en: 'Portfolio analyst, intern', fr: 'Analyste portefeuille, stagiaire'},
+    facts: {
+      en: [
+        'Automation of risk calculations, with Visual Basic and SQL',
+        'Regulatory capital calculations, under Basel II and Basel III',
+        'SQL functions and data pipelines for risk reporting',
+      ],
+      fr: [
+        'Automatisation des calculs de risque, avec Visual Basic et SQL',
+        'Calculs de capital réglementaire, selon Bâle II et Bâle III',
+        'Fonctions SQL et flux de données pour le reporting des risques',
       ],
     },
   },
   {
     company: 'Ecobank Togo',
-    status: 'draft',
+    status: 'published',
     from: '2024-05',
     to: '2024-11',
-    role: {en: 'Web developer', fr: 'Développeur web'},
+    role: {en: 'Web developer, intern', fr: 'Développeur web, stagiaire'},
     facts: {
       en: [
-        'Ran the staff loan automation project',
-        'Front end and back end, with ASP.NET Core MVC and jQuery',
-        'Documentation and user guides',
+        'SmartLoan, the staff loan application, built in a team',
+        'Front end and back end, with ASP.NET Core MVC, ADO.NET and jQuery',
+        'Unit tests, technical documentation and user guide',
       ],
       fr: [
-        'Conduite du projet d’automatisation des prêts au personnel',
-        'Interface et serveur, avec ASP.NET Core MVC et jQuery',
-        'Documentation et guides utilisateurs',
+        'SmartLoan, l’application des prêts au personnel, en équipe',
+        'Interface et serveur, avec ASP.NET Core MVC, ADO.NET et jQuery',
+        'Tests unitaires, documentation technique et guide utilisateur',
       ],
     },
   },
   {
     company: 'Artifice Corporation',
-    status: 'draft',
+    status: 'published',
     from: '2023-05',
     to: '2024-02',
     role: {en: 'Web developer', fr: 'Développeur web'},
     facts: {
       en: [
-        'Exhibition website, with Laravel and Vue.js',
-        'Management platform for a startup incubator, with Laravel',
+        'Web application for an exhibition, with Laravel and Vue.js',
+        'Management application for a startup incubator, with Laravel',
       ],
       fr: [
-        'Site d’une exposition, avec Laravel et Vue.js',
-        'Plateforme de gestion d’un incubateur de startups, avec Laravel',
+        'Application web pour une exposition, avec Laravel et Vue.js',
+        'Application de gestion d’un incubateur de startups, avec Laravel',
       ],
     },
   },
   {
     company: 'XOTUFE-Group',
-    status: 'draft',
+    status: 'published',
     from: '2022-07',
     to: '2022-10',
     role: {en: 'Mobile developer', fr: 'Développeur mobile'},
     facts: {
-      en: ['Vehicle booking mobile app built in a team, with Flutter'],
-      fr: ['Application mobile de réservation de véhicules, en équipe, avec Flutter'],
+      en: ['Work on a vehicle booking mobile app, with Flutter'],
+      fr: ['Travail sur une application mobile de réservation de véhicules, avec Flutter'],
     },
   },
   {
     company: 'NITCH-CORP',
-    status: 'draft',
+    status: 'published',
     from: '2022-07',
     to: '2024-03',
-    role: {en: 'Full-stack developer', fr: 'Développeur full-stack'},
+    role: {en: 'Full-stack developer, independent', fr: 'Développeur full-stack, indépendant'},
     facts: {
       en: [
-        'Front end of a staff management application, with Angular',
+        'Front end of a staff management application',
         'Vehicle booking mobile app, with Flutter and Firebase',
+        'Project planning and deadlines',
       ],
       fr: [
-        'Interface d’une application de gestion du personnel, avec Angular',
+        'Interface d’une application de gestion du personnel',
         'Application mobile de réservation de véhicules, avec Flutter et Firebase',
+        'Planification et suivi des délais',
       ],
     },
   },
   {
     company: 'KY Digitals',
-    status: 'draft',
+    status: 'published',
     from: '2021-06',
-    role: {en: 'Lead developer, independent', fr: 'Développeur principal, indépendant'},
+    role: {en: 'Web developer, independent', fr: 'Développeur web, indépendant'},
     facts: {
       en: [
-        'Web applications with React, Next.js and Express',
-        'REST APIs between front end and back end',
-        'Search visibility and performance, with server rendering',
+        'Websites and applications for clients',
+        'React, Next.js and Express, with REST APIs',
+        'Search visibility and performance',
       ],
       fr: [
-        'Applications web avec React, Next.js et Express',
-        'API REST entre l’interface et le serveur',
-        'Référencement et performance, avec rendu côté serveur',
+        'Sites et applications pour des clients',
+        'React, Next.js et Express, avec des API REST',
+        'Référencement et performance',
       ],
     },
   },
@@ -110,9 +155,9 @@ export const JOBS: Job[] = [
  * elles se publient avec eux.
  */
 export const CAREER_SUMMARY: {status: Status; text: Localized} = {
-  status: 'draft',
+  status: 'published',
   text: {
-    en: 'I started in 2021 with my own clients, on web and mobile. Since May 2024 I have worked inside a banking group: first on staff loan requests, now on loan portfolio risk.',
-    fr: 'J’ai commencé en 2021 avec mes propres clients, sur le web et le mobile. Depuis mai 2024, je travaille au sein d’un groupe bancaire : d’abord sur les demandes de prêt du personnel, aujourd’hui sur le risque des portefeuilles de prêts.',
+    en: 'I started in 2021 with my own clients, on web and mobile. I then worked on staff loans and portfolio risk inside the Ecobank group, before leading IT and data initiatives at FACAM Stairway Togo.',
+    fr: 'J’ai commencé en 2021 avec mes propres clients, sur le web et le mobile. J’ai ensuite travaillé sur les prêts au personnel et le risque des portefeuilles au sein du groupe Ecobank, avant de piloter des initiatives IT et data chez FACAM Stairway Togo.',
   },
 };

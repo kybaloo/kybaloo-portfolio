@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {draftProjects} from './drafts';
 import {passages, watchPassages, type Passage} from './passages';
 import {anyPanel, closeButton, expectFree, hydrated, panel, scrollTop, settled} from './preview';
 import {html, watchConsole} from './scene';
@@ -13,27 +14,36 @@ const slugs = (page: Page) =>
   plates(page).evaluateAll((all) => all.map((el) => el.getAttribute('data-preview')));
 
 /** Les filtres et ce que chacun montre, avec les brouillons. */
-const ALL = [
-  'expo-mit',
-  'issuesync',
+const PUBLISHED = [
+  'synergy',
+  'djaiflow',
   'smartloan',
-  'univ-check',
+  'facam-conseil',
+  'hybrid-cloud',
   'va-hire',
-  'sapientia',
-  'codarena',
+  'raroc',
+  'issuesync',
 ];
+const ALL = [...PUBLISHED, 'expo-mit', 'univ-check', 'sapientia', 'codarena'];
+const PLATFORMS = ['facam-conseil', 'va-hire', 'expo-mit', 'univ-check', 'sapientia', 'codarena'];
 const FILTERS = {
   en: [
     ['All', ALL],
-    ['Fintech and finance', ['smartloan']],
-    ['Platforms', ['expo-mit', 'univ-check', 'va-hire', 'sapientia', 'codarena']],
+    ['Fintech and finance', ['djaiflow', 'smartloan']],
+    ['Platforms', PLATFORMS],
     ['Software engineering', ['issuesync']],
+    ['Architecture and infrastructure', ['hybrid-cloud']],
+    ['Data and analytics', ['raroc']],
+    ['Digital transformation', ['synergy']],
   ],
   fr: [
     ['Tous', ALL],
-    ['Fintech et finance', ['smartloan']],
-    ['Plateformes', ['expo-mit', 'univ-check', 'va-hire', 'sapientia', 'codarena']],
+    ['Fintech et finance', ['djaiflow', 'smartloan']],
+    ['Plateformes', PLATFORMS],
     ['Ingénierie logicielle', ['issuesync']],
+    ['Architecture et infrastructure', ['hybrid-cloud']],
+    ['Données et analyse', ['raroc']],
+    ['Transformation numérique', ['synergy']],
   ],
 } as const;
 
@@ -52,7 +62,7 @@ test.describe('Work : les filtres', () => {
   test.use({viewport: {width: 1440, height: 900}});
 
   for (const locale of ['en', 'fr'] as const) {
-    test(`trois filtres, un seul actif (${locale})`, async ({page}) => {
+    test(`un filtre par catégorie, un seul actif (${locale})`, async ({page}) => {
       await openWork(page, `/${locale}/work`);
       const names = FILTERS[locale].map(([name]) => name);
       await expect(group(page).getByRole('button')).toHaveText(names);
@@ -107,7 +117,7 @@ test.describe('Work : les filtres', () => {
     await filter(page, 'Platforms').click();
     await expect.poll(() => slugs(page)).toEqual(FILTERS.en[2][1]);
     await page.mouse.click(400, 600);
-    await expect(panel(page, 'Expo MIT 2023')).toBeVisible();
+    await expect(panel(page, 'FACAM Conseil')).toBeVisible();
   });
 
   test('au clavier : flèches, Espace, Entrée, puis les planches', async ({page}) => {
@@ -129,22 +139,22 @@ test.describe('Work : les filtres', () => {
 
     await page.keyboard.press('End');
     await page.keyboard.press('Enter');
-    await expectActive(page, 'Software engineering');
-    await expect.poll(() => slugs(page)).toEqual(['issuesync']);
+    await expectActive(page, 'Digital transformation');
+    await expect.poll(() => slugs(page)).toEqual(['synergy']);
 
     // Un seul arrêt pour tout le groupe, puis la première planche ; et retour au filtre actif.
     await page.keyboard.press('Tab');
-    await expect(plate(page, 'issuesync')).toBeFocused();
+    await expect(plate(page, 'synergy')).toBeFocused();
     await page.keyboard.press('Shift+Tab');
-    await expect(filter(page, 'Software engineering')).toBeFocused();
+    await expect(filter(page, 'Digital transformation')).toBeFocused();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
-    await expect(panel(page)).toBeVisible();
+    await expect(panel(page, 'SYNERGY')).toBeVisible();
   });
 
   for (const [locale, start, ...results] of [
-    ['en', 'All: 7 projects', 'Platforms: 5 projects', 'Software engineering: 1 project'],
-    ['fr', 'Tous : 7 projets', 'Plateformes : 5 projets', 'Ingénierie logicielle : 1 projet'],
+    ['en', 'All: 12 projects', 'Platforms: 6 projects', 'Software engineering: 1 project'],
+    ['fr', 'Tous : 12 projets', 'Plateformes : 6 projets', 'Ingénierie logicielle : 1 projet'],
   ] as const) {
     test(`le résultat est annoncé en une phrase (${locale})`, async ({page}) => {
       await openWork(page, `/${locale}/work`);
@@ -184,25 +194,25 @@ test.describe('Work : le tri', () => {
   test('420 ms pour glisser, 160 pour partir, 260 pour arriver', async ({page}) => {
     await watchPassages(page);
     await openWork(page);
-    const kept = await sort(page, 'Platforms');
+    const kept = await sort(page, 'Fintech and finance');
 
     expect(kept.end).toBe(420);
-    // Expo MIT, toujours en tête, ne change pas de place. Univ-Check glisse jusqu'à la sienne.
-    expect(kept.named).toContain('planche-univ-check');
-    const [glide] = moving(kept, 'group(planche-univ-check)');
+    // DjaiFlow, en second, glisse jusqu'à la première place.
+    expect(kept.named).toContain('planche-djaiflow');
+    const [glide] = moving(kept, 'group(planche-djaiflow)');
     expect(glide![1]).toMatchObject({delay: 0, end: 420});
     expect(glide![1].properties).toContain('transform');
-    // IssueSync s'efface sur place.
-    const leaving = moving(kept, '(planche-issuesync)').filter(([key]) => !key.includes('group'));
+    // SYNERGY s'efface sur place.
+    const leaving = moving(kept, '(planche-synergy)').filter(([key]) => !key.includes('group'));
     expect(leaving).toEqual([
-      ['::view-transition-old(planche-issuesync)', {delay: 0, end: 160, properties: ['opacity']}],
+      ['::view-transition-old(planche-synergy)', {delay: 0, end: 160, properties: ['opacity']}],
     ]);
 
     await page.waitForTimeout(500);
     const back = await sort(page, 'All');
-    const entering = moving(back, '(planche-issuesync)').filter(([key]) => !key.includes('group'));
+    const entering = moving(back, '(planche-synergy)').filter(([key]) => !key.includes('group'));
     expect(entering).toEqual([
-      ['::view-transition-new(planche-issuesync)', {delay: 140, end: 400, properties: ['opacity']}],
+      ['::view-transition-new(planche-synergy)', {delay: 140, end: 400, properties: ['opacity']}],
     ]);
     expect(back.end).toBe(420);
   });
@@ -266,7 +276,7 @@ test.describe('Work : le tri', () => {
   test('ni le menu ni l’aperçu ne font bouger les planches', async ({page}) => {
     await watchPassages(page);
     await openWork(page);
-    await plate(page, 'expo-mit').click();
+    await plate(page, 'synergy').click();
     await expect(anyPanel(page)).toBeVisible();
     await settled(page);
     await page.keyboard.press('Escape');
@@ -410,8 +420,8 @@ test.describe('Work : ce qui est dans la page', () => {
     await page.goto('/en/work');
     await expect(page.locator('main').getByRole('heading', {level: 1})).toHaveText('Work');
     await expect(page.locator('main').getByRole('heading', {level: 2})).toHaveText([
-      ...['Expo MIT 2023', 'IssueSync', 'SmartLoan', 'Univ-Check', 'VA-Hire', 'Sapientia'],
-      'CodArena',
+      ...['SYNERGY', 'DjaiFlow', 'SmartLoan', 'FACAM Conseil', 'Hybrid Cloud AI', 'VA-Hire'],
+      ...['RAROC', 'IssueSync', 'Expo MIT 2023', 'Univ-Check', 'Sapientia', 'CodArena'],
       'Have a challenge in mind?',
     ]);
     await expect(plate(page, 'issuesync')).toHaveAccessibleName(
@@ -423,7 +433,7 @@ test.describe('Work : ce qui est dans la page', () => {
     const context = await browser.newContext({javaScriptEnabled: false});
     const page = await context.newPage();
     await page.goto(`${test.info().project.use.baseURL}/en/work`);
-    await expect(plates(page)).toHaveCount(7);
+    await expect(plates(page)).toHaveCount(ALL.length);
     await expect(group(page)).toBeHidden();
     const asked = page.waitForRequest((request) => request.isNavigationRequest());
     await plate(page, 'issuesync').click();
@@ -436,7 +446,7 @@ test.describe('Work : les images', () => {
   test('la première est demandée tout de suite, les autres à leur approche', async ({page}) => {
     await openWork(page);
     const images = list(page).locator('img');
-    await expect(images).toHaveCount(7);
+    await expect(images).toHaveCount(ALL.length);
     const loading = await images.evaluateAll((all) =>
       all.map((el) => [(el as HTMLImageElement).loading, el.getAttribute('fetchpriority')]),
     );
@@ -449,7 +459,7 @@ test.describe('Work : les images', () => {
     for (const slug of ALL) {
       const image = plate(page, slug).locator('img');
       await expect(image).toHaveAttribute('alt', '');
-      const motif = ['smartloan', 'univ-check', 'sapientia'].includes(slug);
+      const motif = ['va-hire', 'univ-check', 'sapientia'].includes(slug);
       await expect(image).toHaveAttribute(
         'src',
         motif ? `/fil/${slug}-motif.svg` : /^\/_next\/image\?/,
@@ -562,15 +572,18 @@ test.describe('Work : tout tient à l’écran', () => {
 });
 
 test.describe('Work, version publique @public', () => {
-  test('une seule catégorie : aucun filtre', async ({page}) => {
+  test('les projets publiés, et leurs filtres', async ({page}) => {
     const messages = watchConsole(page);
-    for (const locale of ['en', 'fr']) {
+    for (const locale of ['en', 'fr'] as const) {
       await openWork(page, `/${locale}/work`);
-      await expect(plates(page)).toHaveCount(1);
-      await expect(plate(page, 'issuesync')).toBeVisible();
-      await expect(group(page)).toHaveCount(0);
-      await expect(page.locator('main [aria-pressed]')).toHaveCount(0);
-      await expect(page.locator('main').getByRole('status')).toHaveCount(0);
+      expect(await slugs(page)).toEqual(PUBLISHED);
+      for (const [name, all] of FILTERS[locale]) {
+        await filter(page, name).click();
+        const shown = all.filter((slug) => PUBLISHED.includes(slug));
+        await expect.poll(() => slugs(page), name).toEqual(shown);
+      }
+      await filter(page, FILTERS[locale][0][0]).click();
+      await expect.poll(() => slugs(page)).toEqual(PUBLISHED);
     }
     await plate(page, 'issuesync').click();
     await expect(panel(page)).toBeVisible();
@@ -588,15 +601,15 @@ test.describe('Work, version publique @public', () => {
       const sent = (await response.text()).toLowerCase();
       expect(sent).toContain('issuesync');
       for (const trace of [
-        ...['smartloan', 'univ-check', 'expo-mit', 'va-hire', 'sapientia', 'codarena'],
-        ...['ecobank', 'togopride', 'attendance-management', 'sql server', 'laravel', 'draft'],
+        ...draftProjects().flatMap(({slug, name}) => [slug, name.toLowerCase()]),
+        ...['togopride', 'attendance-management', 'draft'],
       ]) {
         expect(sent, `${locale}, ${trace}`).not.toContain(trace);
       }
-      await openWork(page, `/${locale}/work?preview=smartloan`);
+      await openWork(page, `/${locale}/work?preview=univ-check`);
       await page.waitForTimeout(300);
       await expectFree(page);
-      await expect(plates(page)).toHaveCount(1);
+      await expect(plates(page)).toHaveCount(PUBLISHED.length);
     }
   });
 });

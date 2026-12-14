@@ -21,8 +21,8 @@ export function CareerStairs({now}: {now: Date}) {
   const career = getCareer();
   if (career.length === 0) return null;
 
-  // L'escalier descend du plus ancien au plus récent ; le détail commence par le plus récent.
-  const jobs = career.toReversed();
+  // L'escalier descend dans l'ordre des débuts ; le détail garde celui du parcours.
+  const jobs = career.toReversed().sort((a, b) => a.from.localeCompare(b.from));
   const scale = careerScale(jobs, now);
   const longest = Math.max(...scale.map(({start, end}) => (end === null ? 0 : end - start)));
 

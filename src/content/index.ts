@@ -57,9 +57,9 @@ export function getCategories(): CategoryId[] {
   return CATEGORIES.filter((category) => used.has(category));
 }
 
-/** Du poste le plus récent au plus ancien. À dates égales, l'ordre du fichier est gardé. */
+/** Dans l'ordre du fichier. */
 export function getCareer(): Job[] {
-  return JOBS.filter(isVisible).sort((a, b) => b.from.localeCompare(a.from));
+  return JOBS.filter(isVisible);
 }
 
 /** Le parcours en deux phrases. Aucun tant qu'il n'est pas confirmé. */

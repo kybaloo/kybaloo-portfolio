@@ -28,11 +28,14 @@ export function ShortStudy({project}: {project: Project}) {
       {cover && (
         <Wrap className="pt-section">
           <Image
-            src={cover.image}
+            src={cover.image[locale]}
             alt={cover.alt[locale]}
             sizes="(min-width: 1440px) 1296px, 92vw"
             className="h-auto w-full rounded-md"
           />
+          {cover.illustration && (
+            <p className="mt-3 text-sm text-muted-foreground">{tPreview('illustration')}</p>
+          )}
         </Wrap>
       )}
 

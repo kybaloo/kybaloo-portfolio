@@ -81,7 +81,7 @@
     "transformation": "Transformation numérique"
   },
   "about": {
-    "intro": "Ingénieur logiciel à Lomé, au Togo. Je construis des applications web, ainsi que les données et l’architecture qui les portent.",
+    "intro": "Ingénieur logiciel et architecte de solutions à Lomé, au Togo. Je travaille là où le métier, le logiciel et la donnée se rencontrent.",
     "otherCv": "Version anglaise",
     "career": "Depuis <em>{year}</em>",
     "sides": {
@@ -98,14 +98,18 @@
     "learning": {
       "title": "Formation et langues",
       "languages": "Langues",
-      "levels": "Français (langue maternelle), anglais (professionnel)",
+      "levels": "Français (courant), anglais (professionnel), espagnol (notions)",
       "french": {
         "name": "Français",
-        "level": "Langue maternelle"
+        "level": "Courant"
       },
       "english": {
         "name": "Anglais",
         "level": "Professionnel"
+      },
+      "spanish": {
+        "name": "Espagnol",
+        "level": "Notions"
       }
     }
   },
@@ -132,7 +136,8 @@
     "stack": "Technologies",
     "study": "Lire l’étude de cas",
     "live": "Voir le site",
-    "source": "Code sur GitHub"
+    "source": "Code sur GitHub",
+    "illustration": "Illustration, avec des données fictives."
   },
   "study": {
     "category": "Catégorie",

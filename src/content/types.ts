@@ -31,14 +31,19 @@ export interface Project {
   category: CategoryId;
   tagline: Localized;
   lead: Localized;
+  /** Le cadre : professionnel, client, personnel ou preuve de concept. Exigé pour publier. */
   context?: Localized;
   problem?: Localized;
   solution?: Localized;
   role?: Localized;
   contributions?: Localized<string[]>;
   stack: string[];
-  /** Image importée, jamais dans `public/`. Sans elle, le projet montre son motif de fils. */
-  cover?: {image: StaticImageData; alt: Localized};
+  /**
+   * Mise en scène faite par `npm run vitrines`, importée et jamais dans `public/`. Sans elle,
+   * le projet montre son motif de fils. `illustration` : un dessin aux données fictives, et non
+   * une capture ; la page le dit.
+   */
+  cover?: {image: Localized<StaticImageData>; alt: Localized; illustration?: true};
   links: {live?: {url: string; label?: Localized}; source?: string};
 }
 
@@ -70,6 +75,7 @@ export interface Domain {
 
 export interface Education {
   status: Status;
-  period: Localized;
+  /** « Master », « Licence », « Formations » : le libellé de la ligne. */
+  kind: Localized;
   title: Localized;
 }

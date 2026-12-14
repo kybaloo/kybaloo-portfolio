@@ -32,6 +32,11 @@ describe('nom en affiche', () => {
       ['VA-Hire', 3.611],
       ['Sapientia', 4.449],
       ['CodArena', 4.773],
+      ['SYNERGY', 4.982],
+      ['DjaiFlow', 4.079],
+      ['FACAM Conseil', 7.272],
+      ['Hybrid Cloud AI', 7.171],
+      ['RAROC', 3.681],
     ] as const) {
       expect(posterEms(name), name).toBeGreaterThanOrEqual(real);
       expect(posterEms(name), name).toBeLessThan(real * 1.05);

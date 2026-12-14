@@ -19,13 +19,22 @@ export const DOMAINS: Domain[] = [
       en: 'Map what exists, compare the options with their cost, then order the work so that each step is useful on its own.',
       fr: 'Cartographier l’existant, comparer les options avec leur coût, puis ordonner le travail pour que chaque étape serve déjà.',
     },
-    tools: same([]),
+    tools: {
+      en: ['Needs analysis', 'process mapping', 'data governance', 'Agile and Scrum'],
+      fr: [
+        'Analyse des besoins',
+        'cartographie des processus',
+        'gouvernance des données',
+        'Agile et Scrum',
+      ],
+    },
     seen: [
+      {project: 'synergy'},
       {
-        company: 'Ecobank Transnational',
+        company: 'FACAM Stairway Togo',
         text: {
-          en: 'Support for credit portfolio decisions, Ecobank Transnational',
-          fr: 'Appui aux décisions sur les portefeuilles de crédit, Ecobank Transnational',
+          en: 'IT and data initiatives, FACAM Stairway Togo',
+          fr: 'Initiatives IT et data, FACAM Stairway Togo',
         },
       },
     ],
@@ -46,10 +55,15 @@ export const DOMAINS: Domain[] = [
       fr: 'Poser les limites entre les pièces, choisir comment elles se parlent, et écrire les compromis.',
     },
     tools: {
-      en: ['REST APIs', 'data modelling', 'technical documentation'],
-      fr: ['API REST', 'modélisation de données', 'documentation technique'],
+      en: ['REST APIs', 'data modelling', 'roles and permissions', 'technical documentation'],
+      fr: [
+        'API REST',
+        'modélisation de données',
+        'rôles et permissions',
+        'documentation technique',
+      ],
     },
-    seen: [{project: 'issuesync'}, {project: 'smartloan'}],
+    seen: [{project: 'synergy'}, {project: 'issuesync'}],
   },
   {
     id: 'software',
@@ -67,21 +81,17 @@ export const DOMAINS: Domain[] = [
       fr: 'Construire l’application de bout en bout : interface, serveur, base de données et documentation.',
     },
     tools: same([
+      'TypeScript',
       'React',
       'Next.js',
       'Vue.js',
-      'Angular',
+      'Node.js',
+      'NestJS',
       'Laravel',
       'ASP.NET Core',
-      'Node.js',
       'Flutter',
     ]),
-    seen: [
-      {project: 'smartloan'},
-      {project: 'univ-check'},
-      {project: 'expo-mit'},
-      {project: 'va-hire'},
-    ],
+    seen: [{project: 'smartloan'}, {project: 'djaiflow'}, {project: 'facam-conseil'}],
   },
   {
     id: 'data',
@@ -98,13 +108,14 @@ export const DOMAINS: Domain[] = [
       en: 'Bring the data together, compute the indicators in SQL, and present them so that a decision can be made.',
       fr: 'Rassembler les données, calculer les indicateurs en SQL, et les présenter pour qu’une décision soit possible.',
     },
-    tools: same(['SQL Server', 'VBA', 'Excel', '.NET']),
+    tools: same(['SQL', 'SQL Server', 'PostgreSQL', 'Excel', 'Visual Basic', 'Power BI']),
     seen: [
+      {project: 'raroc'},
       {
-        company: 'Ecobank Transnational',
+        company: 'Ecobank Transnational Incorporated',
         text: {
-          en: 'Loan portfolio risk indicators, Ecobank Transnational',
-          fr: 'Indicateurs de risque des portefeuilles de prêts, Ecobank Transnational',
+          en: 'Data pipelines for risk reporting, Ecobank Transnational Incorporated',
+          fr: 'Flux de données pour le reporting des risques, Ecobank Transnational Incorporated',
         },
       },
     ],
@@ -124,8 +135,25 @@ export const DOMAINS: Domain[] = [
       en: 'Make releases repeatable, watch what runs, and keep access under control.',
       fr: 'Rendre les mises en production reproductibles, surveiller ce qui tourne, et maîtriser les accès.',
     },
-    tools: same(['Git', 'Docker', 'Jenkins']),
-    // Sans projet publié qui le montre, la page ne donne pas d'exemple.
-    seen: [],
+    tools: {
+      en: [
+        'Git',
+        'Docker',
+        'GitHub Actions',
+        'AWS',
+        'Kubernetes and Grafana, in a proof of concept',
+      ],
+      fr: ['Git', 'Docker', 'GitHub Actions', 'AWS', 'Kubernetes et Grafana, en preuve de concept'],
+    },
+    seen: [
+      {project: 'hybrid-cloud'},
+      {
+        company: 'FACAM Stairway Togo',
+        text: {
+          en: 'Deployments and access management, FACAM Stairway Togo',
+          fr: 'Déploiements et gestion des accès, FACAM Stairway Togo',
+        },
+      },
+    ],
   },
 ];

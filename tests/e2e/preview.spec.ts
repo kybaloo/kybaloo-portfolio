@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import {expect, test, type Locator, type Page} from '@playwright/test';
+import {draftProjects} from './drafts';
 import {
   anyPanel,
   closeButton,
@@ -214,7 +215,7 @@ test.describe('aperçu : son adresse', () => {
       expect(shared.headers()['x-nextjs-prerender'], locale).toContain('1');
       expect(await shared.text(), locale).toBe(plain);
       // L'index est dans le HTML, sans attendre le paramètre.
-      for (const slug of ['smartloan', 'univ-check', 'issuesync', 'expo-mit']) {
+      for (const slug of ['synergy', 'smartloan', 'djaiflow', 'issuesync']) {
         expect(plain, slug).toMatch(new RegExp(`<a [^>]*href="/${locale}/work/${slug}"`));
       }
     }
@@ -329,6 +330,7 @@ test.describe('aperçu : ce qu’il montre', () => {
       'en',
       'Software engineering',
       [
+        ['Context', 'Personal project, open source.'],
         [
           'Business problem',
           'Moving issues between repositories by hand means recreating each one, with its labels.',
@@ -346,6 +348,7 @@ test.describe('aperçu : ce qu’il montre', () => {
       'fr',
       'Ingénierie logicielle',
       [
+        ['Contexte', 'Projet personnel, au code ouvert.'],
         [
           'Problème',
           'Déplacer des issues à la main, c’est recréer chacune d’elles, avec ses labels.',
@@ -372,7 +375,7 @@ test.describe('aperçu : ce qu’il montre', () => {
       ]);
 
       // La capture, en couleurs réelles, avec son texte alternatif.
-      const capture = panel(page).getByRole('img', {name: /npm/});
+      const capture = panel(page).getByRole('img', {name: /IssueSync/});
       await expect
         .poll(() => capture.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth))
         .toBeGreaterThan(0);
@@ -384,24 +387,25 @@ test.describe('aperçu : ce qu’il montre', () => {
   }
 
   test('rubriques vides absentes', async ({page}) => {
-    await page.goto('/en?preview=smartloan');
-    await expect(panel(page, 'SmartLoan')).toBeVisible();
-    // Ni problème ni solution rédigés, ni lien vérifié : rien n'en parle.
-    expect(await facts(page)).toEqual([
-      ['My role', '.NET developer, front end and back end'],
-      ['Technologies', 'ASP.NET Core MVC, jQuery, SQL Server'],
-    ]);
-    expect(await links(page)).toEqual([]);
-    // Sans capture : le motif de ses fils, décoratif.
-    const image = panel(page, 'SmartLoan').locator('img');
-    await expect(image).toHaveAttribute('src', /\/fil\/smartloan-motif/);
-    await expect(image).toHaveAttribute('alt', '');
-
-    await page.goto('/en?preview=univ-check');
+    await page.goto('/en/work?preview=univ-check');
     await expect(panel(page, 'Univ-Check')).toBeVisible();
+    // Ni problème ni solution rédigés : rien n'en parle.
+    expect(await facts(page)).toEqual([
+      ['My role', 'Frontend developer'],
+      ['Technologies', 'Next.js, React, Tailwind CSS'],
+    ]);
     expect(await links(page)).toEqual([
       ['Source on GitHub', 'https://github.com/kybaloo/attendance-management-ui'],
     ]);
+    // Sans capture : le motif de ses fils, décoratif.
+    const image = panel(page, 'Univ-Check').locator('img');
+    await expect(image).toHaveAttribute('src', /\/fil\/univ-check-motif/);
+    await expect(image).toHaveAttribute('alt', '');
+
+    // Un projet confidentiel : aucun lien.
+    await page.goto('/en/work?preview=synergy');
+    await expect(panel(page, 'SYNERGY')).toBeVisible();
+    expect(await links(page)).toEqual([]);
   });
 
   test('le navigateur ne reçoit que ce que le panneau montre', async ({request}) => {
@@ -573,15 +577,15 @@ test.describe('aperçu : gestes rapides', () => {
     await page.keyboard.press('Escape');
     await expect(anyPanel(page)).toHaveAttribute('data-ending-style');
     // Le focus est revenu à l'index : au clavier, la ligne suivante répond déjà.
-    await row(page, 'expo-mit').press('Enter');
+    await row(page, 'smartloan').press('Enter');
     await expect(anyPanel(page)).toHaveAttribute('data-open');
     await rate(1);
     await settled(page);
-    await expect(panel(page, 'Expo MIT 2023')).toBeVisible();
+    await expect(panel(page, 'SmartLoan')).toBeVisible();
     await expect(content(page)).toHaveJSProperty('scrollTop', 0);
     await page.keyboard.press('Escape');
     await expectFree(page);
-    await expect(row(page, 'expo-mit')).toBeFocused();
+    await expect(row(page, 'smartloan')).toBeFocused();
   });
 });
 
@@ -800,7 +804,7 @@ test.describe('aperçu : tout tient à l’écran', () => {
       for (const size of ['100%', '200%']) {
         test(`${width} x ${height}, à ${size} (${locale})`, async ({page}) => {
           await page.setViewportSize({width, height});
-          for (const slug of ['issuesync', 'expo-mit', 'smartloan']) {
+          for (const slug of ['issuesync', 'djaiflow', 'smartloan']) {
             const label = `${size}, ${slug}`;
             await page.goto(`/${locale}?preview=${slug}`);
             await html(page).evaluate((el, value) => (el.style.fontSize = value), size);
@@ -876,11 +880,11 @@ test.describe('aperçu, version publique @public', () => {
   test('un brouillon dans ?preview= : page normale', async ({page, request}) => {
     const messages = watchConsole(page);
     for (const locale of ['en', 'fr']) {
-      await page.goto(`/${locale}?preview=smartloan`);
+      await page.goto(`/${locale}?preview=univ-check`);
       await hydrated(page);
       await page.waitForTimeout(300);
       await expectFree(page);
-      await expect(page.locator('#work li a')).toHaveCount(1);
+      await expect(page.locator('#work li a')).toHaveCount(4);
 
       await page.goto(`/${locale}?preview=issuesync`);
       await expect(panel(page)).toBeVisible();
@@ -891,8 +895,8 @@ test.describe('aperçu, version publique @public', () => {
       const sent = (await (await request.get(`/${locale}`)).text()).toLowerCase();
       expect(sent).toContain('previews');
       for (const trace of [
-        ...['smartloan', 'univ-check', 'expo-mit', 'va-hire', 'sapientia', 'codarena'],
-        ...['ecobank', 'togopride', 'attendance-management', 'sql server', 'laravel', 'draft'],
+        ...draftProjects().flatMap(({slug, name}) => [slug, name.toLowerCase()]),
+        ...['togopride', 'attendance-management', 'draft'],
       ]) {
         expect(sent, `${locale}, ${trace}`).not.toContain(trace);
       }

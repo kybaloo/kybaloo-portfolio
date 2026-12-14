@@ -20,6 +20,7 @@ const valid: Project = {
   category: 'software',
   tagline: text('tagline'),
   lead: text('lead'),
+  context: text('context'),
   problem: text('problem'),
   solution: text('solution'),
   role: text('role'),
@@ -116,6 +117,14 @@ describe('règles des projets', () => {
       contentErrors([{...valid, featured: 1, solution: undefined, role: undefined}]),
     ).toHaveLength(2);
     expect(contentErrors([{...valid, problem: undefined}])).toEqual([]);
+  });
+
+  it('refuse un projet publié qui ne dit pas son cadre', () => {
+    // Professionnel, client, personnel ou preuve de concept : le visiteur doit le savoir.
+    expect(contentErrors([{...valid, context: undefined}])).toEqual([
+      'issuesync : publié sans « context »',
+    ]);
+    expect(contentErrors([{...valid, status: 'draft', context: undefined}])).toEqual([]);
   });
 
   it('laisse un brouillon incomplet', () => {
@@ -247,20 +256,21 @@ describe('lecture des projets', () => {
 
 describe('lecture du parcours', () => {
   const jobs: Job[] = [
-    {...job, company: 'Alpha', from: '2021-06'},
-    {...job, company: 'Beta', from: '2024-05', to: '2024-11', status: 'draft'},
-    {...job, company: 'Gamma', from: '2022-07', to: '2022-10'},
-    {...job, company: 'Delta', from: '2022-07', to: '2024-03'},
+    {...job, company: 'Alpha', from: '2025-12', to: '2026-11'},
+    // Une mission de deux mois, pendant le poste précédent : elle ne passe pas devant lui.
+    {...job, company: 'Beta', from: '2026-07', to: '2026-08'},
+    {...job, company: 'Gamma', from: '2024-05', to: '2024-11', status: 'draft'},
+    {...job, company: 'Delta', from: '2021-06'},
   ];
 
-  it('va du plus récent au plus ancien, sans les brouillons', async () => {
+  it('suit l’ordre du fichier, sans les brouillons', async () => {
     const companies = (await load('sans', {jobs})).getCareer().map(({company}) => company);
-    expect(companies).toEqual(['Gamma', 'Delta', 'Alpha']);
+    expect(companies).toEqual(['Alpha', 'Beta', 'Delta']);
   });
 
   it('montre les brouillons quand ils sont demandés', async () => {
     const companies = (await load('avec', {jobs})).getCareer().map(({company}) => company);
-    expect(companies).toEqual(['Beta', 'Gamma', 'Delta', 'Alpha']);
+    expect(companies).toEqual(['Alpha', 'Beta', 'Gamma', 'Delta']);
   });
 });
 

@@ -1,4 +1,5 @@
 import {expect, test, type Locator, type Page} from '@playwright/test';
+import {JOBS} from '../../src/content/career';
 import {
   canvases,
   countCalls,
@@ -163,7 +164,7 @@ async function approachThread(page: Page) {
     await page.mouse.wheel(0, height / 10);
     await page.waitForTimeout(16);
   }
-  await expect(nodes(page)).toHaveCount(6);
+  await expect(nodes(page)).toHaveCount(JOBS.length);
   await page.waitForTimeout(200);
 }
 
@@ -585,7 +586,7 @@ test.describe('contenu', () => {
     await page.goto('/en');
     expect(
       await projects(page).evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
-    ).toEqual(['smartloan', 'univ-check', 'issuesync', 'expo-mit'].map((s) => `/en/work/${s}`));
+    ).toEqual(['synergy', 'smartloan', 'djaiflow', 'issuesync'].map((s) => `/en/work/${s}`));
     const all = page.getByRole('link', {name: 'See all projects'});
     await expect(all).toHaveAttribute('href', '/en/work');
 
@@ -598,7 +599,7 @@ test.describe('contenu', () => {
     }
     await all.scrollIntoViewIfNeeded();
     await page.waitForLoadState('networkidle');
-    for (const slug of ['smartloan', 'univ-check', 'issuesync', 'expo-mit']) {
+    for (const slug of ['synergy', 'smartloan', 'djaiflow', 'issuesync']) {
       const count = asked.filter((path) => path === `/en/work/${slug}`).length;
       expect(count, slug).toBeGreaterThan(0);
       expect(count, slug).toBeLessThanOrEqual(PREFETCHES);
@@ -622,13 +623,14 @@ test.describe('contenu', () => {
   test('le parcours : un poste par ligne, sa période et son lien', async ({page}) => {
     await page.goto('/fr');
     const jobs = page.locator('ol > [data-thread="job"]');
-    await expect(jobs).toHaveCount(6);
-    await expect(jobs.nth(0)).toContainText('Ecobank Transnational');
-    await expect(jobs.nth(0)).toContainText('Depuis novembre 2024');
-    await expect(jobs.nth(1)).toContainText('Mai à novembre 2024');
-    await expect(jobs.nth(2)).toContainText('Mai 2023 à février 2024');
+    await expect(jobs).toHaveCount(JOBS.length);
+    await expect(jobs.nth(0)).toContainText('FACAM Stairway Togo');
+    await expect(jobs.nth(0)).toContainText('Décembre 2025 à novembre 2026');
+    await expect(jobs.nth(1)).toContainText('Juillet à août 2026');
+    await expect(jobs.nth(3)).toContainText('Mai à novembre 2024');
+    await expect(jobs.last()).toContainText('Depuis juin 2021');
     // Nœud plein du fil : les postes en cours.
-    await expect(page.locator('[data-thread="job"][data-current]')).toHaveCount(2);
+    await expect(page.locator('[data-thread="job"][data-current]')).toHaveCount(1);
     await expect(page.getByRole('link', {name: 'Voir tout le parcours'})).toHaveAttribute(
       'href',
       '/fr/about#career',
@@ -657,7 +659,7 @@ test.describe('contenu', () => {
     for (const [name, count] of [
       ['heading', 1],
       ['step', 5],
-      ['job', 6],
+      ['job', JOBS.length],
       ['mail', 1],
     ] as const) {
       await expect(run.locator(`[data-thread="${name}"]`), name).toHaveCount(count);
@@ -681,7 +683,7 @@ test.describe('images des projets', () => {
     }
     // Ni floue ni démesurée : 335 px à l'écran, un fichier de 384.
     const captures = images(page).and(page.locator('[src*="_next/image"]'));
-    await expect(captures).toHaveCount(2);
+    await expect(captures).toHaveCount(4);
     for (const capture of await captures.all()) {
       const file = await capture.evaluate((el: HTMLImageElement) => el.currentSrc);
       expect(file).toMatch(/[?&]w=384\b/);
@@ -783,16 +785,25 @@ test.describe('un seul fil, de la méthode au contact', () => {
   test('un nœud par poste, plein pour un poste en cours', async ({page}) => {
     await page.setViewportSize({width: 1440, height: 900});
     await openHome(page, '/en');
-    await scrollToJob(page, 5);
+    await scrollToJob(page, JOBS.length - 1);
     const jobs = page.locator('[data-thread="job"]');
-    await expect(nodes(page)).toHaveCount(6);
+    await expect(nodes(page)).toHaveCount(JOBS.length);
     for (const [index, node] of (await nodes(page).all()).entries()) {
       const current = (await jobs.nth(index).getAttribute('data-current')) !== null;
       await expect(node).toHaveCSS('fill', current ? 'rgb(108, 195, 162)' : 'rgb(16, 21, 18)');
       await expect(node).toHaveCSS('opacity', '1');
-      const name = (await jobs.nth(index).getByRole('heading').boundingBox())!;
+      // Un long nom tient sur deux lignes : le nœud est à hauteur de la première.
+      const line = await jobs
+        .nth(index)
+        .getByRole('heading')
+        .evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const {top, height} = range.getClientRects()[0]!;
+          return top + height / 2;
+        });
       const {y, height} = (await node.boundingBox())!;
-      expect(Math.abs(y + height / 2 - (name.y + name.height / 2))).toBeLessThan(12);
+      expect(Math.abs(y + height / 2 - line)).toBeLessThan(12);
     }
   });
 
@@ -1155,7 +1166,7 @@ test.describe('un seul fil, de la méthode au contact', () => {
       await page.goto('/en');
       await hydrated(page);
       await scrollToThread(page, 0);
-      await expect(nodes(page)).toHaveCount(6);
+      await expect(nodes(page)).toHaveCount(JOBS.length);
       expect(await threads(page).count()).toBeGreaterThan(400);
       expect(await missing(page)).toBe(0);
       const {frames} = await calls(async () => {
@@ -1288,7 +1299,7 @@ test.describe('image près du curseur', () => {
     await expect(peek(page)).toHaveAttribute('aria-hidden', 'true');
     await expect(peek(page)).toHaveCSS('opacity', '1');
     await expectBeside(page, first);
-    await expect.poll(() => shown(page)).toMatch(/smartloan-motif/);
+    await expect.poll(() => shown(page)).toMatch(/_next\/image\?url=.*synergy/);
 
     // Elle suit, et le lien reste cliquable dessous.
     await page.mouse.move(first.x + 300, first.y + 6, {steps: 4});
@@ -1297,7 +1308,7 @@ test.describe('image près du curseur', () => {
 
     const third = await pointOn(page, 2);
     await page.mouse.move(third.x, third.y);
-    await expect.poll(() => shown(page)).toMatch(/_next\/image\?url=.*issuesync/);
+    await expect.poll(() => shown(page)).toMatch(/_next\/image\?url=.*djaiflow/);
     await expectBeside(page, third);
     // Seule l'image demandée se découvre ; revenir sur la première la découvrira de nouveau.
     await expect(peek(page).locator('[data-top]')).toHaveCount(1);
@@ -1332,7 +1343,7 @@ test.describe('image près du curseur', () => {
       await expect(peek(page)).toHaveCSS('opacity', '1');
 
       await act(page);
-      await expect(page.getByRole('dialog', {name: 'Univ-Check'})).toBeVisible();
+      await expect(page.getByRole('dialog', {name: 'SmartLoan'})).toBeVisible();
       await expect(peek(page)).toHaveCSS('opacity', '0');
       // La souris passe sur les lignes, derrière le voile.
       for (const y of [460, 300, 600, 450]) await page.mouse.move(200, y, {steps: 3});
@@ -1361,7 +1372,7 @@ test.describe('image près du curseur', () => {
       }
     });
     await projects(page).nth(1).press('Enter');
-    await expect(page.getByRole('dialog', {name: 'Univ-Check'})).toBeVisible();
+    await expect(page.getByRole('dialog', {name: 'SmartLoan'})).toBeVisible();
     await expect(peek(page)).toHaveCSS('opacity', '0');
   });
 
@@ -1388,9 +1399,9 @@ test.describe('image près du curseur', () => {
     await open(page);
     const [second, third] = [await pointOn(page, 1), await pointOn(page, 2)];
     await page.mouse.move(second.x, second.y);
-    await expect.poll(() => shown(page)).toMatch(/univ-check-motif/);
+    await expect.poll(() => shown(page)).toMatch(/smartloan/);
     await page.evaluate((top) => scrollBy({top, behavior: 'instant'}), third.y - second.y);
-    await expect.poll(() => shown(page)).toMatch(/issuesync/);
+    await expect.poll(() => shown(page)).toMatch(/djaiflow/);
     await page.evaluate(() => scrollBy({top: 900, behavior: 'instant'}));
     await expect(peek(page)).toHaveCSS('opacity', '0');
   });
@@ -1452,7 +1463,7 @@ test.describe('image près du curseur', () => {
       const second = await pointOn(page, 1);
       await page.mouse.move(second.x + 300, second.y);
       await expectBeside(page, {x: second.x + 300, y: second.y});
-      await expect.poll(() => shown(page)).toMatch(/univ-check/);
+      await expect.poll(() => shown(page)).toMatch(/smartloan/);
     });
   });
 });
@@ -1519,37 +1530,42 @@ test.describe('classe js', () => {
 });
 
 test.describe('version publique @public', () => {
-  for (const [locale, titles, since] of [
+  for (const [locale, titles] of [
     [
       'en',
-      ['Beyond writing code.', 'Selected work', 'My approach', 'Have a challenge in mind?'],
-      /since 20\d\d/i,
+      [
+        'Beyond writing code.',
+        'Selected work',
+        'My approach',
+        'Experience since 2021',
+        'Have a challenge in mind?',
+      ],
     ],
     [
       'fr',
-      ['Au-delà du code.', 'Projets choisis', 'Ma méthode', 'Vous avez un défi en tête ?'],
-      /depuis 20\d\d/i,
+      [
+        'Au-delà du code.',
+        'Projets choisis',
+        'Ma méthode',
+        'Expérience depuis 2021',
+        'Vous avez un défi en tête ?',
+      ],
     ],
   ] as const) {
-    test(`un seul projet, aucun poste : la page tient (${locale})`, async ({page}) => {
+    test(`les projets mis en avant et les postes confirmés (${locale})`, async ({page}) => {
       const errors = watchErrors(page);
       await page.goto(`/${locale}`);
       await expect(page.getByRole('heading', {level: 2})).toHaveText([...titles]);
+      expect(
+        await projects(page).evaluateAll((all) => all.map((el) => el.getAttribute('href'))),
+      ).toEqual(
+        ['synergy', 'smartloan', 'djaiflow', 'issuesync'].map((s) => `/${locale}/work/${s}`),
+      );
 
-      await expect(projects(page)).toHaveCount(1);
-      await expect(projects(page)).toHaveAttribute('href', `/${locale}/work/issuesync`);
-      await expect(projects(page)).toContainText('IssueSync');
-
-      // La section Parcours part entière : son titre, son lien, ses nœuds.
-      await expect(page.locator('[data-thread="job"]')).toHaveCount(0);
-      await expect(page.locator('main a[href*="#career"]')).toHaveCount(0);
-      await expect(page.locator('main')).not.toContainText(since);
-      // Le fil garde ce qu'il relie.
-      await expect(page.locator('[data-thread="step"]')).toHaveCount(5);
-      await expect(page.locator('[data-thread="mail"]')).toHaveCount(1);
-      await page.setViewportSize({width: 1440, height: 900});
-      await expectUnderlined(page, 'sans aucun poste');
-      await expect(nodes(page)).toHaveCount(0);
+      const confirmed = JOBS.filter(({status}) => status === 'published');
+      await expect(page.locator('[data-thread="job"] h3')).toHaveText(
+        confirmed.map(({company}) => company),
+      );
 
       await page.addStyleTag({content: 'html, body { overflow-x: visible !important; }'});
       for (const width of WIDTHS) {

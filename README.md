@@ -58,8 +58,8 @@ or `/en` depending on the browser's language.
 
 See `.env.example`. `NEXT_PUBLIC_SITE_URL` is the canonical site URL used to
 build absolute URLs (metadata, sitemap, `robots.txt`). It is optional: in its
-absence the app falls back to Vercel's `VERCEL_PROJECT_PRODUCTION_URL` in
-production, then to `http://localhost:3000`.
+absence the app uses `https://kybaloo.vercel.app` on Vercel, and
+`http://localhost:3000` elsewhere. Set it once a custom domain answers.
 
 `RESEND_API_KEY`, `CONTACT_TO` and `CONTACT_FROM` let the contact form send
 messages through [Resend](https://resend.com). Without the first two, the
@@ -81,6 +81,7 @@ redeploy after setting them.
 | `npm run test:watch`       | Unit tests, watch mode                                |
 | `npm run test:e2e`         | End-to-end tests, with drafts then as published       |
 | `npm run verify`           | Every check above, as CI runs them                    |
+| `npm run vitrines`         | Render the project visuals from `scripts/vitrines`    |
 | `npm run validate:archive` | Verify the archived content in `docs/content-archive` |
 
 ## Project layout

@@ -35,6 +35,7 @@ export function contentErrors(projects: Project[]): string[] {
           if (text && isBlank(text[locale])) errors.push(`« ${field} » manque en ${locale}`);
         }
       }
+      if (!project.context) errors.push('publié sans « context »');
       for (const field of FEATURED_NEEDS) {
         if (featured !== undefined && !project[field]) {
           errors.push(`mis en avant sans « ${field} »`);

@@ -1,6 +1,5 @@
 'use client';
 
-import {clsx} from 'cn/lite';
 import {useTranslations} from 'next-intl';
 import Image from 'next/image';
 import {startTransition, useState, ViewTransition, type CSSProperties} from 'react';
@@ -97,7 +96,7 @@ function Shot({plate: {slug, cover}, place, first}: {plate: Plate; place: Place;
   const priority = first ? ({loading: 'eager', fetchPriority: 'high'} as const) : undefined;
 
   return (
-    <span className={clsx(styles.shot, cover && styles.duotone)}>
+    <span className={styles.shot}>
       {cover ? (
         <Image {...cover} {...priority} alt="" sizes={sizesFor(place, cover)} />
       ) : (

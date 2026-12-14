@@ -22,7 +22,11 @@ const full: Project = {
   role: {en: 'role en', fr: 'role fr'},
   contributions: {en: ['one', 'two'], fr: ['un', 'deux']},
   stack: ['Node.js', 'yargs'],
-  cover: {image, alt: {en: 'alt en', fr: 'alt fr'}},
+  cover: {
+    image: {en: {...image, src: '/capture-en.webp'}, fr: image},
+    alt: {en: 'alt en', fr: 'alt fr'},
+    illustration: true,
+  },
   links: {
     live: {url: 'https://example.com', label: {en: 'label en', fr: 'label fr'}},
     source: 'https://example.com/source',
@@ -54,7 +58,13 @@ describe('ce que l’aperçu envoie au navigateur', () => {
         {key: 'contributions', text: ['un', 'deux']},
         {key: 'stack', text: 'Node.js, yargs'},
       ],
-      cover: {src: '/capture.webp', width: 1400, height: 875, alt: 'alt fr'},
+      cover: {
+        src: '/capture.webp',
+        width: 1400,
+        height: 875,
+        alt: 'alt fr',
+        illustration: true,
+      },
       study: true,
       live: {url: 'https://example.com', label: 'label fr'},
       source: 'https://example.com/source',

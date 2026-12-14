@@ -14,13 +14,13 @@ export function Education() {
     <section className="mx-auto grid max-w-page gap-x-6 gap-y-8 px-gutter py-section-lg md:grid-cols-[5fr_7fr]">
       <h2 className="text-2xl">{t(alone ? 'languages' : 'title')}</h2>
       <Facts>
-        {education.map(({period, title}) => (
-          <Fact key={title.en} label={period[locale]}>
+        {education.map(({kind, title}) => (
+          <Fact key={kind.en} label={kind[locale]}>
             {title[locale]}
           </Fact>
         ))}
         {alone ? (
-          (['french', 'english'] as const).map((language) => (
+          (['french', 'english', 'spanish'] as const).map((language) => (
             <Fact key={language} label={t(`${language}.name`)}>
               {t(`${language}.level`)}
             </Fact>

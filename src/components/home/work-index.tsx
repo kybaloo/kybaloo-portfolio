@@ -19,6 +19,7 @@ import styles from './work-index.module.css';
  * sinon React la demande dès l'arrivée de la page, même si rien ne la montre.
  */
 function Shot({slug, cover, place}: Pick<Project, 'slug' | 'cover'> & {place: 'row' | 'peek'}) {
+  const locale = useLocale() as Locale;
   const className = cn(styles.shot, place === 'row' && styles.inRow);
   if (!cover) {
     return (
@@ -28,9 +29,9 @@ function Shot({slug, cover, place}: Pick<Project, 'slug' | 'cover'> & {place: 'r
     );
   }
   return (
-    <span className={cn(className, styles.duotone)}>
+    <span className={className}>
       <Image
-        src={cover.image}
+        src={cover.image[locale]}
         alt=""
         sizes={
           place === 'row'

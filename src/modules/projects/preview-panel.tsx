@@ -121,7 +121,9 @@ function Sheet({preview, open, close, veil}: SheetProps) {
           <span aria-hidden className={styles.grab} />
           {cover ? (
             <Image
-              {...cover}
+              src={cover.src}
+              width={cover.width}
+              height={cover.height}
               alt={cover.alt}
               loading="eager"
               draggable={false}
@@ -138,6 +140,7 @@ function Sheet({preview, open, close, veil}: SheetProps) {
           </ViewTransition>
           <p className={styles.category}>{tCategories(category)}</p>
           <DialogDescription className={styles.lead}>{lead}</DialogDescription>
+          {cover?.illustration && <p className={styles.note}>{t('illustration')}</p>}
 
           {facts.length > 0 && (
             <dl className={styles.facts}>

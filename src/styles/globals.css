@@ -42,7 +42,6 @@
   --thread-bright: #55a98a;
 
   --shot: #173f31; /* fond d'une capture avant qu'elle n'arrive */
-  --duotone: #8fd3b9; /* clair d'une capture en deux tons */
 
   --border: #29352d; /* décoratif : contraste trop faible pour un contour utile */
   --input: #6b7b71;
@@ -78,7 +77,6 @@
   --color-thread: var(--thread);
   --color-thread-bright: var(--thread-bright);
   --color-shot: var(--shot);
-  --color-duotone: var(--duotone);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

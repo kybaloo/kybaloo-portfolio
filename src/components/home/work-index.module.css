@@ -50,16 +50,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top left;
-}
-
-.duotone {
-  background-color: var(--duotone);
-}
-
-.duotone img {
-  filter: grayscale(1) contrast(1.08);
-  mix-blend-mode: multiply;
 }
 
 @media (hover: none), (pointer: coarse) {

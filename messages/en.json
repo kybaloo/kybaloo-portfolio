@@ -81,7 +81,7 @@
     "transformation": "Digital transformation"
   },
   "about": {
-    "intro": "Software engineer in Lomé, Togo. I build web applications, and the data and architecture that carry them.",
+    "intro": "Software engineer and solution architect in Lomé, Togo. I work where business, software and data meet.",
     "otherCv": "French version",
     "career": "Since <em>{year}</em>",
     "sides": {
@@ -98,14 +98,18 @@
     "learning": {
       "title": "Education and languages",
       "languages": "Languages",
-      "levels": "French (native), English (professional)",
+      "levels": "French (fluent), English (professional), Spanish (basics)",
       "french": {
         "name": "French",
-        "level": "Native"
+        "level": "Fluent"
       },
       "english": {
         "name": "English",
         "level": "Professional"
+      },
+      "spanish": {
+        "name": "Spanish",
+        "level": "Basics"
       }
     }
   },
@@ -132,7 +136,8 @@
     "stack": "Technologies",
     "study": "View full case study",
     "live": "Visit live project",
-    "source": "Source on GitHub"
+    "source": "Source on GitHub",
+    "illustration": "Illustration, with fictional data."
   },
   "study": {
     "category": "Category",

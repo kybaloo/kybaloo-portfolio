@@ -1,21 +1,29 @@
 import type {Education} from './types';
 
-// Du plus récent au plus ancien. Un brouillon se publie quand il est confirmé.
+// Du plus récent au plus ancien, sans dates tant qu'elles ne sont pas confirmées.
 export const EDUCATION: Education[] = [
   {
-    status: 'draft',
-    period: {en: '2023 to 2025', fr: '2023 à 2025'},
+    status: 'published',
+    kind: {en: 'Master’s degree', fr: 'Master'},
     title: {
-      en: 'Master’s degree in software architecture, ESGIS, Lomé',
-      fr: 'Master en architecture logicielle, ESGIS, Lomé',
+      en: 'Software architecture, ESGIS, Lomé',
+      fr: 'Architecture de logiciels, ESGIS, Lomé',
     },
   },
   {
-    status: 'draft',
-    period: {en: '2020 to 2023', fr: '2020 à 2023'},
+    status: 'published',
+    kind: {en: 'Bachelor’s degree', fr: 'Licence'},
     title: {
-      en: 'Bachelor’s degree in software engineering, ESGIS, Lomé',
-      fr: 'Licence en génie logiciel, ESGIS, Lomé',
+      en: 'Software architecture, ESGIS, Lomé',
+      fr: 'Architecture de logiciels, ESGIS, Lomé',
+    },
+  },
+  {
+    status: 'published',
+    kind: {en: 'Training', fr: 'Formations'},
+    title: {
+      en: 'Agile and Scrum with PM-Coaching, data science with DataCamp',
+      fr: 'Agile et Scrum avec PM-Coaching, data science avec DataCamp',
     },
   },
 ];

@@ -1,0 +1,80 @@
+<div class="scene" style="--fond: var(--forest-deep)">
+  <i data-ruban="SYNERGY" data-ampleur="0.36"></i>
+  <!-- Le site coupe les bords : la composition garde une marge. -->
+  <div class="pose marge" style="--echelle: 0.9">
+    <div class="pose feuille" style="left: 34px; top: 64px; width: 252px; height: 330px">
+      <h2 lang="en">Sales</h2>
+      <h2 lang="fr">Ventes</h2>
+      <div class="lignes">
+        <span lang="en">Order A</span><span lang="fr">Commande A</span><span>120</span>
+        <span lang="en">Order B</span><span lang="fr">Commande B</span><span>45</span>
+        <span lang="en">Order C</span><span lang="fr">Commande C</span><span>80</span>
+      </div>
+    </div>
+    <div
+      class="pose feuille"
+      style="left: 252px; top: 168px; width: 252px; height: 340px; --papier: #8fd3b9"
+    >
+      <h2 lang="en">Purchasing</h2>
+      <h2 lang="fr">Achats</h2>
+      <div class="lignes">
+        <span lang="en">Supplier 1</span><span lang="fr">Fournisseur 1</span><span>○</span>
+        <span lang="en">Supplier 2</span><span lang="fr">Fournisseur 2</span><span>●</span>
+        <span lang="en">Supplier 3</span><span lang="fr">Fournisseur 3</span><span>○</span>
+      </div>
+    </div>
+    <div class="pose feuille" style="left: 470px; top: 252px; width: 262px; height: 350px">
+      <h2>Stock</h2>
+      <div class="barres">
+        <i style="--v: 92"></i><i style="--v: 64"></i><i class="peu" style="--v: 18"></i
+        ><i style="--v: 78"></i><i style="--v: 47"></i>
+      </div>
+    </div>
+    <div
+      class="pose feuille"
+      style="
+        left: 698px;
+        top: 332px;
+        width: 262px;
+        height: 350px;
+        --papier: #101512;
+        --encre: #e9e8e0;
+      "
+    >
+      <h2>Production</h2>
+      <div class="barres">
+        <i style="--v: 52; background: #6cc3a2"></i
+        ><i style="--v: 46; margin-left: 24%; background: #6cc3a2"></i
+        ><i style="--v: 38; margin-left: 54%; background: #d6ff58"></i
+        ><i style="--v: 22; margin-left: 78%; background: #3f8a70"></i>
+      </div>
+    </div>
+    <div class="pose feuille" style="left: 926px; top: 408px; width: 250px; height: 340px">
+      <h2>Finance</h2>
+      <div class="colonnes">
+        <i style="--v: 38"></i><i style="--v: 52"></i><i style="--v: 46"></i><i style="--v: 70"></i
+        ><i style="--v: 64"></i><i style="--v: 92"></i>
+      </div>
+    </div>
+    <!-- Un seul fil traverse les cinq modules. -->
+    <svg class="fil" viewBox="0 0 1200 800">
+      <path
+        d="M-160 352H-20C60 352 90 352 160 352S300 462 378 462S520 556 601 556S750 636 829 636S980 702 1051 702S1160 702 1220 702H1360"
+        stroke="#173f31"
+        stroke-width="13"
+      />
+      <path
+        d="M-160 352H-20C60 352 90 352 160 352S300 462 378 462S520 556 601 556S750 636 829 636S980 702 1051 702S1160 702 1220 702H1360"
+        stroke="#d6ff58"
+        stroke-width="5"
+      />
+      <g fill="#173f31" stroke="#d6ff58" stroke-width="5">
+        <circle cx="160" cy="352" r="12" />
+        <circle cx="378" cy="462" r="12" />
+        <circle cx="601" cy="556" r="12" />
+        <circle cx="829" cy="636" r="12" />
+        <circle cx="1051" cy="702" r="12" />
+      </g>
+    </svg>
+  </div>
+</div>

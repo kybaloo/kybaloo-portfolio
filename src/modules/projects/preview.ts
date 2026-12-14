@@ -10,7 +10,7 @@ export interface Preview {
   /** Les rubriques rédigées, dans l'ordre de la conception. */
   facts: {key: FactKey; text: string | string[]}[];
   /** Absente : le motif du projet. */
-  cover?: {src: string; width: number; height: number; alt: string};
+  cover?: {src: string; width: number; height: number; alt: string; illustration?: true};
   /** Une étude de cas est rédigée. */
   study: boolean;
   live?: {url: string; label?: string};
@@ -40,10 +40,11 @@ export function previewOf(project: Project, locale: Locale, study: boolean): Pre
       Boolean(fact.text && [fact.text].flat().some((part) => part.trim())),
     ),
     cover: cover && {
-      src: cover.image.src,
-      width: cover.image.width,
-      height: cover.image.height,
+      src: cover.image[locale].src,
+      width: cover.image[locale].width,
+      height: cover.image[locale].height,
       alt: cover.alt[locale],
+      ...(cover.illustration && {illustration: true}),
     },
     study,
     live: links.live && {url: links.live.url, label: local(links.live.label)},

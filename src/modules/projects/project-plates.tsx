@@ -26,9 +26,9 @@ export function ProjectPlates({
         category,
         tagline: tagline[locale],
         cover: cover && {
-          src: cover.image.src,
-          width: cover.image.width,
-          height: cover.image.height,
+          src: cover.image[locale].src,
+          width: cover.image[locale].width,
+          height: cover.image[locale].height,
         },
       }))}
     />

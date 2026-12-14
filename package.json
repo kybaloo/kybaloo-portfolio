@@ -18,6 +18,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "node scripts/e2e.mjs",
+    "vitrines": "node scripts/vitrines/vitrines.mjs",
     "validate:archive": "node scripts/validate-archive.mjs",
     "import:archive": "node --env-file=.env.local scripts/import-archive.mjs",
     "import:archive:dry": "node scripts/import-archive.mjs --dry-run",

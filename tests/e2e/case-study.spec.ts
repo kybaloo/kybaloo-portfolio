@@ -29,7 +29,12 @@ const PARTS = [
   'lessons',
   'related',
 ];
-const DRAFTS = ['expo-mit', 'smartloan', 'univ-check', 'va-hire', 'sapientia', 'codarena'];
+const DRAFTS = ['expo-mit', 'univ-check', 'sapientia', 'codarena'];
+/** Les projets sans étude rédigée : leur page est courte. */
+const SHORT = [
+  ...['synergy', 'djaiflow', 'smartloan', 'facam-conseil', 'hybrid-cloud', 'va-hire', 'raroc'],
+  ...DRAFTS,
+];
 const LOCALES = ['en', 'fr'] as const;
 
 const STUDY = '/en/work/issuesync';
@@ -65,7 +70,7 @@ test.describe('étude de cas : le modèle', () => {
 
   for (const locale of LOCALES) {
     test(`les parties suivent l’ordre du brief (${locale})`, async ({page}) => {
-      for (const slug of ['issuesync', ...DRAFTS]) {
+      for (const slug of ['issuesync', ...SHORT]) {
         await openStudy(page, `/${locale}/work/${slug}`);
         const shown = await parts(page);
         expect(shown[0], slug).toBe('introduction');
@@ -74,7 +79,7 @@ test.describe('étude de cas : le modèle', () => {
     });
 
     test(`aucune partie vide (${locale})`, async ({page}) => {
-      for (const slug of ['issuesync', ...DRAFTS]) {
+      for (const slug of ['issuesync', ...SHORT]) {
         await openStudy(page, `/${locale}/work/${slug}`);
         const found = await page.locator('[data-part]').evaluateAll((all) =>
           all.map((el) => {
@@ -220,12 +225,12 @@ test.describe('étude de cas : le modèle', () => {
             ]),
           ),
       ).toEqual(facts);
-      await expect(next(page)).toHaveAttribute('href', `/${locale}/work/va-hire`);
+      await expect(next(page)).toHaveAttribute('href', `/${locale}/work/sapientia`);
     }
     // Sa capture, quand il en a une, est montrée en couleurs réelles.
-    await openStudy(page, '/en/work/va-hire');
-    expect(await parts(page)).toEqual(['introduction', 'related']);
-    const shot = page.locator('main').getByRole('img', {name: 'VA-Hire home page'});
+    await openStudy(page, '/en/work/facam-conseil');
+    expect(await parts(page)).toEqual(['introduction', 'context', 'role', 'related']);
+    const shot = page.locator('main').getByRole('img', {name: /^Home page of FACAM Conseil/});
     await reach(shot);
     await expect
       .poll(() => shot.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth))
@@ -235,11 +240,33 @@ test.describe('étude de cas : le modèle', () => {
     expect(messages).toEqual([]);
   });
 
+  test('une illustration se présente comme telle, une capture non', async ({page}) => {
+    for (const [locale, note] of [
+      ['en', 'Illustration, with fictional data.'],
+      ['fr', 'Illustration, avec des données fictives.'],
+    ] as const) {
+      for (const [slug, drawn] of [
+        ['synergy', 1],
+        ['smartloan', 1],
+        ['raroc', 1],
+        ['hybrid-cloud', 1],
+        ['djaiflow', 0],
+        ['facam-conseil', 0],
+      ] as const) {
+        await openStudy(page, `/${locale}/work/${slug}`);
+        await expect(page.locator('main').getByText(note), slug).toHaveCount(drawn);
+        await page.goto(`/${locale}/work?preview=${slug}`);
+        await expect(anyPanel(page)).toBeVisible();
+        await expect(anyPanel(page).getByText(note), slug).toHaveCount(drawn);
+      }
+    }
+  });
+
   test('le projet suivant mène d’étude en étude, en boucle', async ({page}) => {
     const messages = watchConsole(page);
     await openStudy(page);
     const seen: string[] = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < SHORT.length + 1; i++) {
       seen.push((await page.locator('h1').textContent())!);
       await reach(next(page));
       const name = await next(page).getByRole('heading', {level: 2}).textContent();
@@ -247,18 +274,18 @@ test.describe('étude de cas : le modèle', () => {
       await expect(page.locator('h1')).toHaveText(name!);
       await expect.poll(() => scrollTop(page)).toBe(0);
     }
-    expect(new Set(seen).size).toBe(7);
+    expect(new Set(seen).size).toBe(SHORT.length + 1);
     await expect(page).toHaveURL(new RegExp(`${STUDY}$`));
     expect(messages).toEqual([]);
   });
 
   test('le ruban du projet suivant, et son nom', async ({page}) => {
     await openStudy(page, '/fr/work/issuesync');
-    await expect(next(page)).toHaveAttribute('href', '/fr/work/smartloan');
+    await expect(next(page)).toHaveAttribute('href', '/fr/work/expo-mit');
     await expect(next(page).getByText('Projet suivant')).toBeVisible();
-    await expect(next(page)).toContainText('Automatisation des demandes de prêt du personnel');
+    await expect(next(page)).toContainText('Site de l’exposition Made in Togo');
     const ribbon = next(page).locator('img');
-    await expect(ribbon).toHaveAttribute('src', '/fil/smartloan-suite-foret.svg');
+    await expect(ribbon).toHaveAttribute('src', '/fil/expo-mit-suite-foret.svg');
     await expect(ribbon).toHaveAttribute('alt', '');
     await reach(next(page));
     await expect
@@ -869,7 +896,7 @@ test.describe('arriver sur l’étude', () => {
   for (const locale of LOCALES) {
     for (const size of [100, 200]) {
       test(`de 320 à 1920 px, texte à ${size} % (${locale})`, async ({page}) => {
-        for (const slug of ['issuesync', 'expo-mit']) {
+        for (const slug of ['issuesync', 'hybrid-cloud']) {
           await openStudy(page, `/${locale}/work/${slug}`);
           await html(page).evaluate((el, value) => (el.style.fontSize = value), `${size}%`);
           await revealOverflow(page);
@@ -928,7 +955,7 @@ test.describe('arriver sur l’étude', () => {
   });
 
   test('le nom de chaque projet tient sur une ligne, dans la page', async ({page}) => {
-    for (const slug of ['issuesync', ...DRAFTS]) {
+    for (const slug of ['issuesync', ...SHORT]) {
       await openStudy(page, `/en/work/${slug}`);
       await page.evaluate(() => document.fonts.ready);
       for (const width of [320, 375, 819, 820, 1200, 1440, 1920]) {
@@ -998,7 +1025,7 @@ test.describe('sans JavaScript', () => {
       await expect(page.getByText('npm install -g issuesync')).toBeVisible();
       // Un bouton qui ne ferait rien n'est pas montré.
       await expect(page.locator('main').getByRole('button')).toHaveCount(0);
-      await expect(next(page)).toHaveAttribute('href', `/${locale}/work/smartloan`);
+      await expect(next(page)).toHaveAttribute('href', `/${locale}/work/expo-mit`);
     });
   }
 });
@@ -1011,40 +1038,27 @@ test.describe('étude de cas, version publique @public', () => {
       for (const slug of [...DRAFTS, 'inconnu', 'constructor']) {
         const response = await request.get(`/${locale}/work/${slug}`);
         expect(response.status(), `${locale}, ${slug}`).toBe(404);
-        const sent = (await response.text()).toLowerCase();
-        for (const trace of ['ecobank', 'togopride', 'sql server', 'laravel']) {
-          expect(sent, `${slug}, ${trace}`).not.toContain(trace);
-        }
+        expect(await response.text(), slug).not.toContain('togopride');
       }
     }
-    await page.goto('/en/work/smartloan');
+    await page.goto('/en/work/univ-check');
     await expect(page.locator('h1')).toHaveText('Page not found');
   });
 
-  test('seul projet publié : pas de projet suivant, et la page finit bien', async ({
-    page,
-    request,
-  }) => {
+  test('le projet suivant fait le tour des seuls projets publiés', async ({page, request}) => {
     const messages = watchConsole(page);
-    for (const [locale, all] of [
-      ['en', 'See all projects'],
-      ['fr', 'Voir tous les projets'],
-    ] as const) {
-      await openStudy(page, `/${locale}/work/issuesync`);
-      expect(await parts(page)).not.toContain('related');
-      await expect(page.getByText(/Next project|Projet suivant/)).toHaveCount(0);
-      await expect(page.locator('main').getByRole('link', {name: all})).toHaveAttribute(
-        'href',
-        `/${locale}/work`,
-      );
-      const end = page.locator('main section').last();
-      await expect(end.locator('img')).toHaveAttribute('src', '/fil/fin-work-foret.svg');
-      await expect(end.locator('a').first()).toHaveAttribute('href', `/${locale}/contact`);
-
-      const sent = (await (await request.get(`/${locale}/work/issuesync`)).text()).toLowerCase();
-      expect(sent).toContain('issuesync');
-      for (const trace of [...DRAFTS, 'ecobank', 'togopride', 'sql server', 'laravel']) {
-        expect(sent, `${locale}, ${trace}`).not.toContain(trace);
+    const published = [...SHORT.filter((slug) => !DRAFTS.includes(slug)), 'issuesync'];
+    for (const locale of LOCALES) {
+      for (const [i, slug] of published.entries()) {
+        await openStudy(page, `/${locale}/work/${slug}`);
+        await expect(next(page), slug).toHaveAttribute(
+          'href',
+          `/${locale}/work/${published[(i + 1) % published.length]}`,
+        );
+        const sent = (await (await request.get(`/${locale}/work/${slug}`)).text()).toLowerCase();
+        for (const trace of [...DRAFTS, 'togopride']) {
+          expect(sent, `${locale}, ${slug}, ${trace}`).not.toContain(trace);
+        }
       }
     }
     expect(messages).toEqual([]);
