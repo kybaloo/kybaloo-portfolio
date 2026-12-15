@@ -16,20 +16,25 @@ const slugs = (page: Page) =>
 /** Les filtres et ce que chacun montre, avec les brouillons. */
 const PUBLISHED = [
   'synergy',
-  'djaiflow',
+  'facam-collaboration',
   'smartloan',
   'facam-conseil',
+  'carlos-attivi',
+  'djaiflow',
+  'raroc',
   'hybrid-cloud',
   'va-hire',
-  'raroc',
   'issuesync',
 ];
 const ALL = [...PUBLISHED, 'expo-mit', 'univ-check', 'sapientia', 'codarena'];
-const PLATFORMS = ['facam-conseil', 'va-hire', 'expo-mit', 'univ-check', 'sapientia', 'codarena'];
+const PLATFORMS = [
+  ...['facam-collaboration', 'facam-conseil', 'carlos-attivi', 'va-hire'],
+  ...['expo-mit', 'univ-check', 'sapientia', 'codarena'],
+];
 const FILTERS = {
   en: [
     ['All', ALL],
-    ['Fintech and finance', ['djaiflow', 'smartloan']],
+    ['Fintech and finance', ['smartloan', 'djaiflow']],
     ['Platforms', PLATFORMS],
     ['Software engineering', ['issuesync']],
     ['Architecture and infrastructure', ['hybrid-cloud']],
@@ -38,7 +43,7 @@ const FILTERS = {
   ],
   fr: [
     ['Tous', ALL],
-    ['Fintech et finance', ['djaiflow', 'smartloan']],
+    ['Fintech et finance', ['smartloan', 'djaiflow']],
     ['Plateformes', PLATFORMS],
     ['Ingénierie logicielle', ['issuesync']],
     ['Architecture et infrastructure', ['hybrid-cloud']],
@@ -117,7 +122,7 @@ test.describe('Work : les filtres', () => {
     await filter(page, 'Platforms').click();
     await expect.poll(() => slugs(page)).toEqual(FILTERS.en[2][1]);
     await page.mouse.click(400, 600);
-    await expect(panel(page, 'FACAM Conseil')).toBeVisible();
+    await expect(panel(page, 'FACAM Collaboration')).toBeVisible();
   });
 
   test('au clavier : flèches, Espace, Entrée, puis les planches', async ({page}) => {
@@ -153,8 +158,8 @@ test.describe('Work : les filtres', () => {
   });
 
   for (const [locale, start, ...results] of [
-    ['en', 'All: 12 projects', 'Platforms: 6 projects', 'Software engineering: 1 project'],
-    ['fr', 'Tous : 12 projets', 'Plateformes : 6 projets', 'Ingénierie logicielle : 1 projet'],
+    ['en', 'All: 14 projects', 'Platforms: 8 projects', 'Software engineering: 1 project'],
+    ['fr', 'Tous : 14 projets', 'Plateformes : 8 projets', 'Ingénierie logicielle : 1 projet'],
   ] as const) {
     test(`le résultat est annoncé en une phrase (${locale})`, async ({page}) => {
       await openWork(page, `/${locale}/work`);
@@ -194,12 +199,12 @@ test.describe('Work : le tri', () => {
   test('420 ms pour glisser, 160 pour partir, 260 pour arriver', async ({page}) => {
     await watchPassages(page);
     await openWork(page);
-    const kept = await sort(page, 'Fintech and finance');
+    const kept = await sort(page, 'Platforms');
 
     expect(kept.end).toBe(420);
-    // DjaiFlow, en second, glisse jusqu'à la première place.
-    expect(kept.named).toContain('planche-djaiflow');
-    const [glide] = moving(kept, 'group(planche-djaiflow)');
+    // FACAM Collaboration, en second, glisse jusqu'à la première place.
+    expect(kept.named).toContain('planche-facam-collaboration');
+    const [glide] = moving(kept, 'group(planche-facam-collaboration)');
     expect(glide![1]).toMatchObject({delay: 0, end: 420});
     expect(glide![1].properties).toContain('transform');
     // SYNERGY s'efface sur place.
@@ -420,8 +425,9 @@ test.describe('Work : ce qui est dans la page', () => {
     await page.goto('/en/work');
     await expect(page.locator('main').getByRole('heading', {level: 1})).toHaveText('Work');
     await expect(page.locator('main').getByRole('heading', {level: 2})).toHaveText([
-      ...['SYNERGY', 'DjaiFlow', 'SmartLoan', 'FACAM Conseil', 'Hybrid Cloud AI', 'VA-Hire'],
-      ...['RAROC', 'IssueSync', 'Expo MIT 2023', 'Univ-Check', 'Sapientia', 'CodArena'],
+      ...['SYNERGY', 'FACAM Collaboration', 'SmartLoan', 'FACAM Conseil', 'Carlos Attivi'],
+      ...['DjaiFlow', 'RAROC', 'Hybrid Cloud AI', 'VA-Hire', 'IssueSync'],
+      ...['Expo MIT 2023', 'Univ-Check', 'Sapientia', 'CodArena'],
       'Have a challenge in mind?',
     ]);
     await expect(plate(page, 'issuesync')).toHaveAccessibleName(

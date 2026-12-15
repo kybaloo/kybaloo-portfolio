@@ -37,6 +37,8 @@ describe('nom en affiche', () => {
       ['FACAM Conseil', 7.272],
       ['Hybrid Cloud AI', 7.171],
       ['RAROC', 3.681],
+      ['FACAM Collaboration', 10.058],
+      ['Carlos Attivi', 5.649],
     ] as const) {
       expect(posterEms(name), name).toBeGreaterThanOrEqual(real);
       expect(posterEms(name), name).toBeLessThan(real * 1.05);

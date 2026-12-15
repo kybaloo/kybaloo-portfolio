@@ -32,7 +32,8 @@ const PARTS = [
 const DRAFTS = ['expo-mit', 'univ-check', 'sapientia', 'codarena'];
 /** Les projets sans étude rédigée : leur page est courte. */
 const SHORT = [
-  ...['synergy', 'djaiflow', 'smartloan', 'facam-conseil', 'hybrid-cloud', 'va-hire', 'raroc'],
+  ...['synergy', 'facam-collaboration', 'smartloan', 'facam-conseil', 'carlos-attivi'],
+  ...['djaiflow', 'raroc', 'hybrid-cloud', 'va-hire'],
   ...DRAFTS,
 ];
 const LOCALES = ['en', 'fr'] as const;
@@ -251,6 +252,8 @@ test.describe('étude de cas : le modèle', () => {
         ['raroc', 1],
         ['hybrid-cloud', 1],
         ['djaiflow', 0],
+        ['facam-collaboration', 0],
+        ['carlos-attivi', 0],
         ['facam-conseil', 0],
       ] as const) {
         await openStudy(page, `/${locale}/work/${slug}`);
