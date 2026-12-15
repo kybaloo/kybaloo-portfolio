@@ -1,7 +1,9 @@
 import type {StaticImageData} from 'next/image';
+import carlosAttivi from './captures/carlos-attivi.webp';
 import codarena from './captures/codarena.webp';
 import djaiflow from './captures/djaiflow.webp';
 import expoMit from './captures/expo-mit.webp';
+import facamCollaboration from './captures/facam-collaboration.webp';
 import facamEn from './captures/facam-conseil-en.webp';
 import facamFr from './captures/facam-conseil-fr.webp';
 import hybridCloudEn from './captures/hybrid-cloud-en.webp';
@@ -80,41 +82,32 @@ export const PROJECTS: Project[] = [
     links: {},
   },
   {
-    slug: 'djaiflow',
-    name: 'DjaiFlow',
+    slug: 'facam-collaboration',
+    name: 'FACAM Collaboration',
     status: 'published',
-    featured: 3,
-    category: 'finance',
+    category: 'platforms',
     tagline: {
-      en: 'Personal finance, from the bank to mobile money',
-      fr: 'Finances personnelles, de la banque au mobile money',
+      en: 'Supplier portal for an industrial manufacturer',
+      fr: 'Portail fournisseurs d’un industriel',
     },
     lead: {
-      en: 'A web application to follow your money in one place: bank accounts, cash and mobile money.',
-      fr: 'Une application web pour suivre son argent au même endroit : comptes bancaires, espèces et mobile money.',
+      en: 'A site where FACAM Stairway Togo shows suppliers the raw materials it needs, with their requirements, and receives their partnership requests.',
+      fr: 'Un site où FACAM Stairway Togo présente aux fournisseurs les matières premières dont elle a besoin, avec leurs exigences, et reçoit leurs demandes de partenariat.',
     },
     context: {
-      en: 'Independent project, in development.',
-      fr: 'Projet indépendant, en cours de développement.',
+      en: 'Professional project at FACAM Stairway Togo, in production.',
+      fr: 'Projet professionnel chez FACAM Stairway Togo, en ligne.',
     },
-    problem: {
-      en: 'The same money moves between a bank account, cash and mobile money. A bank statement only tells part of the story.',
-      fr: 'Le même argent passe d’un compte bancaire aux espèces et au mobile money. Un relevé bancaire n’en raconte qu’une partie.',
-    },
-    solution: {
-      en: 'One journal for income, expenses and transfers, then budgets, savings goals and debts between people, in CFA francs, euros and dollars.',
-      fr: 'Un seul journal pour les revenus, les dépenses et les transferts, puis des budgets, des objectifs d’épargne et les dettes entre personnes, en francs CFA, en euros et en dollars.',
-    },
-    role: {en: 'Design and development', fr: 'Conception et développement'},
-    stack: ['Next.js', 'React', 'TypeScript', 'Prisma', 'PostgreSQL', 'Better Auth'],
+    role: {en: 'Website development', fr: 'Développement du site'},
+    stack: ['Next.js', 'React'],
     cover: {
-      image: same(djaiflow),
+      image: same(facamCollaboration),
       alt: {
-        en: 'Three phones show DjaiFlow: what is left to spend, the days within budget and a savings goal',
-        fr: 'Trois téléphones montrent DjaiFlow : le reste à vivre, les jours dans le budget et un objectif d’épargne',
+        en: 'The raw materials FACAM Stairway needs, on a laptop, and its partnership form on a phone',
+        fr: 'Les matières premières recherchées par FACAM Stairway sur un ordinateur, et son formulaire de partenariat sur un téléphone',
       },
     },
-    links: {live: {url: 'https://djaiflow.vercel.app'}},
+    links: {live: {url: 'https://collaboration.facamstairwaytogo.com/'}},
   },
   {
     slug: 'smartloan',
@@ -195,6 +188,120 @@ export const PROJECTS: Project[] = [
     links: {live: {url: 'https://www.facamconseil.com/'}},
   },
   {
+    slug: 'carlos-attivi',
+    name: 'Carlos Attivi',
+    status: 'published',
+    category: 'platforms',
+    tagline: {
+      en: 'Website of an entrepreneur and author',
+      fr: 'Site d’un entrepreneur et auteur',
+    },
+    lead: {
+      en: 'The website of Carlos Attivi, entrepreneur, author and speaker: his background, his book, his projects and a way to reach him.',
+      fr: 'Le site de Carlos Attivi, entrepreneur, auteur et conférencier : son parcours, son livre, ses projets et un moyen de le joindre.',
+    },
+    context: {
+      en: 'Client work, built with KY Digitals. This version is online at a temporary address.',
+      fr: 'Projet client, réalisé avec KY Digitals. Cette version est en ligne à une adresse provisoire.',
+    },
+    role: {en: 'Website development', fr: 'Développement du site'},
+    stack: ['Next.js', 'React'],
+    cover: {
+      image: same(carlosAttivi),
+      alt: {
+        en: 'Home page of Carlos Attivi’s website, on a phone and on a laptop',
+        fr: 'Page d’accueil du site de Carlos Attivi, sur un téléphone et sur un ordinateur',
+      },
+    },
+    links: {live: {url: 'https://spectacular-custard-56dc5f.netlify.app/'}},
+  },
+  {
+    slug: 'djaiflow',
+    name: 'DjaiFlow',
+    status: 'published',
+    featured: 3,
+    category: 'finance',
+    tagline: {
+      en: 'Personal finance, from the bank to mobile money',
+      fr: 'Finances personnelles, de la banque au mobile money',
+    },
+    lead: {
+      en: 'A web application to follow your money in one place: bank accounts, cash and mobile money.',
+      fr: 'Une application web pour suivre son argent au même endroit : comptes bancaires, espèces et mobile money.',
+    },
+    context: {
+      en: 'Independent project, in development.',
+      fr: 'Projet indépendant, en cours de développement.',
+    },
+    problem: {
+      en: 'The same money moves between a bank account, cash and mobile money. A bank statement only tells part of the story.',
+      fr: 'Le même argent passe d’un compte bancaire aux espèces et au mobile money. Un relevé bancaire n’en raconte qu’une partie.',
+    },
+    solution: {
+      en: 'One journal for income, expenses and transfers, then budgets, savings goals and debts between people, in CFA francs, euros and dollars.',
+      fr: 'Un seul journal pour les revenus, les dépenses et les transferts, puis des budgets, des objectifs d’épargne et les dettes entre personnes, en francs CFA, en euros et en dollars.',
+    },
+    role: {en: 'Design and development', fr: 'Conception et développement'},
+    stack: ['Next.js', 'React', 'TypeScript', 'Prisma', 'PostgreSQL', 'Better Auth'],
+    cover: {
+      image: same(djaiflow),
+      alt: {
+        en: 'Three phones show DjaiFlow: what is left to spend, the days within budget and a savings goal',
+        fr: 'Trois téléphones montrent DjaiFlow : le reste à vivre, les jours dans le budget et un objectif d’épargne',
+      },
+    },
+    links: {live: {url: 'https://djaiflow.vercel.app'}},
+  },
+  {
+    slug: 'raroc',
+    name: 'RAROC',
+    status: 'published',
+    category: 'data',
+    tagline: {
+      en: 'Loan portfolio risk, calculated automatically',
+      fr: 'Le risque des portefeuilles de prêts, calculé automatiquement',
+    },
+    lead: {
+      en: 'Automated calculations of risk indicators and regulatory capital, at Ecobank Transnational Incorporated.',
+      fr: 'Des calculs automatisés d’indicateurs de risque et de capital réglementaire, chez Ecobank Transnational Incorporated.',
+    },
+    context: {
+      en: 'Professional work, during my internship as a portfolio analyst. No figure here comes from the bank.',
+      fr: 'Travail professionnel, pendant mon stage d’analyste portefeuille. Aucun chiffre ne vient ici de la banque.',
+    },
+    problem: {
+      en: 'RAROC compares what a portfolio earns with the risk it carries. Worked out by hand, it takes time and leaves room for error.',
+      fr: 'Le RAROC compare ce qu’un portefeuille rapporte au risque qu’il porte. Calculé à la main, il prend du temps et laisse place à l’erreur.',
+    },
+    solution: {
+      en: 'SQL functions compute the indicators, and Visual Basic automates the calculations and the reports in Excel.',
+      fr: 'Des fonctions SQL calculent les indicateurs, et Visual Basic automatise les calculs et les rapports dans Excel.',
+    },
+    role: {en: 'Portfolio analyst, intern', fr: 'Analyste portefeuille, stagiaire'},
+    contributions: {
+      en: [
+        'SQL functions for the risk indicators',
+        'Regulatory capital calculations, under Basel II and Basel III',
+        'Data pipelines for risk reporting',
+      ],
+      fr: [
+        'Fonctions SQL pour les indicateurs de risque',
+        'Calculs de capital réglementaire, selon Bâle II et Bâle III',
+        'Flux de données pour le reporting des risques',
+      ],
+    },
+    stack: ['SQL', 'Visual Basic', 'Excel'],
+    cover: {
+      image: {en: rarocEn, fr: rarocFr},
+      alt: {
+        en: 'A grid of risk levels with one cell in orange, and an SQL query that computes the RAROC',
+        fr: 'Une grille de niveaux de risque, avec une case orange, et une requête SQL qui calcule le RAROC',
+      },
+      illustration: true,
+    },
+    links: {},
+  },
+  {
     slug: 'hybrid-cloud',
     name: 'Hybrid Cloud AI',
     status: 'published',
@@ -256,55 +363,6 @@ export const PROJECTS: Project[] = [
     stack: ['React', 'Node.js', 'Express', 'MongoDB', 'Socket.IO', 'Auth0'],
     // Ni lien ni capture du site : sa page d'accueil est à corriger d'abord.
     links: {source: 'https://github.com/kybaloo/va-hire-backend'},
-  },
-  {
-    slug: 'raroc',
-    name: 'RAROC',
-    status: 'published',
-    category: 'data',
-    tagline: {
-      en: 'Loan portfolio risk, calculated automatically',
-      fr: 'Le risque des portefeuilles de prêts, calculé automatiquement',
-    },
-    lead: {
-      en: 'Automated calculations of risk indicators and regulatory capital, at Ecobank Transnational Incorporated.',
-      fr: 'Des calculs automatisés d’indicateurs de risque et de capital réglementaire, chez Ecobank Transnational Incorporated.',
-    },
-    context: {
-      en: 'Professional work, during my internship as a portfolio analyst. No figure here comes from the bank.',
-      fr: 'Travail professionnel, pendant mon stage d’analyste portefeuille. Aucun chiffre ne vient ici de la banque.',
-    },
-    problem: {
-      en: 'RAROC compares what a portfolio earns with the risk it carries. Worked out by hand, it takes time and leaves room for error.',
-      fr: 'Le RAROC compare ce qu’un portefeuille rapporte au risque qu’il porte. Calculé à la main, il prend du temps et laisse place à l’erreur.',
-    },
-    solution: {
-      en: 'SQL functions compute the indicators, and Visual Basic automates the calculations and the reports in Excel.',
-      fr: 'Des fonctions SQL calculent les indicateurs, et Visual Basic automatise les calculs et les rapports dans Excel.',
-    },
-    role: {en: 'Portfolio analyst, intern', fr: 'Analyste portefeuille, stagiaire'},
-    contributions: {
-      en: [
-        'SQL functions for the risk indicators',
-        'Regulatory capital calculations, under Basel II and Basel III',
-        'Data pipelines for risk reporting',
-      ],
-      fr: [
-        'Fonctions SQL pour les indicateurs de risque',
-        'Calculs de capital réglementaire, selon Bâle II et Bâle III',
-        'Flux de données pour le reporting des risques',
-      ],
-    },
-    stack: ['SQL', 'Visual Basic', 'Excel'],
-    cover: {
-      image: {en: rarocEn, fr: rarocFr},
-      alt: {
-        en: 'A grid of risk levels with one cell in orange, and an SQL query that computes the RAROC',
-        fr: 'Une grille de niveaux de risque, avec une case orange, et une requête SQL qui calcule le RAROC',
-      },
-      illustration: true,
-    },
-    links: {},
   },
   {
     slug: 'issuesync',
